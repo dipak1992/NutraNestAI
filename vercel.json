@@ -61,6 +61,14 @@
     {
       "path": "/api/cron/pantry-decay",
       "schedule": "0 20 * * *"
+    },
+    {
+      "path": "/api/cron/autonomous-actions",
+      "schedule": "0 14 * * *"
+    },
+    {
+      "path": "/api/cron/sunday-plan-push",
+      "schedule": "0 15 * * 0"
     }
   ]
 }

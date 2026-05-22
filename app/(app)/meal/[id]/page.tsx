@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { Badge } from '@/components/ui/badge'
 import { Clock, Users, ChefHat, ShieldCheck, ChevronLeft } from 'lucide-react'
 import { AllergenSafetyFooter } from '@/components/recipes/AllergenSafetyFooter'
+import { RecipeJsonLd } from '@/components/seo'
 import type { SmartMealResult, SmartVariation } from '@/lib/engine/types'
 
 export const metadata = { title: 'Meal Detail' }
@@ -69,6 +70,19 @@ export default async function MealDetailPage({ params }: { params: Promise<{ id:
 
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <RecipeJsonLd
+        name={meal.title}
+        description={meal.tagline ?? meal.title}
+        prepTime={meal.prepTime}
+        cookTime={meal.cookTime}
+        totalTime={meal.totalTime}
+        servings={meal.servings}
+        ingredients={meal.ingredients?.map((ing) => `${ing.quantity} ${ing.unit} ${ing.name}`.trim())}
+        steps={meal.steps}
+        cuisine={meal.cuisineType}
+        category="Dinner"
+        image={meal.imageUrl}
+      />
       <Link
         href="/planner"
         className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-6 transition-colors"

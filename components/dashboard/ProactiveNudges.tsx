@@ -1,30 +1,17 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { X } from 'lucide-react'
 import Link from 'next/link'
+import type { ProactiveNudge } from '@/lib/dashboard/types'
 
-interface Nudge {
-  id: string
-  type: string
-  title: string
-  body: string
-  cta_label: string
-  cta_href: string
-  dismissible: boolean
+interface ProactiveNudgesProps {
+  nudges: ProactiveNudge[]
 }
 
-export function ProactiveNudges() {
-  const [nudges, setNudges] = useState<Nudge[]>([])
+export function ProactiveNudges({ nudges }: ProactiveNudgesProps) {
   const [dismissed, setDismissed] = useState<Set<string>>(new Set())
-
-  useEffect(() => {
-    fetch('/api/dashboard/nudges')
-      .then(res => res.json())
-      .then(data => setNudges(data.nudges ?? []))
-      .catch(() => {}) // Non-critical
-  }, [])
 
   const visibleNudges = nudges.filter(n => !dismissed.has(n.id))
 

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback, useRef } from 'react'
+import { useState, useCallback, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
@@ -111,6 +111,7 @@ function normalizeMatchResults(
 export default function CookPillarPage() {
   const router = useRouter()
   const [activeChip, setActiveChip] = useState<CookMode | null>(null)
+  const autoSelectedRef = useRef(false)
   const [paywallOpen, setPaywallOpen] = useState(false)
   const [loading, setLoading] = useState(false)
   const [pantryPhase, setPantryPhase] = useState<'capture' | 'results'>('capture')
@@ -237,6 +238,15 @@ export default function CookPillarPage() {
       setLeftoverMeal(null)
     } finally { setLoading(false) }
   }, [leftoverItems, loading, getHousehold, light.cuisines, getBoosts])
+
+  // Auto-select 'snap' mode on mount so camera shows immediately
+  useEffect(() => {
+    if (autoSelectedRef.current) return
+    autoSelectedRef.current = true
+    setActiveChip('snap')
+    setPantryPhase('capture')
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const handleChipSelect = useCallback((chipId: CookMode) => {
     const chip = COOK_CHIPS.find(c => c.id === chipId)

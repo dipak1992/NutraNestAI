@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useCallback } from 'react'
+import { useEffect, useCallback, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import type { RealtimeChannel } from '@supabase/supabase-js'
 
@@ -28,34 +28,38 @@ export function useHouseholdSync({
   onEvent,
   enabled = true,
 }: UseHouseholdSyncOptions) {
+  const channelRef = useRef<RealtimeChannel | null>(null)
+  const onEventRef = useRef(onEvent)
+  onEventRef.current = onEvent
+
   useEffect(() => {
     if (!householdId || !enabled) return
 
     const supabase = createClient()
-    let channel: RealtimeChannel | null = null
 
-    channel = supabase
+    const channel = supabase
       .channel(`household:${householdId}`)
       .on('broadcast', { event: 'sync' }, ({ payload }) => {
-        if (onEvent && payload) {
-          onEvent(payload as HouseholdEvent)
+        if (onEventRef.current && payload) {
+          onEventRef.current(payload as HouseholdEvent)
         }
       })
       .subscribe()
 
+    channelRef.current = channel
+
     return () => {
-      if (channel) {
-        supabase.removeChannel(channel)
-      }
+      channelRef.current = null
+      supabase.removeChannel(channel)
     }
-  }, [householdId, onEvent, enabled])
+  }, [householdId, enabled])
 
   const broadcast = useCallback(
     async (event: HouseholdEvent) => {
       if (!householdId) return
 
-      const supabase = createClient()
-      const channel = supabase.channel(`household:${householdId}`)
+      const channel = channelRef.current
+      if (!channel) return
 
       await channel.send({
         type: 'broadcast',

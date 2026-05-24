@@ -2,22 +2,25 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { CalendarDays, Camera, DollarSign, Recycle, Utensils } from 'lucide-react'
+import { CalendarDays, Camera, Home, ShoppingCart, Utensils } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 // Five-job spine: the 5 core jobs users hire MealEase for.
+// Priority: Home, Tonight, Cook, Plan, Grocery
 const TABS = [
-  { href: '/dashboard/tonight', label: 'Tonight',   icon: Utensils },
-  { href: '/dashboard/cook',    label: 'Cook',      icon: Camera },
-  { href: '/planner',           label: 'Plan',      icon: CalendarDays },
-  { href: '/leftovers',         label: 'Leftovers', icon: Recycle },
-  { href: '/budget',            label: 'Budget',    icon: DollarSign },
+  { href: '/dashboard',         label: 'Home',    icon: Home },
+  { href: '/dashboard/tonight', label: 'Tonight', icon: Utensils },
+  { href: '/dashboard/cook',    label: 'Cook',    icon: Camera },
+  { href: '/planner',           label: 'Plan',    icon: CalendarDays },
+  { href: '/grocery',           label: 'Grocery', icon: ShoppingCart },
 ]
 
 export function MobileTabBar() {
   const pathname = usePathname()
 
   function isActive(href: string) {
+    // Exact match for /dashboard to avoid matching all /dashboard/* routes
+    if (href === '/dashboard') return pathname === '/dashboard'
     return pathname?.startsWith(href)
   }
 

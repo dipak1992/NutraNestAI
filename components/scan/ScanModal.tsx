@@ -13,7 +13,10 @@ import { FoodResults } from './FoodResults'
 import { ScanError } from './ScanError'
 import { trackScan } from '@/lib/scan/analytics'
 import { hapticTap } from '@/lib/scan/haptics'
-import type { ScanErrorKind } from '@/lib/scan/types'
+import type { ScanErrorKind, ScanType } from '@/lib/scan/types'
+
+// Confidence threshold above which we skip the mode picker
+const SKIP_PICKER_THRESHOLD = 0.75
 
 export function ScanModal() {
   const isOpen = useScanStore((s) => s.isOpen)
@@ -34,6 +37,17 @@ export function ScanModal() {
   const { close, setMode, capture, retake, confirmType, setError } = useScanStore.getState()
 
   const overlayRef = useRef<HTMLDivElement>(null)
+
+  // Skip mode picker when classification is confident — go straight to processing
+  useEffect(() => {
+    if (step !== 'picking' || !classifyResult) return
+    if (classifyResult.confidence >= SKIP_PICKER_THRESHOLD) {
+      const type = classifyResult.type as ScanType
+      trackScan('scan_mode_picked', { type, auto_skipped: true })
+      confirmType(type)
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, classifyResult])
 
   // Track open
   useEffect(() => {

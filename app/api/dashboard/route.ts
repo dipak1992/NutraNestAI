@@ -7,6 +7,7 @@ import { getTonightSuggestion } from '@/lib/dashboard/tonight-intelligence'
 import { buildNudgeCandidates, pickNudge } from '@/lib/dashboard/nudges'
 import { loadBudgetPayload } from '@/app/(app)/budget/loader'
 import { getDaysUntilExpiry, getUrgency } from '@/lib/leftovers/expiration-calculator'
+import { generateProactiveNudges } from '@/lib/nudges/proactive'
 import type {
   DashboardPayload,
   AutonomousAction,
@@ -25,16 +26,17 @@ export async function GET() {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  const payload = await getDashboardPayload(user.id)
+  const payload = await getDashboardPayload(user.id, user)
   return NextResponse.json(payload)
 }
 
 /**
  * Shared loader used by both the API route and the server page.
- * TODO: Replace mock blocks with real Supabase queries as schema lands.
+ * Accepts an optional pre-fetched auth user to avoid duplicate auth.getUser() calls.
  */
 export async function getDashboardPayload(
-  userId: string
+  userId: string,
+  authUser?: { email?: string; created_at?: string } | null,
 ): Promise<DashboardPayload> {
   const supabase = await createClient()
 
@@ -45,8 +47,11 @@ export async function getDashboardPayload(
     .eq('id', userId)
     .maybeSingle()
 
-  const emailRes = await supabase.auth.getUser()
-  const authUser = emailRes.data.user
+  // Use pre-fetched auth user if available, otherwise fetch (for callers that don't have it)
+  if (!authUser) {
+    const emailRes = await supabase.auth.getUser()
+    authUser = emailRes.data.user
+  }
   const email = authUser?.email ?? ''
   const emailPrefix = email.split('@')[0]
 
@@ -157,6 +162,14 @@ export async function getDashboardPayload(
     now: _now,
   })
 
+  // Generate proactive nudges server-side (eliminates separate /api/dashboard/nudges call)
+  let proactiveNudges: DashboardPayload['proactiveNudges'] = []
+  try {
+    proactiveNudges = await generateProactiveNudges(userId)
+  } catch {
+    // Non-critical — return empty nudges on failure
+  }
+
   const base: DashboardPayload = {
     user: {
       id: userId,
@@ -188,6 +201,7 @@ export async function getDashboardPayload(
     },
     quickActions,
     nudge: null,
+    proactiveNudges,
     household,
     limits,
     predictiveInsights,

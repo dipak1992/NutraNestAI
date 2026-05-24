@@ -4,9 +4,15 @@ import { STEPS, type StepId } from '@/lib/onboarding/steps'
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 type OnboardingData = {
+  /** Step: household — number of people in the household */
   householdSize: number
+  /** Step: goal — primary cooking goal selected by the user */
   cookingGoal: string | null
+  /** Step: dietary — dietary restrictions/preferences */
   dietary: string[]
+  // The fields below are collected by step components that exist but are not
+  // currently wired into the active STEPS flow. They are kept here so those
+  // components continue to compile and can be activated without store changes.
   cuisinePreferences: string[]
   spiceTolerance: 'none' | 'mild' | 'medium' | 'hot'
   budgetStyle: number

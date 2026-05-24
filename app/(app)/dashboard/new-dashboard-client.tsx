@@ -1,6 +1,8 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+import Link from 'next/link'
+import { Sparkles } from 'lucide-react'
 import { useDashboardStore } from '@/stores/dashboardStore'
 import { useBudgetStore } from '@/stores/budgetStore'
 import { GreetingHeader } from '@/components/dashboard/GreetingHeader'
@@ -36,6 +38,7 @@ export function NewDashboardClient({ initial }: { initial: DashboardPayload }) {
   const predictiveInsights = useDashboardStore((s) => s.predictiveInsights)
   const autonomousActions = useDashboardStore((s) => s.autonomousActions)
   const nudge = useDashboardStore((s) => s.nudge)
+  const proactiveNudges = useDashboardStore((s) => s.proactiveNudges)
   const error = useDashboardStore((s) => s.error)
 
   // Only hydrate once on mount — avoid re-render loop from changing `initial` reference
@@ -93,6 +96,9 @@ export function NewDashboardClient({ initial }: { initial: DashboardPayload }) {
     ? autonomousActions
     : initial.autonomousActions
   const displayNudge = nudge ?? initial.nudge
+  const displayProactiveNudges = proactiveNudges.length > 0
+    ? proactiveNudges
+    : (initial.proactiveNudges ?? [])
   const hasWeeklyImpact =
     displayRetention.estimatedSavedThisWeek > 0 ||
     displayRetention.leftoverMealsReusedThisWeek > 0 ||
@@ -102,6 +108,9 @@ export function NewDashboardClient({ initial }: { initial: DashboardPayload }) {
     !hasWeeklyImpact &&
     displayPredictiveInsights.length === 0 &&
     displayAutonomousActions.length === 0
+
+  // Show "What's for dinner?" CTA if no meal is planned for tonight
+  const showTonightCTA = !displayTonight?.recipe
 
   return (
     <>
@@ -131,10 +140,28 @@ export function NewDashboardClient({ initial }: { initial: DashboardPayload }) {
 
         <GreetingHeader firstName={displayUser.firstName} budget={budget} />
 
-        <ProactiveNudges />
+        {/* Prominent CTA when no dinner is planned — gets users to value immediately */}
+        {showTonightCTA && (
+          <Link
+            href="/dashboard/tonight"
+            className="block rounded-2xl border border-[#D97757]/30 bg-gradient-to-r from-[#FDF6F1] to-[#fef3e8] px-5 py-4 shadow-sm hover:shadow-md transition-shadow"
+          >
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-semibold text-foreground">🌙 What&apos;s for dinner tonight?</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Tap to get a meal idea in seconds</p>
+              </div>
+              <div className="flex h-9 items-center gap-1.5 rounded-full bg-[#D97757] px-4 text-sm font-medium text-white shrink-0">
+                <Sparkles className="h-3.5 w-3.5" />
+                Get idea
+              </div>
+            </div>
+          </Link>
+        )}
 
         <DashboardSupportLine />
 
+        {/* Core 4-card grid: Tonight, Cook, Plan, Grocery */}
         <StaggerGroup className="grid xl:grid-cols-[minmax(0,1fr)_22rem] gap-4 md:gap-6 items-start" staggerDelay={0.1}>
           <div>
             <TonightCard state={displayTonight} />
@@ -145,6 +172,9 @@ export function NewDashboardClient({ initial }: { initial: DashboardPayload }) {
         </StaggerGroup>
 
         <NextBestActionCard user={displayUser} retention={displayRetention} nudge={displayNudge} />
+
+        {/* Proactive nudges — contextual, shown after the Tonight card */}
+        <ProactiveNudges nudges={displayProactiveNudges} />
 
         {showFoodOsSetup && <FoodOsSetupCard />}
 

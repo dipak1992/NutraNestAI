@@ -13,7 +13,7 @@ export default async function DashboardPage() {
   } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 
-  const payload = await getDashboardPayload(user.id)
+  const payload = await getDashboardPayload(user.id, user)
 
   return <NewDashboardClient initial={payload} />
 }

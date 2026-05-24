@@ -319,9 +319,8 @@ function personalizeSelection(
   userId: string,
 ): PersonalizedResult {
   // Apply hard filters first (dislikes + dietary)
-  const safePool = applyHardFilters(pool, context).length > 0
-    ? applyHardFilters(pool, context)
-    : pool
+  const filtered = applyHardFilters(pool, context)
+  const safePool = filtered.length > 0 ? filtered : pool
 
   // Hard filter: if pantry has proteins, remove meals whose protein doesn't match
   let pantryFilteredPool = safePool

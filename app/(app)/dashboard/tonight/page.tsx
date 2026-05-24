@@ -176,13 +176,49 @@ function VariationCard({ variation, index }: { variation: VariationProps; index:
 
 // ── Main Tonight Pillar ───────────────────────────────────────────────────────
 
+// ── Skeleton shimmer for auto-fetch loading ───────────────────────────────────
+
+function MealSkeleton() {
+  return (
+    <div className="rounded-3xl border border-neutral-100 bg-white overflow-hidden shadow-md animate-pulse">
+      <div className="p-5">
+        <div className="h-4 w-24 bg-neutral-200 rounded-full mb-3" />
+        <div className="h-6 w-3/4 bg-neutral-200 rounded-lg mb-2" />
+        <div className="h-4 w-1/2 bg-neutral-100 rounded-lg mb-4" />
+        <div className="flex gap-3 mt-4">
+          <div className="h-4 w-12 bg-neutral-100 rounded-full" />
+          <div className="h-4 w-14 bg-neutral-100 rounded-full" />
+          <div className="h-4 w-10 bg-neutral-100 rounded-full" />
+        </div>
+        <div className="flex gap-1.5 mt-3">
+          <div className="h-5 w-16 bg-neutral-100 rounded-full" />
+          <div className="h-5 w-20 bg-neutral-100 rounded-full" />
+          <div className="h-5 w-14 bg-neutral-100 rounded-full" />
+        </div>
+        <div className="mt-4 space-y-2">
+          <div className="h-3 w-full bg-neutral-100 rounded" />
+          <div className="h-3 w-5/6 bg-neutral-100 rounded" />
+          <div className="h-3 w-4/6 bg-neutral-100 rounded" />
+        </div>
+      </div>
+      <div className="border-t border-neutral-100 px-5 py-3 flex items-center gap-2 bg-neutral-50/50">
+        <div className="h-9 w-9 bg-neutral-200 rounded-xl" />
+        <div className="h-9 w-9 bg-neutral-200 rounded-xl" />
+        <div className="h-8 w-28 bg-neutral-200 rounded-full ml-auto" />
+      </div>
+    </div>
+  )
+}
+
+// ── Main Tonight Pillar ───────────────────────────────────────────────────────
+
 export default function TonightPillarPage() {
   const router = useRouter()
   const [activeChip, setActiveChip] = useState<TonightMode>('fast')
   const [meal, setMeal] = useState<SmartMealResult | null>(null)
   const [loading, setLoading] = useState(false)
   const [paywallOpen, setPaywallOpen] = useState(false)
-  const animationDoneRef = useRef(false)
+  const autoFetchedRef = useRef(false)
   const fetchPendingRef = useRef(false)
   const seenIdsRef = useRef<string[]>([])
 
@@ -199,7 +235,6 @@ export default function TonightPillarPage() {
 
   const fetchMeal = useCallback(async (chipMode: TonightMode, countsAsTonightSwap = false) => {
     setLoading(true)
-    animationDoneRef.current = false
     fetchPendingRef.current = true
 
     try {
@@ -221,7 +256,7 @@ export default function TonightPillarPage() {
       setMeal(res.meal)
       seenIdsRef.current = [...seenIdsRef.current, res.meal.id].slice(-15)
       fetchPendingRef.current = false
-      if (animationDoneRef.current) setLoading(false)
+      setLoading(false)
     } catch (error) {
       fetchPendingRef.current = false
       setLoading(false)
@@ -245,6 +280,14 @@ export default function TonightPillarPage() {
     setMeal(null)
     fetchMeal(chipId)
   }, [status.tier, fetchMeal])
+
+  // Auto-fetch on mount with 'fast' mode (no swap count)
+  useEffect(() => {
+    if (autoFetchedRef.current) return
+    autoFetchedRef.current = true
+    fetchMeal('fast', false)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const handleTryAnother = useCallback(() => {
     fetchMeal(activeChip, true)
@@ -308,13 +351,14 @@ export default function TonightPillarPage() {
         {/* Content */}
         <AnimatePresence mode="wait">
           {loading ? (
-            <LoadingPhase
-              key="loading"
-              onComplete={() => {
-                animationDoneRef.current = true
-                if (!fetchPendingRef.current) setLoading(false)
-              }}
-            />
+            <motion.div
+              key="skeleton"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+            >
+              <MealSkeleton />
+            </motion.div>
           ) : meal ? (
             <motion.div
               key="result"
@@ -427,19 +471,8 @@ export default function TonightPillarPage() {
               key="empty"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="text-center py-16"
             >
-              <p className="text-4xl mb-3">🌙</p>
-              <p className="text-sm text-muted-foreground mb-4">
-                Tap a chip above to get a meal idea for tonight
-              </p>
-              <Button
-                size="sm"
-                onClick={() => handleChipSelect('fast')}
-                className="gap-1.5 bg-[#D97757] hover:bg-[#C86646] text-white rounded-full px-5"
-              >
-                <Sparkles className="h-3.5 w-3.5" /> Get a fast meal
-              </Button>
+              <MealSkeleton />
             </motion.div>
           )}
         </AnimatePresence>

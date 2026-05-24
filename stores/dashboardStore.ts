@@ -7,6 +7,7 @@ import type {
   BudgetState,
   RetentionState,
   Nudge,
+  ProactiveNudge,
   QuickAction,
 } from '@/lib/dashboard/types'
 
@@ -22,6 +23,7 @@ type DashboardStore = {
   autonomousActions: DashboardPayload['autonomousActions']
   quickActions: QuickAction[]
   nudge: Nudge | null
+  proactiveNudges: ProactiveNudge[]
   household: DashboardPayload['household'] | null
   limits: DashboardPayload['limits'] | null
 
@@ -56,6 +58,7 @@ export const useDashboardStore = create<DashboardStore>()(
       autonomousActions: [],
       quickActions: [],
       nudge: null,
+      proactiveNudges: [],
       household: null,
       limits: null,
       isRefreshing: false,
@@ -76,6 +79,7 @@ export const useDashboardStore = create<DashboardStore>()(
           autonomousActions: payload.autonomousActions,
           quickActions: payload.quickActions,
           nudge: payload.nudge,
+          proactiveNudges: payload.proactiveNudges ?? [],
           household: payload.household,
           limits: payload.limits,
           tonightSwapSeenIds: payload.tonight.recipe?.id ? [payload.tonight.recipe.id] : [],
@@ -103,6 +107,7 @@ export const useDashboardStore = create<DashboardStore>()(
             autonomousActions: payload.autonomousActions,
             quickActions: payload.quickActions,
             nudge: payload.nudge,
+            proactiveNudges: payload.proactiveNudges ?? [],
             household: payload.household,
             limits: payload.limits,
             tonightSwapSeenIds: payload.tonight.recipe?.id ? [payload.tonight.recipe.id] : [],

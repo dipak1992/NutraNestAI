@@ -160,6 +160,17 @@ export type AutonomousAction = {
   createdAt: string
 }
 
+export type ProactiveNudge = {
+  id: string
+  type: 'expiring_pantry' | 'no_plan' | 'budget_alert' | 'streak' | 'new_feature' | 'seasonal'
+  title: string
+  body: string
+  cta_label: string
+  cta_href: string
+  priority: number
+  dismissible: boolean
+}
+
 export type DashboardPayload = {
   user: {
     id: string
@@ -179,6 +190,7 @@ export type DashboardPayload = {
   budget: BudgetState
   quickActions: QuickAction[]
   nudge: Nudge | null
+  proactiveNudges: ProactiveNudge[]
   household: { memberCount: number; maxMembers: number }
   limits: UsageLimits
   retention: RetentionState

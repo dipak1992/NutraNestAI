@@ -25,7 +25,7 @@ export async function generateMetadata({
       title: page.h1,
       description: page.description,
       type: 'website',
-      url: `https://www.mealeaseai.com/${page.slug}`,
+      url: `https://www.mealeaseai.com/guides/${page.slug}`,
     },
   }
 }

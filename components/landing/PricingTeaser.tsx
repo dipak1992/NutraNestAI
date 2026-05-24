@@ -25,6 +25,7 @@ const plans = [
     period: '/month · or $79/yr (save 34%)',
     description: 'For households that want dinner, groceries, budget, and leftovers connected.',
     features: [
+      'MealEase Copilot (AI sous-chef)',
       'Full 7-day Planner / Weekly Autopilot',
       'Pantry-aware grocery list with estimated cost',
       'Budget-aware swaps before checkout',

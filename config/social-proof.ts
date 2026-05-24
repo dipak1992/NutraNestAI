@@ -1,5 +1,7 @@
 import { marketingStats } from '@/lib/marketing/stats'
 
+export const DYNAMIC_STATS_ENDPOINT = '/api/stats'
+
 export const socialProof = {
   recipesInLibrary: '500+ curated recipes',
   recipesInLibraryLabel: 'Recipes in library',

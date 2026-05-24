@@ -1,9 +1,11 @@
 import { marketingStats } from '@/lib/marketing/stats'
 
 export const socialProof = {
-  householdCount: marketingStats.householdCount,
-  dinnersPlanned: marketingStats.dinnersPlanned,
-  rating: marketingStats.rating,
+  recipesInLibrary: '500+ curated recipes',
+  recipesInLibraryLabel: 'Recipes in library',
+  noCardNeeded: 'Free forever',
+  noCardNeededLabel: 'No credit card needed',
+  builtForFamilies: 'Built for families',
   hoursSavedPerWeek: marketingStats.hoursSavedPerWeek,
 
   avatars: [

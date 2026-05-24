@@ -35,10 +35,10 @@ export function SocialProof() {
         <FadeIn>
           <div className="mb-10 grid grid-cols-2 gap-x-4 gap-y-8 text-center md:mb-14 md:grid-cols-4 md:gap-12">
             {[
-              { value: socialProof.householdCount, label: 'households shaping shared planning' },
-              { value: socialProof.dinnersPlanned, label: 'dinners checked against grocery impact' },
-              { value: socialProof.rating, label: 'coordination feedback stage' },
-              { value: socialProof.hoursSavedPerWeek, label: 'weekly time-saved study status' },
+              { value: socialProof.recipesInLibrary, label: socialProof.recipesInLibraryLabel },
+              { value: socialProof.noCardNeeded, label: socialProof.noCardNeededLabel },
+              { value: socialProof.builtForFamilies, label: 'Built for real dinner weeks' },
+              { value: `${socialProof.hoursSavedPerWeek}h`, label: 'planning time saved weekly' },
             ].map((stat) => (
               <div key={stat.label}>
                 <div className="font-serif text-[2.15rem] font-bold leading-[0.95] text-[#D97757] md:text-5xl md:leading-none">

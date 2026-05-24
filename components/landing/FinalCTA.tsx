@@ -50,7 +50,7 @@ export function FinalCTA() {
 
             {/* Tighter gap between paragraph and CTA */}
             <div className="mt-7 flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Button href="/signup" className="text-lg px-8 min-h-[56px] shadow-lg shadow-[#D97757]/30">
+              <Button href="/start" className="text-lg px-8 min-h-[56px] shadow-lg shadow-[#D97757]/30">
                 Plan tonight&rsquo;s dinner — free
               </Button>
               <a

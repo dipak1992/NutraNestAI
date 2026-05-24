@@ -198,9 +198,9 @@ export function CommercialPageTemplate({
                   <div className="mt-6 grid grid-cols-2 gap-4">
                     <div className="rounded-2xl bg-white p-4 ring-1 ring-neutral-200">
                       <p className="font-serif text-3xl font-bold text-[#D97757]">
-                        {socialProof.householdCount}
+                        {socialProof.recipesInLibrary}
                       </p>
-                      <p className="mt-1 text-xs text-neutral-500">household sizes supported</p>
+                      <p className="mt-1 text-xs text-neutral-500">{socialProof.recipesInLibraryLabel}</p>
                     </div>
                     <div className="rounded-2xl bg-white p-4 ring-1 ring-neutral-200">
                       <p className="font-serif text-3xl font-bold text-[#D97757]">

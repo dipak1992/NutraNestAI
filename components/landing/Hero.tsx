@@ -73,12 +73,15 @@ export function Hero() {
             <FadeIn delay={0.16} direction="left">
               <div className="mt-6 sm:mt-8 flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4">
                 {/* CTA: slightly narrower on mobile, premium shadow, active press state */}
-                <Button
-                  href="/start"
-                  className="w-[88%] sm:w-auto text-center shadow-md shadow-[#D97757]/20 hover:shadow-lg hover:shadow-[#D97757]/28 active:shadow-sm active:scale-[0.98] transition-all duration-150"
-                >
-                  Plan dinner free
-                </Button>
+                <div className="flex flex-col items-start sm:items-center">
+                  <Button
+                    href="/start"
+                    className="w-[88%] sm:w-auto text-center shadow-md shadow-[#D97757]/20 hover:shadow-lg hover:shadow-[#D97757]/28 active:shadow-sm active:scale-[0.98] transition-all duration-150"
+                  >
+                    Plan dinner free
+                  </Button>
+                  <p className="mt-2 text-xs text-neutral-500 text-center">Free forever · No credit card required</p>
+                </div>
                 <LandingScanDemoButton />
                 <a
                   href="#pillars"
@@ -125,11 +128,10 @@ export function Hero() {
                 </div>
                 <div className="min-w-0">
                   <div className="text-xs sm:text-sm font-semibold text-neutral-900 dark:text-neutral-100 leading-tight">
-                    <span className="text-amber-500">★★★★★</span>{' '}
-                    <span className="font-medium text-neutral-700 dark:text-neutral-300">{socialProof.rating}</span>
+                    {socialProof.builtForFamilies}
                   </div>
                   <div className="text-xs sm:text-sm font-medium text-neutral-600 dark:text-neutral-400 leading-tight mt-0.5">
-                    {socialProof.householdCount} homes · built for real dinner weeks
+                    {socialProof.recipesInLibrary} · {socialProof.recipesInLibraryLabel}
                   </div>
                 </div>
               </div>

@@ -16,7 +16,7 @@ const plans = [
       'Basic grocery preview',
     ],
     cta: 'Start free',
-    href: '/signup',
+    href: '/start',
     highlight: false,
   },
   {
@@ -33,7 +33,7 @@ const plans = [
       'Unlimited swaps and Snap & Cook usage',
     ],
     cta: 'Start free — upgrade anytime',
-    href: '/signup',
+    href: '/start',
     highlight: true,
   },
 ]
@@ -116,6 +116,9 @@ export function PricingTeaser() {
                 >
                   {plan.cta}
                 </Button>
+                {plan.highlight && (
+                  <p className="mt-1 text-xs text-neutral-400 text-center">7-day free trial · Cancel anytime</p>
+                )}
               </div>
             </FadeIn>
           ))}

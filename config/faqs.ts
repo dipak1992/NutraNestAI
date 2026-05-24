@@ -1,5 +1,13 @@
 export const faqs = [
   {
+    q: 'What does the free plan include?',
+    a: 'Free includes Tonight Suggestions, 3 meal swaps per day, a 3-day Planner preview, basic Snap & Cook, and a basic grocery preview.',
+  },
+  {
+    q: 'Is MealEase Copilot like ChatGPT?',
+    a: 'No. ChatGPT can brainstorm meal ideas, but MealEase Copilot is connected to the MealEase food system. It can route actions across your plan, groceries, leftovers, budget, schedule patterns, and household memory so you are not rebuilding context from a blank prompt.',
+  },
+  {
     q: 'Is my data private?',
     a: "Yes. Your meal history, photos, and household details are yours. We never sell your data, and you can delete everything with one click.",
   },
@@ -20,16 +28,8 @@ export const faqs = [
     a: "Planner gives free users a 3-day preview. Plus unlocks the full 7-day Weekly Autopilot, using household preferences, budget, pantry context, leftovers, and what you've loved before.",
   },
   {
-    q: 'What does the free plan include?',
-    a: 'Free includes Tonight Suggestions, 3 meal swaps per day, a 3-day Planner preview, basic Snap & Cook, and a basic grocery preview.',
-  },
-  {
     q: 'What does Plus unlock?',
     a: 'Plus unlocks the full connected system: 7-day Planner / Weekly Autopilot, unlimited swaps and scans, pantry-aware grocery lists, supported grocery handoff tools, Budget Intelligence, Leftovers AI, household memory, and post-cook follow-ups.',
-  },
-  {
-    q: 'Is MealEase Copilot like ChatGPT?',
-    a: 'No. ChatGPT can brainstorm meal ideas, but MealEase Copilot is connected to the MealEase food system. It can route actions across your plan, groceries, leftovers, budget, schedule patterns, and household memory so you are not rebuilding context from a blank prompt.',
   },
   {
     q: 'How is MealEase different from a recipe generator?',

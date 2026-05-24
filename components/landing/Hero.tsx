@@ -151,7 +151,7 @@ export function Hero() {
           {/* Right: product and household proof */}
           <HeroImageMotion className="lg:col-span-6 relative flex justify-center -mt-4 sm:mt-0">
             <div className="relative mx-auto w-full max-w-[600px] sm:min-h-[560px]">
-              <MotionFloat intensity={0.45} className="relative hidden min-h-[430px] overflow-hidden rounded-[2rem] bg-neutral-950 shadow-2xl shadow-neutral-950/15 ring-1 ring-black/10 sm:block">
+              <MotionFloat intensity={0.45} className="relative hidden h-[430px] md:h-[500px] lg:h-[560px] overflow-hidden rounded-[2rem] bg-neutral-950 shadow-2xl shadow-neutral-950/15 ring-1 ring-black/10 sm:block">
                 <Image
                   src="/landing/optimized/hero-section.webp"
                   alt="Warm household dinner ingredients ready for a MealEase plan"

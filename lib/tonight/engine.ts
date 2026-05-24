@@ -23,6 +23,7 @@ import {
 import { getCrossFeatureSignals, applyCrossFeatureFilter } from '@/lib/ai/cross-feature'
 import { loadActiveWeeklyInstructions, type WeeklyInstruction } from '@/lib/copilot/weekly-instructions'
 import { loadHouseholdMemory, type HouseholdMemoryItem } from '@/lib/ai/stateful-memory'
+import { getRecentMealIds, logMealSuggestion } from './history'
 
 type PantryDetail = {
   name: string
@@ -147,10 +148,11 @@ export async function getPlusTonightSuggestion(
   const { theme } = WEEKDAY_THEMES[day]
 
   try {
-    // Load personalization context and cross-feature signals in parallel
-    const [context, crossSignals] = await Promise.all([
+    // Load personalization context, cross-feature signals, and recent suggestions in parallel
+    const [context, crossSignals, recentIds] = await Promise.all([
       loadPersonalizationContext(supabase, userId),
       getCrossFeatureSignals(supabase, userId).catch(() => null),
+      getRecentMealIds(userId).catch(() => [] as string[]),
     ])
 
     // If today has a planned meal in the weekly plan, suggest that directly
@@ -177,6 +179,15 @@ export async function getPlusTonightSuggestion(
       allMeals = applyCrossFeatureFilter(allMeals, crossSignals)
     }
 
+    // Cross-session deduplication: filter out recently suggested meals
+    if (recentIds.length > 0) {
+      const dedupedMeals = allMeals.filter(m => !recentIds.includes(m.id))
+      // Fall back to full pool if deduplication leaves nothing
+      if (dedupedMeals.length > 0) {
+        allMeals = dedupedMeals
+      }
+    }
+
     // Try personalization in priority order
     const personalized = personalizeSelection(allMeals, context, userId)
 
@@ -185,6 +196,9 @@ export async function getPlusTonightSuggestion(
     if (crossSignals?.reasonHint && !personalized.usesLeftover) {
       reason = `${reason} ${crossSignals.reasonHint}.`
     }
+
+    // Log the selected meal for future deduplication (fire and forget)
+    logMealSuggestion(userId, personalized.meal.id, 'tonight').catch(() => {})
 
     return toTonightState(personalized.meal, reason, {
       alternativesAvailable: 99,

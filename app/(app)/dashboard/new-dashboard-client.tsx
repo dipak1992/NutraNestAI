@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react'
 import { useDashboardStore } from '@/stores/dashboardStore'
 import { useBudgetStore } from '@/stores/budgetStore'
 import { GreetingHeader } from '@/components/dashboard/GreetingHeader'
+import { ProactiveNudges } from '@/components/dashboard/ProactiveNudges'
 import { BudgetBar } from '@/components/budget/BudgetBar'
 import { BudgetDrawer } from '@/components/budget/BudgetDrawer'
 import { BudgetSetupModal } from '@/components/budget/BudgetSetupModal'
@@ -129,6 +130,8 @@ export function NewDashboardClient({ initial }: { initial: DashboardPayload }) {
         )}
 
         <GreetingHeader firstName={displayUser.firstName} budget={budget} />
+
+        <ProactiveNudges />
 
         <DashboardSupportLine />
 

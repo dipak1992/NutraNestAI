@@ -35,6 +35,13 @@ export async function GET(request: NextRequest) {
 
   let actionsCreated = 0
 
+  // ─── 0. Clean up expired weekly instructions ───────────────────────────────
+  await supabase
+    .from('copilot_weekly_instructions')
+    .update({ is_active: false })
+    .eq('is_active', true)
+    .lt('expires_at', new Date().toISOString())
+
   // ─── 1. Find users with expiring pantry items (next 2 days) ────────────────
   const { data: expiringItems } = await supabase
     .from('pantry_items')

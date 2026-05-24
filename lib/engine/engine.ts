@@ -16,6 +16,7 @@ import type {
 import { MEAL_DATABASE } from './meals'
 import type { LearnedBoosts } from '@/lib/learning/types'
 import { applyLearnedBoosts } from '@/lib/learning/engine'
+import { getSeasonalBonus } from './seasonal'
 
 // ── Scoring Weights ─────────────────────────────────────────
 
@@ -316,6 +317,11 @@ export function generateSmartMeal(
         score += Math.round(meal.kidFriendlyScore * (learnedBoosts.pickyMultiplier - 1) * W.KID_FRIENDLY)
       }
     }
+
+    // Seasonal ingredient bonus (0 to +15)
+    const seasonalBonus = getSeasonalBonus(meal.ingredients.map(i => i.name))
+    score += seasonalBonus
+    if (seasonalBonus >= 10) reasons.push('Uses in-season ingredients')
 
     // Household size fit
     const servingDiff = Math.abs(meal.servings - targetServings)

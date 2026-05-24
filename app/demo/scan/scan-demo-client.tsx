@@ -13,11 +13,41 @@ import type { FridgeResult } from '@/lib/scan/types'
 
 type DemoPhase = 'upload' | 'scanning' | 'results' | 'error'
 
+type DemoErrorKind = 'network' | 'low_quality' | 'no_items' | 'rate_limit' | 'generic'
+
+const ERROR_MESSAGES: Record<DemoErrorKind, { title: string; message: string; showSignup: boolean }> = {
+  network: {
+    title: 'Connection issue',
+    message: "Couldn't reach our servers. Check your connection and try again.",
+    showSignup: false,
+  },
+  low_quality: {
+    title: 'Image unclear',
+    message: "We couldn't make out the items clearly. Try with better lighting or a closer shot.",
+    showSignup: false,
+  },
+  no_items: {
+    title: 'No food detected',
+    message: "We didn't spot any food items. Try pointing the camera directly at your fridge contents.",
+    showSignup: false,
+  },
+  rate_limit: {
+    title: 'Demo limit reached',
+    message: "You've used your free scans for today. Sign up for unlimited scans!",
+    showSignup: true,
+  },
+  generic: {
+    title: "Let's try that again",
+    message: "Something went wrong. Let's try again — it usually works on the second attempt.",
+    showSignup: false,
+  },
+}
+
 export function ScanDemoClient() {
   const [phase, setPhase] = useState<DemoPhase>('upload')
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   const [result, setResult] = useState<FridgeResult | null>(null)
-  const [errorMsg, setErrorMsg] = useState<string>('')
+  const [errorKind, setErrorKind] = useState<DemoErrorKind>('generic')
   const [showStickyCta, setShowStickyCta] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
@@ -43,14 +73,22 @@ export function ScanDemoClient() {
       })
 
       if (res.status === 429) {
-        setErrorMsg('You\u2019ve reached the demo limit (3 scans/hour). Sign up free for unlimited scans!')
+        setErrorKind('rate_limit')
         setPhase('error')
         return
       }
 
       if (!res.ok) {
         const body = await res.json().catch(() => ({}))
-        setErrorMsg(body.error || 'Something went wrong. Please try again.')
+        // Map server error codes to user-friendly error kinds
+        const serverError = body.error?.toLowerCase() ?? ''
+        if (serverError.includes('quality') || serverError.includes('blur') || serverError.includes('dark')) {
+          setErrorKind('low_quality')
+        } else if (serverError.includes('no item') || serverError.includes('no food') || serverError.includes('no ingredient')) {
+          setErrorKind('no_items')
+        } else {
+          setErrorKind('generic')
+        }
         setPhase('error')
         return
       }
@@ -59,7 +97,7 @@ export function ScanDemoClient() {
       setResult(data)
       setPhase('results')
     } catch {
-      setErrorMsg('Network error. Please check your connection and try again.')
+      setErrorKind('network')
       setPhase('error')
     }
   }, [])
@@ -82,7 +120,7 @@ export function ScanDemoClient() {
     setPhase('upload')
     setPreviewUrl(null)
     setResult(null)
-    setErrorMsg('')
+    setErrorKind('generic')
   }, [])
 
   const handleDemoWithoutPhoto = useCallback(async () => {
@@ -96,7 +134,7 @@ export function ScanDemoClient() {
       const file = new File([blob], 'sample-pantry.jpg', { type: blob.type || 'image/jpeg' })
       await analyzeImage(file)
     } catch {
-      setErrorMsg('Failed to load sample image. Please try uploading your own photo.')
+      setErrorKind('network')
       setPhase('error')
     }
   }, [analyzeImage])
@@ -254,26 +292,41 @@ export function ScanDemoClient() {
                 <div className="rounded-2xl border border-amber-200 dark:border-amber-800/50 bg-amber-50 dark:bg-amber-950/20 p-8">
                   <AlertTriangle className="h-10 w-10 text-amber-600 mx-auto mb-4" />
                   <h2 className="text-lg font-bold text-neutral-900 dark:text-white mb-2">
-                    Couldn&apos;t complete scan
+                    {ERROR_MESSAGES[errorKind].title}
                   </h2>
                   <p className="text-sm text-neutral-600 dark:text-neutral-400 mb-6 max-w-sm mx-auto">
-                    {errorMsg}
+                    {ERROR_MESSAGES[errorKind].message}
                   </p>
-                  <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                  <div className="flex flex-col gap-3 items-center">
+                    {/* Primary action: Try again */}
                     <Button
                       onClick={handleReset}
-                      className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-full px-6"
+                      size="lg"
+                      className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-full px-8"
                     >
                       <RefreshCw className="h-4 w-4 mr-2" />
-                      Try Again
+                      Try Again with a New Photo
                     </Button>
-                    <Link
-                      href="/signup"
-                      className="inline-flex items-center justify-center gap-2 bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 font-medium rounded-full px-6 py-2 hover:bg-neutral-50 dark:hover:bg-neutral-700 transition-colors"
+
+                    {/* Prominent fallback: Try without a photo */}
+                    <button
+                      onClick={handleDemoWithoutPhoto}
+                      className="inline-flex items-center gap-2 text-sm font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 rounded-full px-5 py-2.5 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 transition-colors"
                     >
-                      Sign up for unlimited scans
-                      <ArrowRight className="h-4 w-4" />
-                    </Link>
+                      <Sparkles className="h-4 w-4" />
+                      Try with a sample photo instead
+                    </button>
+
+                    {/* Sign up CTA (shown for rate limit or always as secondary) */}
+                    {ERROR_MESSAGES[errorKind].showSignup && (
+                      <Link
+                        href="/signup"
+                        className="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-[#D97757] to-[#E8895A] text-white font-semibold rounded-full px-6 py-2.5 hover:from-[#C86646] hover:to-[#D97757] transition-all shadow-md shadow-orange-200/50 dark:shadow-none mt-2"
+                      >
+                        Sign up for unlimited scans
+                        <ArrowRight className="h-4 w-4" />
+                      </Link>
+                    )}
                   </div>
                 </div>
               </motion.div>

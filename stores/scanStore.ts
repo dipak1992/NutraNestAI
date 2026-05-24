@@ -205,7 +205,7 @@ export const useScanStore = create<ScanState & ScanActions>((set, get) => ({
       }
     } catch (err) {
       console.error('[scanStore] classify error:', err)
-      get().setError('network', 'Failed to classify image')
+      get().setError('network', "Couldn't reach our servers. Check your connection and try again.")
     }
   },
 
@@ -228,12 +228,21 @@ export const useScanStore = create<ScanState & ScanActions>((set, get) => ({
       })
 
       if (res.status === 429) {
-        get().setError('rate_limited', 'You have reached your scan limit')
+        get().setError('rate_limited', "You've used your free scans for today. Sign up for unlimited scans!")
         return
       }
 
       if (!res.ok) {
-        throw new Error(`${endpoint} ${res.status}`)
+        const body = await res.json().catch(() => ({}))
+        const serverError = (body.error ?? '').toLowerCase()
+        if (serverError.includes('quality') || serverError.includes('blur') || serverError.includes('dark')) {
+          get().setError('low_quality', "We couldn't make out the items clearly. Try with better lighting or a closer shot.")
+        } else if (serverError.includes('no item') || serverError.includes('no food') || serverError.includes('no ingredient')) {
+          get().setError('no_ingredients', "We didn't spot any food items. Try pointing the camera directly at your fridge contents.")
+        } else {
+          get().setError('server', "Something went wrong. Let's try again — it usually works on the second attempt.")
+        }
+        return
       }
 
       const data = await res.json()
@@ -249,7 +258,7 @@ export const useScanStore = create<ScanState & ScanActions>((set, get) => ({
       set({ step: 'results' })
     } catch (err) {
       console.error('[scanStore] process error:', err)
-      get().setError('network', 'Failed to process image')
+      get().setError('network', "Couldn't reach our servers. Check your connection and try again.")
     }
   },
 

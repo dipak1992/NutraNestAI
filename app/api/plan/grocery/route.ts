@@ -247,7 +247,34 @@ export async function POST(req: NextRequest) {
         items: items.sort((a, b) => a.name.localeCompare(b.name)),
       }))
 
-    return NextResponse.json({ sections })
+    // ── Budget comparison ────────────────────────────────────────────────────
+    const { data: budgetRow } = await supabase
+      .from('budgets')
+      .select('weekly_limit')
+      .eq('user_id', user.id)
+      .maybeSingle()
+
+    const weeklyBudget: number | null = budgetRow?.weekly_limit ?? null
+
+    // Estimate total cost from item count (rough heuristic: ~$3.50/item average)
+    const estimatedTotal = sections.reduce(
+      (sum, s) => sum + s.items.length * 3.5,
+      0
+    )
+
+    const budgetCheck = {
+      estimated_total: Math.round(estimatedTotal * 100) / 100,
+      weekly_budget: weeklyBudget,
+      over_budget: false,
+      over_by: 0,
+    }
+
+    if (weeklyBudget && estimatedTotal > weeklyBudget) {
+      budgetCheck.over_budget = true
+      budgetCheck.over_by = Math.round((estimatedTotal - weeklyBudget) * 100) / 100
+    }
+
+    return NextResponse.json({ sections, budget_check: budgetCheck })
   } catch (e) {
     console.error('[POST /api/plan/grocery]', e)
     return NextResponse.json({ error: 'Failed to build grocery list' }, { status: 500 })

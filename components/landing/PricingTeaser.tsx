@@ -1,6 +1,14 @@
+'use client'
+
+import { motion, useReducedMotion } from 'framer-motion'
 import { Container } from './shared/Container'
 import { Button } from './shared/Button'
 import { FadeIn } from './shared/FadeIn'
+import {
+  staggerContainer,
+  staggerItem,
+  floatingCard,
+} from '@/lib/motion/variants'
 
 const plans = [
   {
@@ -40,6 +48,8 @@ const plans = [
 ]
 
 export function PricingTeaser() {
+  const prefersReducedMotion = useReducedMotion()
+
   return (
     <section
       id="pricing"
@@ -63,9 +73,20 @@ export function PricingTeaser() {
           </div>
         </FadeIn>
 
-        <div className="grid md:grid-cols-2 gap-6 max-w-3xl mx-auto">
-          {plans.map((plan, i) => (
-            <FadeIn key={plan.name} delay={i * 0.1}>
+        <motion.div
+          className="grid md:grid-cols-2 gap-6 max-w-3xl mx-auto"
+          variants={prefersReducedMotion ? undefined : staggerContainer}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: '-80px' }}
+        >
+          {plans.map((plan) => (
+            <motion.div
+              key={plan.name}
+              variants={plan.highlight ? { ...staggerItem, idle: floatingCard.idle } : staggerItem}
+              animate={plan.highlight && !prefersReducedMotion ? 'idle' : undefined}
+              style={{ willChange: 'transform, opacity' }}
+            >
               <div
                 className={[
                   'relative flex flex-col h-full rounded-2xl p-8',
@@ -121,9 +142,9 @@ export function PricingTeaser() {
                   <p className="mt-1 text-xs text-neutral-400 text-center">7-day free trial · Cancel anytime</p>
                 )}
               </div>
-            </FadeIn>
+            </motion.div>
           ))}
-        </div>
+        </motion.div>
 
         <FadeIn delay={0.3}>
           <p className="text-center text-sm text-neutral-500 dark:text-neutral-400 mt-8">

@@ -1,7 +1,11 @@
+'use client'
+
 import Image from 'next/image'
+import { motion, useReducedMotion } from 'framer-motion'
 import { CheckCircle2, RefreshCcw, ShoppingCart, Sparkles } from 'lucide-react'
 import { Container } from './shared/Container'
 import { FadeIn } from './shared/FadeIn'
+import { staggerContainer, staggerItem, badgePop } from '@/lib/motion/variants'
 import conversionStoryImage from '@/public/landing/optimized/conversion-story.webp'
 
 const workflow = [
@@ -12,6 +16,8 @@ const workflow = [
 ]
 
 export function ConversionStory() {
+  const prefersReducedMotion = useReducedMotion()
+
   return (
     <section id="how-it-works" className="relative overflow-hidden bg-white py-10 dark:bg-neutral-950 md:py-20">
       <Container>
@@ -62,27 +68,41 @@ export function ConversionStory() {
                     Live plan
                   </span>
                 </div>
-                <div className="relative grid gap-3">
+                <motion.div
+                  className="relative grid gap-3"
+                  variants={prefersReducedMotion ? undefined : staggerContainer}
+                  initial="hidden"
+                  whileInView="visible"
+                  viewport={{ once: true, margin: '-60px' }}
+                >
                   <div className="absolute bottom-6 left-5 top-6 w-px bg-gradient-to-b from-[#D97757] via-white/25 to-transparent" aria-hidden />
-                {workflow.map((step, index) => {
-                  const Icon = step.icon
+                  {workflow.map((step, index) => {
+                    const Icon = step.icon
 
-                  return (
-                    <div key={step.label} className="relative grid grid-cols-[2.75rem_1fr] gap-3 rounded-2xl border border-white/10 bg-neutral-950/35 p-3 shadow-sm shadow-black/10">
-                      <div className="relative z-10 flex h-10 w-10 items-center justify-center rounded-full bg-[#D97757] text-white shadow-lg shadow-[#D97757]/25">
-                        <Icon className="h-5 w-5" aria-hidden />
-                      </div>
-                      <div>
-                        <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-white/45">
-                          Step {index + 1}
-                        </p>
-                        <p className="mt-0.5 font-semibold">{step.label}</p>
-                        <p className="mt-1 text-sm leading-relaxed text-white/65">{step.detail}</p>
-                      </div>
-                    </div>
-                  )
-                })}
-                </div>
+                    return (
+                      <motion.div
+                        key={step.label}
+                        variants={staggerItem}
+                        className="relative grid grid-cols-[2.75rem_1fr] gap-3 rounded-2xl border border-white/10 bg-neutral-950/35 p-3 shadow-sm shadow-black/10"
+                        style={{ willChange: 'transform, opacity' }}
+                      >
+                        <motion.div
+                          className="relative z-10 flex h-10 w-10 items-center justify-center rounded-full bg-[#D97757] text-white shadow-lg shadow-[#D97757]/25"
+                          variants={badgePop}
+                        >
+                          <Icon className="h-5 w-5" aria-hidden />
+                        </motion.div>
+                        <div>
+                          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-white/45">
+                            Step {index + 1}
+                          </p>
+                          <p className="mt-0.5 font-semibold">{step.label}</p>
+                          <p className="mt-1 text-sm leading-relaxed text-white/65">{step.detail}</p>
+                        </div>
+                      </motion.div>
+                    )
+                  })}
+                </motion.div>
               </div>
             </div>
           </FadeIn>

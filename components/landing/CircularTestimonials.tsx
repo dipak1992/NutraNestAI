@@ -165,6 +165,7 @@ export function CircularTestimonials({
                       alt={testimonial.name}
                       fill
                       sizes="(max-width: 768px) 112px, 128px"
+                      quality={75}
                       className="object-cover object-top"
                     />
                   </div>

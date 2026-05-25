@@ -1,16 +1,10 @@
-'use client'
-
 import Image from 'next/image'
-import { motion, useReducedMotion } from 'framer-motion'
 import { Container } from './shared/Container'
 import { FadeIn } from './shared/FadeIn'
 import { MobileCarouselRail } from './shared/MobileCarouselRail'
 import { pillars } from '@/config/pillars'
-import { staggerContainer, staggerItem } from '@/lib/motion/variants'
 
 export function FivePillarsSection() {
-  const prefersReducedMotion = useReducedMotion()
-
   return (
     <section
       id="pillars"
@@ -39,23 +33,16 @@ export function FivePillarsSection() {
           ))}
         </MobileCarouselRail>
 
-        <motion.div
-          className="hidden sm:grid sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 lg:gap-6"
-          variants={prefersReducedMotion ? undefined : staggerContainer}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-80px' }}
-        >
-          {pillars.map((p) => (
-            <motion.div
+        <div className="hidden sm:grid sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 lg:gap-6">
+          {pillars.map((p, i) => (
+            <FadeIn
               key={p.id}
-              variants={staggerItem}
-              style={{ willChange: 'transform, opacity' }}
+              delay={i * 0.08}
             >
               <PillarCard pillar={p} />
-            </motion.div>
+            </FadeIn>
           ))}
-        </motion.div>
+        </div>
       </Container>
     </section>
   )

@@ -1,6 +1,6 @@
 'use client'
 import { motion, useReducedMotion } from 'framer-motion'
-import { fadeUp, fadeIn, fadeLeft, fadeRight } from '@/lib/motion/variants'
+import { fadeUp, fadeIn, slideInLeft, slideInRight } from '@/lib/motion/variants'
 import { ReactNode } from 'react'
 
 type Direction = 'up' | 'fade' | 'left' | 'right'
@@ -16,8 +16,8 @@ interface ScrollRevealProps {
 const variantMap = {
   up: fadeUp,
   fade: fadeIn,
-  left: fadeLeft,
-  right: fadeRight,
+  left: slideInLeft,
+  right: slideInRight,
 }
 
 export function ScrollReveal({ 

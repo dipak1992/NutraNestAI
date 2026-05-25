@@ -1,14 +1,5 @@
-'use client'
-
-import { motion, useReducedMotion } from 'framer-motion'
 import { Container } from './shared/Container'
 import { FadeIn } from './shared/FadeIn'
-import {
-  chatBubbleContainer,
-  chatBubble,
-  staggerContainer,
-  staggerItem,
-} from '@/lib/motion/variants'
 
 const chips = [
   "Knows your pantry",
@@ -37,8 +28,6 @@ const chatMessages = [
 ]
 
 export function CopilotShowcase() {
-  const prefersReducedMotion = useReducedMotion()
-
   return (
     <section
       className="bg-[#FAFAF7] py-10 dark:bg-neutral-950 md:py-20"
@@ -71,23 +60,16 @@ export function CopilotShowcase() {
               </p>
 
               {/* Capability chips */}
-              <motion.div
-                className="mt-6 flex flex-wrap gap-2"
-                variants={prefersReducedMotion ? undefined : staggerContainer}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, margin: '-60px' }}
-              >
+              <div className="mt-6 flex flex-wrap gap-2">
                 {chips.map((chip) => (
-                  <motion.span
+                  <span
                     key={chip}
-                    variants={staggerItem}
                     className="rounded-full bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-700 ring-1 ring-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-400 dark:ring-emerald-800"
                   >
                     {chip}
-                  </motion.span>
+                  </span>
                 ))}
-              </motion.div>
+              </div>
 
               <div className="mt-8">
                 <a
@@ -129,20 +111,12 @@ export function CopilotShowcase() {
                 </div>
               </div>
 
-              {/* Messages — sequential bubble reveal */}
-              <motion.div
-                className="space-y-3"
-                variants={prefersReducedMotion ? undefined : chatBubbleContainer}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, margin: '-60px' }}
-              >
+              {/* Messages */}
+              <div className="space-y-3">
                 {chatMessages.map((msg, i) => (
-                  <motion.div
+                  <div
                     key={i}
-                    variants={chatBubble}
                     className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}
-                    style={{ willChange: 'transform, opacity' }}
                   >
                     <div
                       className={[
@@ -154,9 +128,9 @@ export function CopilotShowcase() {
                     >
                       {msg.text}
                     </div>
-                  </motion.div>
+                  </div>
                 ))}
-              </motion.div>
+              </div>
             </div>
           </FadeIn>
         </div>

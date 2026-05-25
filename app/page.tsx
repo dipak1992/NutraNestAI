@@ -1,3 +1,4 @@
+import dynamic from 'next/dynamic'
 import { Nav } from '@/components/landing/Nav'
 import { Hero } from '@/components/landing/Hero'
 import { ProductProofStrip } from '@/components/landing/ProductProofStrip'
@@ -6,7 +7,11 @@ import { DeferredMobileStickyCTA } from '@/components/landing/DeferredMobileStic
 import { productSchema, softwareAppSchema, faqSchema } from '@/lib/schema'
 import { WebAppJsonLd } from '@/components/seo'
 import { productStory } from '@/lib/marketing/stats'
-import { ExitIntentCaptureClient } from '@/components/landing/ExitIntentCaptureClient'
+
+const ExitIntentCapture = dynamic(
+  () => import('@/components/landing/ExitIntentCapture').then((mod) => mod.ExitIntentCapture),
+  { ssr: false }
+)
 
 // Revalidate every 30 minutes so the "Tonight's meal" rotates at 7am CT
 // ISR ensures the page is regenerated after the meal day boundary
@@ -53,7 +58,7 @@ export default async function LandingPage() {
         <ProductProofStrip />
         <DeferredLandingSections />
       </main>
-      <ExitIntentCaptureClient />
+      <ExitIntentCapture />
     </>
   )
 }

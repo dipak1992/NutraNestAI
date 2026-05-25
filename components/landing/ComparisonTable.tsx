@@ -1,9 +1,5 @@
-'use client'
-
-import { motion, useReducedMotion } from 'framer-motion'
 import { Container } from './shared/Container'
 import { FadeIn } from './shared/FadeIn'
-import { rowStagger, rowItem } from '@/lib/motion/variants'
 
 type CellValue = 'yes' | 'no' | 'partial' | string
 
@@ -102,8 +98,6 @@ function CellIcon({ type }: { type: 'yes' | 'no' | 'partial' }) {
 }
 
 export function ComparisonTable() {
-  const prefersReducedMotion = useReducedMotion()
-
   return (
     <section
       className="py-10 md:py-20 bg-[#FDF6F1] dark:bg-neutral-900"
@@ -154,23 +148,16 @@ export function ComparisonTable() {
                   </th>
                 </tr>
               </thead>
-              <motion.tbody
-                variants={prefersReducedMotion ? undefined : rowStagger}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, margin: '-60px' }}
-              >
+              <tbody>
                 {rows.map((row, i) => {
                   const me = parseCell(row.mealease)
                   const hf = parseCell(row.hellofresh)
                   const ml = parseCell(row.mealime)
                   const gpt = parseCell(row.chatgpt)
                   return (
-                    <motion.tr
+                    <tr
                       key={row.feature}
-                      variants={rowItem}
                       className={i % 2 === 0 ? 'bg-white dark:bg-neutral-950' : 'bg-neutral-50/60 dark:bg-neutral-900/40'}
-                      style={{ willChange: 'transform, opacity' }}
                     >
                       <td className="py-3.5 px-5 font-medium text-neutral-800 dark:text-neutral-200">
                         {row.feature}
@@ -199,10 +186,10 @@ export function ComparisonTable() {
                           <span className="text-xs text-neutral-500 dark:text-neutral-400">{gpt.label}</span>
                         </div>
                       </td>
-                    </motion.tr>
+                    </tr>
                   )
                 })}
-              </motion.tbody>
+              </tbody>
             </table>
           </div>
         </FadeIn>

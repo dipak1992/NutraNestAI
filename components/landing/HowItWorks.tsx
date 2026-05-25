@@ -1,15 +1,6 @@
-'use client'
-
-import { motion, useReducedMotion } from 'framer-motion'
 import { Users, Sparkles, ShoppingCart } from 'lucide-react'
 import { Container } from './shared/Container'
 import { FadeIn } from './shared/FadeIn'
-import {
-  staggerContainer,
-  staggerItem,
-  badgePop,
-  premiumEase,
-} from '@/lib/motion/variants'
 
 const steps = [
   {
@@ -36,8 +27,6 @@ const steps = [
 ]
 
 export function HowItWorks() {
-  const prefersReducedMotion = useReducedMotion()
-
   return (
     <section
       className="bg-[#FAFAF7] py-10 dark:bg-neutral-950 md:py-20"
@@ -58,30 +47,17 @@ export function HowItWorks() {
           </div>
         </FadeIn>
 
-        <motion.div
-          className="grid gap-6 sm:grid-cols-3 md:gap-8"
-          variants={prefersReducedMotion ? undefined : staggerContainer}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-80px' }}
-        >
-          {steps.map((step) => {
+        <div className="grid gap-6 sm:grid-cols-3 md:gap-8">
+          {steps.map((step, i) => {
             const Icon = step.icon
             return (
-              <motion.div
-                key={step.number}
-                variants={staggerItem}
-                style={{ willChange: 'transform, opacity' }}
-              >
+              <FadeIn key={step.number} delay={i * 0.1}>
                 <div className="relative flex h-full flex-col rounded-2xl bg-white p-7 ring-1 ring-black/5 dark:bg-neutral-900 dark:ring-white/5">
                   {/* Number badge + icon */}
                   <div className="mb-5 flex items-center gap-3">
-                    <motion.span
-                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-sm font-bold text-white shadow-md shadow-emerald-500/25"
-                      variants={badgePop}
-                    >
+                    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-sm font-bold text-white shadow-md shadow-emerald-500/25">
                       {step.number}
-                    </motion.span>
+                    </span>
                     <div className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400">
                       <Icon className="h-5 w-5" aria-hidden />
                     </div>
@@ -93,10 +69,10 @@ export function HowItWorks() {
                     {step.description}
                   </p>
                 </div>
-              </motion.div>
+              </FadeIn>
             )
           })}
-        </motion.div>
+        </div>
 
         <FadeIn delay={0.35}>
           <div className="mt-10 text-center">

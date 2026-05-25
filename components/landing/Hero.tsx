@@ -155,10 +155,9 @@ export function Hero() {
                 <Image
                   src="/landing/optimized/hero-section.webp"
                   alt="Warm household dinner ingredients ready for a MealEase plan"
-                  width={600}
-                  height={560}
+                  fill
                   sizes="(min-width: 1024px) 360px, 40vw"
-                  className="absolute inset-0 h-full w-full object-cover"
+                  className="object-cover"
                 />
                 <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(23,18,15,0.72)_0%,rgba(23,18,15,0.22)_48%,rgba(255,255,255,0.18)_100%)]" />
                 <MotionFloat intensity={0.75} delay={0.35} className="absolute bottom-5 left-5 w-[260px] rounded-2xl bg-white/94 p-4 shadow-xl backdrop-blur">

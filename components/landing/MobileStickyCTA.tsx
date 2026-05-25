@@ -7,10 +7,25 @@ export function MobileStickyCTA() {
   const [visible, setVisible] = useState(false)
 
   useEffect(() => {
-    const update = () => setVisible(window.scrollY > 360)
+    const update = () => {
+      const conversionSections = document.querySelectorAll(
+        '#pricing, [aria-labelledby="final-cta-heading"]',
+      )
+      const inConversionSection = Array.from(conversionSections).some((section) => {
+        const rect = section.getBoundingClientRect()
+        return rect.top < window.innerHeight * 0.85 && rect.bottom > 0
+      })
+
+      setVisible(window.scrollY > 360 && !inConversionSection)
+    }
+
     update()
     window.addEventListener('scroll', update, { passive: true })
-    return () => window.removeEventListener('scroll', update)
+    window.addEventListener('resize', update)
+    return () => {
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+    }
   }, [])
 
   if (!visible) return null

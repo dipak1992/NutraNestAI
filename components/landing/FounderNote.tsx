@@ -33,6 +33,11 @@ export function FounderNote() {
                 That is why the product starts with a practical loop: scan or choose ingredients,
                 answer three preferences, get dinner, then turn it into a grocery list you can save.
               </p>
+              <div className="mt-5 rounded-2xl border border-orange-100 bg-[#FFF9F4] p-4 text-sm font-semibold leading-6 text-neutral-800 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200">
+                We are building this around the dinner problem we face in our own home each week:
+                picky preferences, busy schedules, leftover guilt, and grocery decisions that have
+                to work in the real kitchen.
+              </div>
               <div className="mt-6 grid gap-3 sm:grid-cols-3">
                 {[
                   'Dinner first',

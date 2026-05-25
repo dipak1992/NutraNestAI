@@ -2,19 +2,21 @@ import { Container } from './shared/Container'
 import { Button } from './shared/Button'
 import { FadeIn } from './shared/FadeIn'
 
+const freeForeverIncludes = [
+  'Tonight Suggestions',
+  '3 meal swaps per day',
+  '3-day planner preview',
+  'Basic Snap & Cook',
+  'Basic grocery preview',
+]
+
 const plans = [
   {
     name: 'Free',
     price: '$0',
     period: 'forever',
     description: 'For seeing whether MealEase fits your dinner rhythm.',
-    features: [
-      'Tonight Suggestions',
-      '3 meal swaps per day',
-      '3-day Planner preview',
-      'Basic Snap & Cook',
-      'Basic grocery preview',
-    ],
+    features: freeForeverIncludes,
     cta: 'Start free',
     href: '/start',
     highlight: false,
@@ -60,6 +62,31 @@ export function PricingTeaser() {
               Free should prove the first dinner. Plus is for memory, groceries,
               budget, and leftover workflows that compound every week.
             </p>
+          </div>
+        </FadeIn>
+
+        <FadeIn delay={0.08}>
+          <div className="mx-auto mb-6 max-w-3xl rounded-2xl border border-orange-100 bg-[#FFF9F4] p-4 shadow-sm shadow-orange-100/40 dark:border-neutral-800 dark:bg-neutral-900">
+            <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+              <div>
+                <p className="text-sm font-bold text-neutral-950 dark:text-neutral-50">
+                  Free forever includes the full first-dinner loop.
+                </p>
+                <p className="mt-1 text-sm leading-6 text-neutral-600 dark:text-neutral-400">
+                  Plan tonight, preview groceries, and test the scanner before deciding if Plus is worth it.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2 md:max-w-sm md:justify-end">
+                {freeForeverIncludes.slice(0, 4).map((item) => (
+                  <span
+                    key={item}
+                    className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-neutral-700 ring-1 ring-orange-100 dark:bg-neutral-950 dark:text-neutral-300 dark:ring-neutral-800"
+                  >
+                    {item}
+                  </span>
+                ))}
+              </div>
+            </div>
           </div>
         </FadeIn>
 

@@ -20,6 +20,12 @@ export function ExitIntentCapture() {
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
+    const canShowExitCapture = window.matchMedia(
+      '(min-width: 768px) and (hover: hover) and (pointer: fine)',
+    ).matches
+
+    if (!canShowExitCapture) return
+
     // Read persisted state
     const wasDismissed = localStorage.getItem(STORAGE_KEY_DISMISSED) === 'true'
     const wasCaptured = localStorage.getItem(STORAGE_KEY_CAPTURED) === 'true'

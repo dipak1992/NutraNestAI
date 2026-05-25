@@ -1,6 +1,6 @@
 import { Nav } from '@/components/landing/Nav'
 import { Hero } from '@/components/landing/Hero'
-import { ProductProofStrip } from '@/components/landing/ProductProofStrip'
+import { SocialProofStrip } from '@/components/landing/SocialProofStrip'
 import { DeferredLandingSections } from '@/components/landing/DeferredLandingSections'
 import { DeferredMobileStickyCTA } from '@/components/landing/DeferredMobileStickyCTA'
 import { ExitIntentCaptureClient } from '@/components/landing/ExitIntentCaptureClient'
@@ -50,7 +50,7 @@ export default async function LandingPage() {
       <main id="main-content">
         <Hero />
         <DeferredMobileStickyCTA />
-        <ProductProofStrip />
+        <SocialProofStrip />
         <DeferredLandingSections />
       </main>
       <ExitIntentCaptureClient />

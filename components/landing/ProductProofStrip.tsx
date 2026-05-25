@@ -1,5 +1,7 @@
 import { ArrowRight, Camera, CheckCircle2, ShoppingCart } from 'lucide-react'
 import { Container } from './shared/Container'
+import { Button } from './shared/Button'
+import { LandingScanDemoButton } from './LandingScanDemoButton'
 
 const proofSteps = [
   {
@@ -21,20 +23,33 @@ const proofSteps = [
 
 export function ProductProofStrip() {
   return (
-    <section className="border-y border-orange-100 bg-white py-10 dark:border-neutral-800 dark:bg-neutral-950 md:py-14">
+    <section
+      id="interactive-demo"
+      className="border-y border-orange-100 bg-white py-10 dark:border-neutral-800 dark:bg-neutral-950 md:py-16"
+      aria-labelledby="interactive-demo-heading"
+    >
       <Container>
         <div className="grid gap-8 lg:grid-cols-[0.82fr_1.18fr] lg:items-start">
           <div>
             <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#D97757]">
-              First useful output
+              Interactive demo
             </p>
-            <h2 className="mt-2 font-serif text-3xl font-bold tracking-tight text-neutral-900 dark:text-neutral-50">
-              From fridge photo to dinner and groceries.
+            <h2
+              id="interactive-demo-heading"
+              className="mt-2 font-serif text-3xl font-bold tracking-tight text-neutral-900 dark:text-neutral-50"
+            >
+              Try the scan flow before you sign up.
             </h2>
             <p className="mt-2 max-w-xl text-base leading-7 text-neutral-600 dark:text-neutral-400">
               The core MealEase loop is now available before account creation:
               scan or choose a sample, answer three preferences, then save the plan.
             </p>
+            <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <LandingScanDemoButton />
+              <Button href="/start" variant="secondary" className="w-[88%] sm:w-auto">
+                Plan dinner free
+              </Button>
+            </div>
             <blockquote className="mt-5 rounded-2xl border border-orange-100 bg-[#FBFAF3] p-4 text-sm leading-6 text-neutral-700 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300">
               &ldquo;The week plan plus grocery list is the part I would come back for.&rdquo;
               <footer className="mt-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#D97757]">

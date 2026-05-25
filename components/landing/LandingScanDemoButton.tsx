@@ -2,13 +2,14 @@
 
 import { useState, type ComponentType } from 'react'
 import { Camera } from 'lucide-react'
+import { cn } from '@/lib/utils'
 
 /**
  * Landing page scan demo button.
  * Performance: does NOT eagerly import the scan store or ScanModal.
  * Both are loaded on-demand only when the user clicks.
  */
-export function LandingScanDemoButton() {
+export function LandingScanDemoButton({ className }: { className?: string }) {
   const [ScanModal, setScanModal] = useState<ComponentType | null>(null)
   const [isOpen, setIsOpen] = useState(false)
 
@@ -34,9 +35,12 @@ export function LandingScanDemoButton() {
       <button
         type="button"
         onClick={handleClick}
-        className="inline-flex min-h-[48px] w-[88%] items-center justify-center gap-2 rounded-full border border-[#D97757]/30 bg-white/82 px-6 text-base font-semibold text-[#B75F40] shadow-sm backdrop-blur transition hover:bg-orange-50 sm:w-auto"
+        className={cn(
+          'inline-flex min-h-[48px] w-[88%] items-center justify-center gap-2 rounded-full border border-[#D97757]/30 bg-white/82 px-6 text-base font-semibold text-[#B75F40] shadow-sm backdrop-blur transition hover:bg-orange-50 sm:w-auto',
+          className,
+        )}
       >
-        <Camera className="h-4 w-4" />
+        <Camera className="h-4 w-4" aria-hidden />
         Try the scanner
       </button>
       {ScanModal && isOpen ? <ScanModal /> : null}

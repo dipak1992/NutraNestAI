@@ -58,6 +58,7 @@ export function MobileCarouselRail({
       >
         <div
           aria-label={ariaLabel}
+          role="region"
           ref={railRef}
           onScroll={updateActiveIndex}
           className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 [scrollbar-width:none] [-webkit-overflow-scrolling:touch] [mask-image:linear-gradient(to_right,transparent,black_5%,black_95%,transparent)] [&::-webkit-scrollbar]:hidden"
@@ -75,7 +76,7 @@ export function MobileCarouselRail({
         </div>
       </motion.div>
 
-      <div className="mt-4 flex justify-center gap-1" aria-label="Carousel pagination">
+      <div className="mt-2 flex justify-center" aria-label="Carousel pagination">
         {items.map((_, index) => {
           const isActive = index === activeIndex
           return (
@@ -85,7 +86,7 @@ export function MobileCarouselRail({
               aria-label={`Show card ${index + 1}`}
               aria-current={isActive ? 'true' : undefined}
               onClick={() => scrollTo(index)}
-              className="flex h-7 w-7 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97757] focus-visible:ring-offset-2"
+              className="flex h-11 w-11 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97757] focus-visible:ring-offset-2"
             >
               <motion.span
                 layout

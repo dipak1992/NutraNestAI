@@ -9,7 +9,7 @@ export function MobileStickyCTA() {
   useEffect(() => {
     const update = () => {
       const unobstructedSections = document.querySelectorAll(
-        '[aria-labelledby="social-proof-heading"], #pricing, [aria-labelledby="final-cta-heading"]',
+        '#interactive-demo, [aria-labelledby="comparison-heading"], [aria-labelledby="social-proof-heading"], #pricing, [aria-labelledby="final-cta-heading"]',
       )
       const inUnobstructedSection = Array.from(unobstructedSections).some((section) => {
         const rect = section.getBoundingClientRect()

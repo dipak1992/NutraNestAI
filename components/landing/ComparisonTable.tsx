@@ -1,5 +1,8 @@
+import { ArrowRight, Check, Minus, X } from 'lucide-react'
 import { Container } from './shared/Container'
 import { FadeIn } from './shared/FadeIn'
+import { Button } from './shared/Button'
+import { MobileCarouselRail } from './shared/MobileCarouselRail'
 
 type CellValue = 'yes' | 'no' | 'partial' | string
 
@@ -70,6 +73,13 @@ const rows: Row[] = [
   },
 ]
 
+const providers = [
+  { name: 'MealEase', detail: 'Built for families', key: 'mealease', highlight: true },
+  { name: 'HelloFresh', detail: 'Meal kit delivery', key: 'hellofresh', highlight: false },
+  { name: 'Mealime', detail: 'Recipe planning', key: 'mealime', highlight: false },
+  { name: 'ChatGPT', detail: 'General assistant', key: 'chatgpt', highlight: false },
+] as const
+
 function parseCell(value: CellValue): { type: 'yes' | 'no' | 'partial'; label: string } {
   if (value.startsWith('yes:')) return { type: 'yes', label: value.slice(4) }
   if (value.startsWith('no:')) return { type: 'no', label: value.slice(3) }
@@ -80,19 +90,19 @@ function parseCell(value: CellValue): { type: 'yes' | 'no' | 'partial'; label: s
 function CellIcon({ type }: { type: 'yes' | 'no' | 'partial' }) {
   if (type === 'yes')
     return (
-      <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400" aria-label="Yes">
-        ✓
+      <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400" aria-label="Included">
+        <Check className="h-3.5 w-3.5" aria-hidden />
       </span>
     )
   if (type === 'no')
     return (
-      <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-red-100 text-red-500 dark:bg-red-950/40 dark:text-red-400" aria-label="No">
-        ✕
+      <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-red-100 text-red-500 dark:bg-red-950/40 dark:text-red-400" aria-label="Not included">
+        <X className="h-3.5 w-3.5" aria-hidden />
       </span>
     )
   return (
-    <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-amber-100 text-amber-600 dark:bg-amber-950/40 dark:text-amber-400" aria-label="Partial">
-      ⚠
+    <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-amber-100 text-amber-600 dark:bg-amber-950/40 dark:text-amber-400" aria-label="Limited">
+      <Minus className="h-3.5 w-3.5" aria-hidden />
     </span>
   )
 }
@@ -105,14 +115,14 @@ export function ComparisonTable() {
     >
       <Container wide>
         <FadeIn>
-          <div className="text-center max-w-2xl mx-auto mb-12">
+          <div className="mx-auto mb-8 max-w-2xl text-center md:mb-12">
             <h2
               id="comparison-heading"
-              className="font-serif text-4xl md:text-5xl font-bold tracking-tight text-neutral-900 dark:text-neutral-50"
+              className="font-serif text-3xl font-bold tracking-tight text-neutral-900 dark:text-neutral-50 md:text-5xl"
             >
               How MealEase stacks up
             </h2>
-            <p className="mt-4 text-lg text-neutral-600 dark:text-neutral-400">
+            <p className="mt-3 text-base leading-7 text-neutral-600 dark:text-neutral-400 md:mt-4 md:text-lg">
               Built for families, not generic recipe browsing or blank chat prompts.
             </p>
           </div>
@@ -195,63 +205,73 @@ export function ComparisonTable() {
         </FadeIn>
 
         {/* Mobile cards */}
-        <FadeIn delay={0.1}>
-          <div className="md:hidden space-y-4">
-            {rows.map((row) => {
-              const me = parseCell(row.mealease)
-              const hf = parseCell(row.hellofresh)
-              const ml = parseCell(row.mealime)
-              const gpt = parseCell(row.chatgpt)
-              return (
-                <div
-                  key={row.feature}
-                  className="rounded-2xl bg-white p-4 ring-1 ring-black/5 dark:bg-neutral-950 dark:ring-white/5"
-                >
-                  <p className="mb-3 text-sm font-semibold text-neutral-800 dark:text-neutral-200">
-                    {row.feature}
-                  </p>
-                  <div className="grid grid-cols-2 gap-2">
-                    {[
-                      { name: 'MealEase', cell: me, highlight: true },
-                      { name: 'HelloFresh', cell: hf, highlight: false },
-                      { name: 'Mealime', cell: ml, highlight: false },
-                      { name: 'ChatGPT', cell: gpt, highlight: false },
-                    ].map(({ name, cell, highlight }) => (
+        <div className="md:hidden">
+          <MobileCarouselRail
+            itemClassName="w-[84%] shrink-0"
+            ariaLabel="Swipe to compare MealEase with alternatives"
+          >
+            {providers.map((provider) => (
+              <article
+                key={provider.name}
+                className={[
+                  'h-full overflow-hidden rounded-2xl bg-white p-5 ring-1 dark:bg-neutral-950',
+                  provider.highlight
+                    ? 'ring-emerald-200 shadow-lg shadow-emerald-100/60 dark:ring-emerald-900/70 dark:shadow-none'
+                    : 'ring-black/5 dark:ring-white/5',
+                ].join(' ')}
+              >
+                <div className="flex min-h-[44px] items-start justify-between gap-2">
+                  <div>
+                    <h3 className={provider.highlight ? 'text-lg font-bold text-emerald-700 dark:text-emerald-400' : 'text-lg font-bold text-neutral-900 dark:text-neutral-100'}>
+                      {provider.name}
+                    </h3>
+                    <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
+                      {provider.detail}
+                    </p>
+                  </div>
+                  {provider.highlight && (
+                    <span className="shrink-0 rounded-full bg-emerald-500 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-white">
+                      Best fit
+                    </span>
+                  )}
+                </div>
+
+                <div className="mt-5 divide-y divide-neutral-100 dark:divide-neutral-800">
+                  {rows.map((row) => {
+                    const cell = parseCell(row[provider.key])
+                    return (
                       <div
-                        key={name}
-                        className={[
-                          'rounded-xl p-3',
-                          highlight
-                            ? 'bg-emerald-50 ring-1 ring-emerald-200 dark:bg-emerald-950/20 dark:ring-emerald-800'
-                            : 'bg-neutral-50 ring-1 ring-black/5 dark:bg-neutral-900 dark:ring-white/5',
-                        ].join(' ')}
+                        key={row.feature}
+                        className="flex min-h-[48px] items-center justify-between gap-3 py-2.5"
                       >
-                        <p className={`mb-1 text-[10px] font-bold uppercase tracking-widest ${highlight ? 'text-emerald-600 dark:text-emerald-400' : 'text-neutral-500 dark:text-neutral-400'}`}>
-                          {name}
+                        <p className="text-xs font-medium leading-5 text-neutral-600 dark:text-neutral-400">
+                          {row.feature}
                         </p>
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex max-w-[46%] shrink-0 items-center justify-end gap-1.5 text-right">
                           <CellIcon type={cell.type} />
-                          <span className="text-xs text-neutral-600 dark:text-neutral-400">{cell.label}</span>
+                          <span className="text-xs leading-5 text-neutral-700 dark:text-neutral-300">{cell.label}</span>
                         </div>
                       </div>
-                    ))}
-                  </div>
+                    )
+                  })}
                 </div>
-              )
-            })}
-          </div>
-        </FadeIn>
+              </article>
+            ))}
+          </MobileCarouselRail>
+          <p className="mt-2 flex items-center justify-center gap-1.5 text-xs font-medium text-neutral-500 dark:text-neutral-400">
+            Swipe to compare each option
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+          </p>
+        </div>
 
         <FadeIn delay={0.2}>
           <div className="mt-8 text-center">
-            <a
-              href="/start"
-              className="inline-flex items-center gap-2 rounded-full bg-emerald-500 px-8 py-3.5 text-sm font-semibold text-white shadow-lg shadow-emerald-500/25 transition hover:bg-emerald-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500"
-            >
-              Try MealEase free &rarr;
-            </a>
+            <Button href="/start" className="w-full sm:w-auto">
+              Try MealEase free
+              <ArrowRight className="h-4 w-4" aria-hidden />
+            </Button>
             <p className="mt-4 text-xs text-neutral-400 dark:text-neutral-500">
-              Comparison based on publicly available information as of 2025.
+              Feature availability and pricing can change. Check provider details before choosing.
             </p>
           </div>
         </FadeIn>

@@ -1,6 +1,7 @@
 import { ArrowRight, Camera, CheckCircle2, ShoppingCart } from 'lucide-react'
 import { Container } from './shared/Container'
 import { Button } from './shared/Button'
+import { MobileCarouselRail } from './shared/MobileCarouselRail'
 import { LandingScanDemoButton } from './LandingScanDemoButton'
 
 const proofSteps = [
@@ -29,8 +30,8 @@ export function ProductProofStrip() {
       aria-labelledby="interactive-demo-heading"
     >
       <Container>
-        <div className="grid gap-8 lg:grid-cols-[0.82fr_1.18fr] lg:items-start">
-          <div>
+        <div className="grid min-w-0 gap-8 lg:grid-cols-[0.82fr_1.18fr] lg:items-start">
+          <div className="min-w-0">
             <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#D97757]">
               Interactive demo
             </p>
@@ -45,10 +46,28 @@ export function ProductProofStrip() {
               scan or choose a sample, answer three preferences, then save the plan.
             </p>
             <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <LandingScanDemoButton />
-              <Button href="/start" variant="secondary" className="w-[88%] sm:w-auto">
+              <LandingScanDemoButton className="w-full sm:w-auto" />
+              <Button href="/start" variant="secondary" className="w-full sm:w-auto">
                 Plan dinner free
               </Button>
+            </div>
+
+            <MobileCarouselRail
+              className="mt-6 sm:hidden"
+              itemClassName="w-[84%] shrink-0"
+              ariaLabel="Swipe through interactive demo steps"
+            >
+              {proofSteps.map((step, index) => (
+                <ProofStepCard key={step.label} step={step} index={index} mobile />
+              ))}
+            </MobileCarouselRail>
+
+            <div className="mt-5 hidden gap-3 sm:grid">
+              {proofSteps.map((step, index) => {
+                return (
+                  <ProofStepCard key={step.label} step={step} index={index} />
+                )
+              })}
             </div>
             <blockquote className="mt-5 rounded-2xl border border-orange-100 bg-[#FBFAF3] p-4 text-sm leading-6 text-neutral-700 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300">
               &ldquo;The week plan plus grocery list is the part I would come back for.&rdquo;
@@ -56,39 +75,8 @@ export function ProductProofStrip() {
                 Priya S. · beta household
               </footer>
             </blockquote>
-            <div className="mt-5 grid gap-3">
-              {proofSteps.map((step, index) => {
-                const Icon = step.icon
-                return (
-                  <div
-                    key={step.label}
-                    className="relative rounded-2xl border border-orange-100 bg-[#FBFAF3] p-4 shadow-sm shadow-orange-100/35 dark:border-neutral-800 dark:bg-neutral-900 dark:shadow-none"
-                  >
-                    <div className="flex gap-3">
-                      <div className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[#D97757] shadow-sm dark:bg-neutral-950">
-                        <Icon className="h-4 w-4" aria-hidden />
-                      </div>
-                      <div>
-                        <h3 className="text-sm font-bold text-neutral-900 dark:text-neutral-100">
-                          {step.label}
-                        </h3>
-                        <p className="mt-1 text-xs leading-5 text-neutral-600 dark:text-neutral-400">
-                          {step.body}
-                        </p>
-                      </div>
-                    </div>
-                    {index < proofSteps.length - 1 && (
-                      <ArrowRight
-                        className="absolute -bottom-3 left-6 h-5 w-5 rotate-90 text-[#D97757]"
-                        aria-hidden
-                      />
-                    )}
-                  </div>
-                )
-              })}
-            </div>
           </div>
-          <div>
+          <div className="min-w-0">
             <div className="overflow-hidden rounded-3xl border border-orange-100 bg-white shadow-xl shadow-orange-100/45 dark:border-neutral-800 dark:bg-neutral-900 dark:shadow-none">
               <ProductFirstResultPreview />
               <div className="bg-neutral-950 p-5 text-white">
@@ -123,6 +111,52 @@ export function ProductProofStrip() {
         </div>
       </Container>
     </section>
+  )
+}
+
+function ProofStepCard({
+  step,
+  index,
+  mobile = false,
+}: {
+  step: (typeof proofSteps)[number]
+  index: number
+  mobile?: boolean
+}) {
+  const Icon = step.icon
+
+  return (
+    <div
+      className={[
+        'relative h-full rounded-2xl border border-orange-100 bg-[#FBFAF3] shadow-sm shadow-orange-100/35 dark:border-neutral-800 dark:bg-neutral-900 dark:shadow-none',
+        mobile ? 'min-h-[164px] p-5' : 'p-4',
+      ].join(' ')}
+    >
+      {mobile && (
+        <p className="mb-5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#D97757]">
+          Step {index + 1} of {proofSteps.length}
+        </p>
+      )}
+      <div className="flex gap-3">
+        <div className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[#D97757] shadow-sm dark:bg-neutral-950">
+          <Icon className="h-4 w-4" aria-hidden />
+        </div>
+        <div className="min-w-0">
+          <h3 className="text-sm font-bold text-neutral-900 dark:text-neutral-100">
+            {step.label}
+          </h3>
+          <p className={mobile ? 'mt-2 text-sm leading-6 text-neutral-600 dark:text-neutral-400' : 'mt-1 text-xs leading-5 text-neutral-600 dark:text-neutral-400'}>
+            {step.body}
+          </p>
+        </div>
+      </div>
+      {!mobile && index < proofSteps.length - 1 && (
+        <ArrowRight
+          className="absolute -bottom-3 left-6 h-5 w-5 rotate-90 text-[#D97757]"
+          aria-hidden
+        />
+      )}
+    </div>
   )
 }
 

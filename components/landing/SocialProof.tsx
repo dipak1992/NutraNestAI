@@ -60,37 +60,36 @@ export function SocialProof() {
 
   return (
     <section
-      className="bg-white py-10 dark:bg-neutral-950 md:py-28"
+      className="bg-white py-10 dark:bg-neutral-950 md:py-18"
       aria-labelledby="social-proof-heading"
     >
       <Container>
         <FadeIn>
-          <div className="mx-auto mb-12 max-w-2xl text-center md:mb-16">
+          <div className="mx-auto mb-8 max-w-2xl text-center md:mb-10">
             <h2
               id="social-proof-heading"
-              className="font-serif text-4xl font-bold tracking-tight text-neutral-900 dark:text-neutral-50 md:text-5xl"
+              className="font-serif text-3xl font-bold tracking-tight text-neutral-900 dark:text-neutral-50 md:text-4xl"
             >
-              Built for shared households,{' '}
-              <span className="italic text-[#D97757]">not solo recipe browsing.</span>
+              Reviews from early households
             </h2>
-            <p className="mt-4 text-lg text-neutral-600 dark:text-neutral-400">
-              Real dinner routines shaped the product: fewer repeat grocery debates, clearer meal approvals, and visible time and waste savings for the whole household.
+            <p className="mt-3 text-base leading-7 text-neutral-600 dark:text-neutral-400">
+              Short, practical feedback from families testing the dinner loop.
             </p>
           </div>
         </FadeIn>
 
         <FadeIn>
-          <div className="mb-10 grid grid-cols-2 gap-x-4 gap-y-8 text-center md:mb-14 md:grid-cols-4 md:gap-12">
+          <div className="mx-auto mb-7 grid max-w-4xl grid-cols-2 gap-3 text-center md:grid-cols-4">
             {displayStats.map((stat) => (
-              <div key={stat.label}>
-                <div className="font-serif text-[2.15rem] font-bold leading-[0.95] text-[#D97757] md:text-5xl md:leading-none">
+              <div key={stat.label} className="rounded-2xl bg-[#FBFAF3] p-3 ring-1 ring-orange-100 dark:bg-neutral-900 dark:ring-neutral-800">
+                <div className="font-serif text-2xl font-bold leading-none text-[#D97757] md:text-3xl">
                   {stat.value === null ? (
-                    <div className="mx-auto h-10 w-24 animate-pulse rounded-lg bg-neutral-200 dark:bg-neutral-700" />
+                    <div className="mx-auto h-7 w-20 animate-pulse rounded-lg bg-neutral-200 dark:bg-neutral-700" />
                   ) : (
                     stat.value
                   )}
                 </div>
-                <div className="mx-auto mt-2 max-w-[9rem] text-xs leading-snug text-neutral-500 dark:text-neutral-400 md:text-sm">
+                <div className="mx-auto mt-1 max-w-[9rem] text-xs leading-snug text-neutral-500 dark:text-neutral-400">
                   {stat.label}
                 </div>
               </div>

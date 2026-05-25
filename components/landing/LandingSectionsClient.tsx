@@ -1,10 +1,9 @@
 'use client'
 
 import { HowItWorks } from './HowItWorks'
-import { ConversionStory } from './ConversionStory'
+import { ProductProofStrip } from './ProductProofStrip'
+import { StoryBridge } from './StoryBridge'
 import { FivePillarsSection } from './FivePillarsSection'
-import { AutopilotSection } from './AutopilotSection'
-import { GroceryCommerceSection } from './GroceryCommerceSection'
 import { CopilotShowcase } from './CopilotShowcase'
 import { ComparisonTable } from './ComparisonTable'
 import { SocialProof } from './SocialProof'
@@ -18,10 +17,9 @@ export function LandingSectionsClient() {
   return (
     <>
       <HowItWorks />
-      <ConversionStory />
+      <ProductProofStrip />
+      <StoryBridge />
       <FivePillarsSection />
-      <AutopilotSection />
-      <GroceryCommerceSection />
       <CopilotShowcase />
       <ComparisonTable />
       <SocialProof />

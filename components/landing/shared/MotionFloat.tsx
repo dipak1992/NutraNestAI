@@ -1,4 +1,7 @@
+'use client'
+
 import { ReactNode } from 'react'
+import { motion, useReducedMotion } from 'framer-motion'
 import { cn } from '@/lib/utils'
 
 export function MotionFloat({
@@ -12,16 +15,24 @@ export function MotionFloat({
   intensity?: number
   delay?: number
 }) {
+  const shouldReduceMotion = useReducedMotion()
+
+  if (shouldReduceMotion) {
+    return <div className={className}>{children}</div>
+  }
+
   return (
-    <div
-      className={cn('me-float-css', className)}
-      style={{
-        animationDelay: `${delay}s`,
-        animationDuration: `${5.2 + intensity}s`,
-        ['--me-float-y' as string]: `${-7 * intensity}px`,
+    <motion.div
+      className={cn(className)}
+      animate={{ y: [0, -7 * intensity, 0], rotate: [0, 0.25 * intensity, 0] }}
+      transition={{
+        duration: 5.2 + intensity,
+        ease: 'easeInOut',
+        repeat: Infinity,
+        delay,
       }}
     >
       {children}
-    </div>
+    </motion.div>
   )
 }

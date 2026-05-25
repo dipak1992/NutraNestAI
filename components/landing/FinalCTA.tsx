@@ -1,7 +1,7 @@
 import { Container } from './shared/Container'
 import { Button } from './shared/Button'
 import { FadeIn } from './shared/FadeIn'
-import { productStory, trustCopy } from '@/lib/marketing/stats'
+import { trustCopy } from '@/lib/marketing/stats'
 
 export function FinalCTA() {
   return (
@@ -39,19 +39,19 @@ export function FinalCTA() {
               id="final-cta-heading"
               className="font-serif text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-white leading-[1.05] [text-shadow:0_2px_16px_rgba(0,0,0,0.55)]"
             >
-              Dinner + groceries are{' '}
-              <span className="italic text-[#D97757]">handled this week.</span>
+              Start with tonight.{' '}
+              <span className="italic text-[#D97757]">Keep the whole week moving.</span>
             </h2>
 
             {/* Paragraph: brighter white for readability */}
             <p className="mt-5 text-lg md:text-xl text-white/85 leading-relaxed max-w-xl mx-auto font-medium">
-              {productStory}
+              Build one dinner plan, see the grocery handoff, and upgrade only when the weekly loop is worth it.
             </p>
 
             {/* Tighter gap between paragraph and CTA */}
             <div className="mt-7 flex flex-col sm:flex-row items-center justify-center gap-4">
               <Button href="/start" className="text-lg px-8 min-h-[56px] shadow-lg shadow-[#D97757]/30">
-                Plan tonight&rsquo;s dinner — free
+                Plan tonight&rsquo;s dinner free
               </Button>
               <a
                 href="#how-it-works"

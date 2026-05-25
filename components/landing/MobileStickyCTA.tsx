@@ -8,15 +8,15 @@ export function MobileStickyCTA() {
 
   useEffect(() => {
     const update = () => {
-      const conversionSections = document.querySelectorAll(
-        '#pricing, [aria-labelledby="final-cta-heading"]',
+      const unobstructedSections = document.querySelectorAll(
+        '[aria-labelledby="social-proof-heading"], #pricing, [aria-labelledby="final-cta-heading"]',
       )
-      const inConversionSection = Array.from(conversionSections).some((section) => {
+      const inUnobstructedSection = Array.from(unobstructedSections).some((section) => {
         const rect = section.getBoundingClientRect()
         return rect.top < window.innerHeight * 0.85 && rect.bottom > 0
       })
 
-      setVisible(window.scrollY > 360 && !inConversionSection)
+      setVisible(window.scrollY > 360 && !inUnobstructedSection)
     }
 
     update()

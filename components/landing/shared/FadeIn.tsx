@@ -1,5 +1,10 @@
+'use client'
+
 import { ReactNode } from 'react'
+import { motion, useReducedMotion } from 'framer-motion'
 import { cn } from '@/lib/utils'
+
+type Direction = 'up' | 'left' | 'right' | 'fade'
 
 export function FadeIn({
   children,
@@ -11,23 +16,48 @@ export function FadeIn({
   children: ReactNode
   delay?: number
   className?: string
-  direction?: 'up' | 'left' | 'right' | 'fade'
+  direction?: Direction
   once?: boolean
 }) {
-  const directionClass = {
-    up: 'me-fade-up-css',
-    left: 'me-fade-left-css',
-    right: 'me-fade-right-css',
-    fade: 'me-fade-css',
-  }[direction]
+  const shouldReduceMotion = useReducedMotion()
+  const offset = getInitialOffset(direction)
+
+  if (shouldReduceMotion) {
+    return <div className={className}>{children}</div>
+  }
 
   return (
-    <div
-      className={cn('me-reveal-css', directionClass, className)}
-      style={{ animationDelay: `${delay}s` }}
-      data-once={once ? 'true' : undefined}
+    <motion.div
+      className={cn(className)}
+      initial={{
+        opacity: 0,
+        x: offset.x,
+        y: offset.y,
+        scale: direction === 'fade' ? 0.99 : 0.975,
+        filter: 'blur(10px)',
+      }}
+      whileInView={{
+        opacity: 1,
+        x: 0,
+        y: 0,
+        scale: 1,
+        filter: 'blur(0px)',
+      }}
+      viewport={{ once, amount: 0.24, margin: '0px 0px -12% 0px' }}
+      transition={{
+        delay,
+        duration: 0.62,
+        ease: [0.16, 1, 0.3, 1],
+      }}
     >
       {children}
-    </div>
+    </motion.div>
   )
+}
+
+function getInitialOffset(direction: Direction) {
+  if (direction === 'left') return { x: -34, y: 0 }
+  if (direction === 'right') return { x: 34, y: 0 }
+  if (direction === 'fade') return { x: 0, y: 0 }
+  return { x: 0, y: 30 }
 }

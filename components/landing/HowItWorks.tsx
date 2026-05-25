@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { Users, Sparkles, ShoppingCart } from 'lucide-react'
 import { Container } from './shared/Container'
 import { FadeIn } from './shared/FadeIn'
@@ -76,12 +77,12 @@ export function HowItWorks() {
 
         <FadeIn delay={0.35}>
           <div className="mt-10 text-center">
-            <a
+            <Link
               href="/start"
               className="inline-flex items-center gap-2 rounded-full bg-emerald-500 px-8 py-3.5 text-sm font-semibold text-white shadow-lg shadow-emerald-500/25 transition hover:bg-emerald-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500"
             >
               Try it free &rarr;
-            </a>
+            </Link>
           </div>
         </FadeIn>
       </Container>

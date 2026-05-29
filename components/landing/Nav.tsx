@@ -1,4 +1,8 @@
+'use client'
+
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { useState } from 'react'
 import { Camera, ChevronDown, Menu } from 'lucide-react'
 import { Container } from './shared/Container'
 import { Button } from './shared/Button'
@@ -6,6 +10,14 @@ import { site } from '@/config/site'
 import { MealEaseLogo } from '@/components/ui/MealEaseLogo'
 
 export function Nav() {
+  const pathname = usePathname()
+  const [isFeaturesOpen, setIsFeaturesOpen] = useState(false)
+
+  const navItems = site.nav.map((item) => ({
+    ...item,
+    href: item.href === '/#how-it-works' && pathname === '/' ? '#how-it-works' : item.href,
+  }))
+
   return (
     <header className="sticky top-0 z-50 bg-white/80 dark:bg-neutral-950/80 backdrop-blur-md border-b border-neutral-200/60 dark:border-neutral-800/60">
       <Container>
@@ -23,10 +35,19 @@ export function Nav() {
           <div className="hidden lg:flex items-center gap-4 xl:gap-7">
             <div
               className="group relative"
+              onMouseLeave={() => setIsFeaturesOpen(false)}
             >
               <button
                 type="button"
                 aria-haspopup="menu"
+                aria-expanded={isFeaturesOpen}
+                onClick={() => setIsFeaturesOpen((open) => !open)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Escape') {
+                    setIsFeaturesOpen(false)
+                    event.currentTarget.blur()
+                  }
+                }}
                 className="inline-flex min-h-10 items-center gap-1 text-sm text-neutral-700 transition-colors hover:text-[#D97757] dark:text-neutral-300"
               >
                 Features
@@ -36,7 +57,11 @@ export function Nav() {
                 />
               </button>
               <div
-                className="invisible absolute left-1/2 top-full z-50 w-[440px] -translate-x-1/2 -translate-y-1 pt-3 opacity-0 transition-all group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100"
+                className={`absolute left-1/2 top-full z-50 w-[440px] -translate-x-1/2 pt-3 transition-all group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 ${
+                  isFeaturesOpen
+                    ? 'visible translate-y-0 opacity-100'
+                    : 'invisible -translate-y-1 opacity-0'
+                }`}
               >
                 <div
                   role="menu"
@@ -48,6 +73,7 @@ export function Nav() {
                         key={feature.href}
                         href={feature.href}
                         role="menuitem"
+                        onClick={() => setIsFeaturesOpen(false)}
                         className="rounded-xl px-4 py-3 transition-colors hover:bg-[#FDF6F1] focus:bg-[#FDF6F1] focus:outline-none dark:hover:bg-neutral-900 dark:focus:bg-neutral-900"
                       >
                         <span className="block text-sm font-semibold text-neutral-900 dark:text-neutral-100">
@@ -62,7 +88,7 @@ export function Nav() {
                 </div>
               </div>
             </div>
-            {site.nav.map((item) => (
+            {navItems.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
@@ -122,7 +148,7 @@ export function Nav() {
                 ))}
               </div>
             </div>
-            {site.nav.map((item) => (
+            {navItems.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}

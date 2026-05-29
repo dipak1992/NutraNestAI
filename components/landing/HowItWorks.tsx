@@ -30,6 +30,7 @@ const steps = [
 export function HowItWorks() {
   return (
     <section
+      id="how-it-works"
       className="bg-[#FAFAF7] py-10 dark:bg-neutral-950 md:py-20"
       aria-labelledby="how-it-works-heading"
     >

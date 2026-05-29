@@ -31,8 +31,6 @@ import { usePaywallStatus } from '@/lib/paywall/use-paywall-status'
 import { PRICING_TIERS, PRO_ANNUAL_SAVINGS, ROI_ASSUMPTIONS, ROI_UNLOCKS } from '@/lib/paywall/config'
 import { cn } from '@/lib/utils'
 import { ScrollReveal, StaggerGroup, HoverCard } from '@/components/motion'
-import { Section } from '@/components/ui/Section'
-import { SectionHeader } from '@/components/ui/SectionHeader'
 
 /* ─────────────────────── DATA ─────────────────────── */
 
@@ -607,7 +605,7 @@ export function PricingContent() {
         <ScrollReveal className="mx-auto grid max-w-3xl overflow-hidden rounded-3xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900 md:grid-cols-[0.7fr_1.3fr]">
           <div className="relative min-h-56">
             <Image
-              src="/founders/dipak-suprabha.jpg"
+              src="/founders/dipak-suprabha.png"
               alt="MealEase founders Dipak and Suprabha"
               fill
               sizes="(max-width: 768px) 100vw, 320px"

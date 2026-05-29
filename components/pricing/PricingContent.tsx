@@ -1,7 +1,6 @@
 'use client'
 
 import { useState, useCallback } from 'react'
-import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import {
@@ -602,17 +601,8 @@ export function PricingContent() {
             </figure>
           ))}
         </StaggerGroup>
-        <ScrollReveal className="mx-auto grid max-w-3xl overflow-hidden rounded-3xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900 md:grid-cols-[0.7fr_1.3fr]">
-          <div className="relative min-h-56">
-            <Image
-              src="/founders/dipak-suprabha.png"
-              alt="MealEase founders Dipak and Suprabha"
-              fill
-              sizes="(max-width: 768px) 100vw, 320px"
-              className="object-cover"
-            />
-          </div>
-          <div className="p-6">
+        <ScrollReveal className="mx-auto max-w-3xl rounded-3xl border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900 sm:p-8">
+          <div>
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#D97757]">Founder note</p>
             <h2 className="mt-2 font-serif text-2xl font-bold text-neutral-950 dark:text-neutral-50">
               Built for busy households, not perfect meal-prep influencers.

@@ -32,6 +32,11 @@ export const metadata: Metadata = {
   alternates: {
     canonical: '/',
   },
+  verification: {
+    other: {
+      'facebook-domain-verification': 'v2il20rtewlrrpvhh26k297njx1el5',
+    },
+  },
   icons: {
     icon: [
       { url: '/icons/favicon-96.png', type: 'image/png', sizes: '96x96' },

@@ -3,6 +3,7 @@ import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { sendWelcomeEmail, alertAdminNewUser } from '@/lib/email/triggers'
+import { sendMetaServerEvent } from '@/lib/meta/server'
 import { logSecurityEvent, requestIp } from '@/lib/security'
 
 /**
@@ -91,6 +92,20 @@ export async function GET(request: NextRequest) {
       const firstName = user.user_metadata?.full_name?.split(' ')[0] ?? user.user_metadata?.name?.split(' ')[0]
       void sendWelcomeEmail({ to: user.email, firstName })
       void alertAdminNewUser({ userEmail: user.email, userId: user.id })
+      await sendMetaServerEvent({
+        eventName: 'CompleteRegistration',
+        request,
+        eventId: `complete-registration-${user.id}`,
+        eventSourceUrl: `${origin}/signup`,
+        customData: {
+          status: true,
+          content_name: 'MealEase account created',
+        },
+        userData: {
+          email: user.email,
+          externalId: user.id,
+        },
+      })
     }
   }
 

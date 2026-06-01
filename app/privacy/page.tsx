@@ -4,7 +4,7 @@ import { Footer } from '@/components/landing/Footer'
 import { LegalShell } from '@/components/legal/LegalShell'
 import Link from 'next/link'
 
-const UPDATED_AT = '2024-12-15'
+const UPDATED_AT = '2026-05-31'
 
 export const metadata = buildMetadata({
   title: 'Privacy Policy',
@@ -46,7 +46,8 @@ export default function PrivacyPage() {
                   <p>
                     <strong>We use standard tools</strong> — Supabase for
                     auth/database, Stripe for billing, OpenAI/Anthropic for AI
-                    features, PostHog for product analytics. More below.
+                    features, PostHog for product analytics, and Meta business
+                    tools for ad measurement when configured. More below.
                   </p>
                 </>
               ),
@@ -83,9 +84,11 @@ export default function PrivacyPage() {
                     see your card number. We store only your Stripe customer ID.
                   </p>
                   <p>
-                    <strong>Analytics.</strong> Anonymized product usage via
-                    PostHog — which features get used, where people get stuck.
-                    Never tied to individual identity for marketing.
+                    <strong>Analytics and ad measurement.</strong> Product usage
+                    via PostHog helps us understand which features get used and
+                    where people get stuck. Meta Pixel and Conversions API may
+                    measure page views, signups, trial starts, and paid
+                    subscription events when we run ads.
                   </p>
                 </>
               ),
@@ -116,8 +119,9 @@ export default function PrivacyPage() {
                     abuse, and security issues.
                   </p>
                   <p>
-                    That&apos;s it. We don&apos;t build advertising profiles, sell to data
-                    brokers, or share with third parties for their marketing.
+                    That&apos;s it. We don&apos;t sell to data brokers. When Meta
+                    business tools are enabled, they are used to measure and
+                    improve MealEase ads.
                   </p>
                 </>
               ),
@@ -146,6 +150,10 @@ export default function PrivacyPage() {
                     </li>
                     <li>
                       <strong>PostHog</strong> — anonymized product analytics.
+                    </li>
+                    <li>
+                      <strong>Meta</strong> — ad measurement and conversion
+                      tracking for Facebook and Instagram campaigns.
                     </li>
                     <li>
                       <strong>Resend</strong> — transactional email.

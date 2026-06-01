@@ -10,7 +10,7 @@ export default function CookiePolicyPage() {
   return (
     <main className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
       <h1 className="text-3xl font-bold tracking-tight mb-2">Cookie Policy</h1>
-      <p className="text-sm text-muted-foreground mb-10">Last updated: April 2025</p>
+      <p className="text-sm text-muted-foreground mb-10">Last updated: May 2026</p>
 
       <div className="prose prose-neutral max-w-none space-y-8 text-sm leading-relaxed text-foreground/80">
         <section>
@@ -34,6 +34,11 @@ export default function CookiePolicyPage() {
               improve the product. Data is anonymised where possible.
             </li>
             <li>
+              <strong>Advertising measurement cookies</strong> — When configured, Meta Pixel may
+              use cookies such as <code>_fbp</code> and <code>_fbc</code> to measure Facebook and
+              Instagram ad performance and attribute signups, trials, and paid subscriptions.
+            </li>
+            <li>
               <strong>Preference cookies</strong> — Store your UI preferences (e.g. billing toggle
               state) so you don&apos;t have to re-select them on every visit.
             </li>
@@ -44,7 +49,8 @@ export default function CookiePolicyPage() {
           <h2 className="text-lg font-semibold text-foreground mb-2">Third-party cookies</h2>
           <p>
             We use Stripe for payment processing. Stripe may set cookies on checkout pages to
-            prevent fraud and ensure secure transactions. See{' '}
+            prevent fraud and ensure secure transactions. We may also use Meta business tools for
+            ad measurement when running campaigns. See{' '}
             <a
               href="https://stripe.com/privacy"
               target="_blank"

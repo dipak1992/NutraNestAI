@@ -8,6 +8,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createSupabaseServiceClient } from '@/lib/supabase/service'
 import { sendTrialStartedEmail } from '@/lib/email/triggers'
+import { sendMetaServerEvent } from '@/lib/meta/server'
 import { serverEnv } from '@/lib/server-env'
 import { rateLimit, rateLimitKeyFromRequest } from '@/lib/rate-limit'
 import { apiRateLimited } from '@/lib/api-response'
@@ -84,6 +85,23 @@ export async function POST(req: NextRequest) {
         trialEndDate: trialEnd.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
       })
     }
+
+    await sendMetaServerEvent({
+      eventName: 'StartTrial',
+      request: req,
+      eventId: `start-trial-${user.id}`,
+      eventSourceUrl: req.headers.get('referer') ?? undefined,
+      customData: {
+        value: 0,
+        currency: 'USD',
+        predicted_ltv: 9.99,
+        content_name: 'MealEase Plus trial',
+      },
+      userData: {
+        email: user.email,
+        externalId: user.id,
+      },
+    })
 
     return NextResponse.json({
       success: true,

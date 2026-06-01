@@ -11,6 +11,10 @@ export const serverEnv = {
   openaiApiKey: process.env.OPENAI_API_KEY ?? '',
   resendApiKey: process.env.RESEND_API_KEY ?? '',
   sentryDsn: process.env.SENTRY_DSN ?? '',
+  metaPixelId: process.env.META_PIXEL_ID ?? process.env.NEXT_PUBLIC_META_PIXEL_ID ?? '',
+  metaConversionsApiToken: process.env.META_CONVERSIONS_API_TOKEN ?? '',
+  metaTestEventCode: process.env.META_TEST_EVENT_CODE ?? '',
+  metaGraphApiVersion: process.env.META_GRAPH_API_VERSION ?? 'v25.0',
   stripeSecretKey: process.env.STRIPE_SECRET_KEY ?? '',
   stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET ?? '',
   stripePricingTierPro: {

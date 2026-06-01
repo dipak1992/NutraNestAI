@@ -12,6 +12,7 @@ export const publicEnv = {
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? 'https://mealeaseai.com',
   posthogKey: process.env.NEXT_PUBLIC_POSTHOG_KEY ?? '',
   posthogHost: process.env.NEXT_PUBLIC_POSTHOG_HOST ?? 'https://us.i.posthog.com',
+  metaPixelId: process.env.NEXT_PUBLIC_META_PIXEL_ID ?? '',
   stripePublishableKey: process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? '',
   // Stripe price IDs (public, used on client for pricing display)
   stripePricingTierPro: {

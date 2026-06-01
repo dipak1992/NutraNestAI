@@ -14,6 +14,7 @@ import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { publicEnv } from '@/lib/env'
 import { serverEnv } from '@/lib/server-env'
+import { sendMetaServerEvent } from '@/lib/meta/server'
 import { mapPriceIdToTier } from '@/lib/paywall/stripe-mapping'
 import type { SubscriptionTier } from '@/types'
 import {
@@ -172,6 +173,21 @@ async function handleCheckoutCompleted(session: Record<string, unknown>) {
         planName: 'Plus',
       })
     }
+    await sendMetaServerEvent({
+      eventName: 'Subscribe',
+      eventId: `stripe-subscribe-${session['id'] as string | undefined ?? subscriptionId ?? userId}`,
+      eventSourceUrl: (session['success_url'] as string | undefined) ?? publicEnv.siteUrl,
+      customData: {
+        currency: ((session['currency'] as string | undefined) ?? 'usd').toUpperCase(),
+        value: typeof session['amount_total'] === 'number' ? (session['amount_total'] as number) / 100 : undefined,
+        content_name: 'MealEase Plus subscription',
+        order_id: subscriptionId ?? undefined,
+      },
+      userData: {
+        email,
+        externalId: userId,
+      },
+    })
   }
 }
 
@@ -313,6 +329,24 @@ async function handleInvoicePaymentSucceeded(invoice: Record<string, unknown>) {
     invoiceUrl,
     planName: 'Plus',
   })
+  const amountPaid = invoice['amount_paid'] as number | undefined
+  if (typeof amountPaid === 'number' && amountPaid > 0) {
+    await sendMetaServerEvent({
+      eventName: 'Purchase',
+      eventId: `stripe-purchase-${invoiceId ?? `${customerId}-${created ?? Date.now()}`}`,
+      eventSourceUrl: publicEnv.siteUrl,
+      customData: {
+        currency: ((invoice['currency'] as string | undefined) ?? 'usd').toUpperCase(),
+        value: amountPaid / 100,
+        content_name: 'MealEase Plus payment',
+        order_id: invoiceId,
+      },
+      userData: {
+        email: profile.email,
+        externalId: profile.id,
+      },
+    })
+  }
 }
 
 async function handleInvoicePaymentFailed(invoice: Record<string, unknown>) {

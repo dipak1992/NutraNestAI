@@ -3,6 +3,7 @@ import { Inter, Fraunces } from 'next/font/google'
 import Script from 'next/script'
 import './globals.css'
 import { LazyToaster } from '@/components/providers/LazyToaster'
+import { MetaPixel } from '@/components/meta/MetaPixel'
 import { getSiteUrl } from '@/lib/seo'
 import { organizationSchema } from '@/lib/schema'
 import { productStory } from '@/lib/marketing/stats'
@@ -93,6 +94,7 @@ export default function RootLayout({
         <Script id="pwa-service-worker" strategy="lazyOnload">
           {`if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(function(error){console.warn('[pwa] service worker registration failed',error)})}`}
         </Script>
+        <MetaPixel />
         {children}
         <LazyToaster />
       </body>

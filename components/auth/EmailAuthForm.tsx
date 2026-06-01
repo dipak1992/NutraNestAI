@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Loader2, Mail, Check } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Turnstile } from './Turnstile'
+import { trackMetaEvent } from '@/lib/meta/client'
 
 type Mode = 'login' | 'signup'
 
@@ -40,6 +41,16 @@ export function EmailAuthForm({ mode, next = '/dashboard' }: Props) {
     if (!res.ok && res.status === 429) {
       setError('Too many attempts. Please wait a minute and try again.')
       return
+    }
+    if (mode === 'signup') {
+      trackMetaEvent(
+        'Lead',
+        {
+          content_name: 'Email signup magic link requested',
+          content_category: 'signup',
+        },
+        { email: email.trim() },
+      )
     }
     setSent(true)
   }

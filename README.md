@@ -59,6 +59,9 @@ Fill in your `.env.local`:
 | `NEXT_PUBLIC_SUPABASE_URL` | Your Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Your Supabase anon/public key |
 | `ANTHROPIC_API_KEY` | Your Anthropic API key (optional — demo mode works without it) |
+| `NEXT_PUBLIC_META_PIXEL_ID` | Meta Pixel/Dataset ID for browser Pixel tracking |
+| `META_CONVERSIONS_API_TOKEN` | Meta Conversions API token for server-side conversion events |
+| `META_TEST_EVENT_CODE` | Optional Events Manager test code while validating Meta events |
 
 > **Demo mode**: If `ANTHROPIC_API_KEY` is not set, all meal generation falls back to the built-in `DEMO_WEEKLY_PLAN` (Garcia-Chen family). The app is fully explorable without any API keys.
 

@@ -1,8 +1,8 @@
-# NutriNest AI
+# MealEase
 
 > **Plan one meal. Feed the whole family — safely.**
 
-NutriNest AI is a full-stack AI-powered family meal planning app built with Next.js 15. It generates a single base meal and automatically creates safe, age- and condition-appropriate variations for every family member — toddlers, babies, adults with PCOS, seniors on low-sodium diets, and everyone in between.
+MealEase is a full-stack AI-powered family meal planning app built with Next.js. It generates a single base meal and automatically creates safe, age- and condition-appropriate variations for every family member — toddlers, babies, adults with PCOS, seniors on low-sodium diets, and everyone in between.
 
 ---
 

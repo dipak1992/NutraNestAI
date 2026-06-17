@@ -43,12 +43,12 @@ export function RecipeJsonLd(props: RecipeJsonLdProps) {
       : undefined,
     author: {
       '@type': 'Organization',
-      name: 'MealEase AI',
+      name: 'MealEase',
       url: 'https://www.mealeaseai.com',
     },
     publisher: {
       '@type': 'Organization',
-      name: 'MealEase AI',
+      name: 'MealEase',
       url: 'https://www.mealeaseai.com',
     },
   }

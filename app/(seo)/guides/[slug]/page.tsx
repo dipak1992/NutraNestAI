@@ -47,7 +47,7 @@ export default async function SEOLandingPage({
         <section className="relative overflow-hidden bg-gradient-to-b from-[#FDF6F1] via-white to-white py-20 md:py-28">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <span className="inline-block mb-4 px-3 py-1 text-xs font-medium uppercase tracking-wider text-[#D97757] bg-[#D97757]/8 rounded-full">
-              MealEase AI
+              MealEase
             </span>
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-neutral-900 tracking-tight leading-tight">
               {page.h1}

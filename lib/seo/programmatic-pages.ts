@@ -70,7 +70,7 @@ export const SEO_PAGES: SEOPage[] = [
     slug: 'fridge-scanner-meal-app',
     title: 'Fridge Scanner App — Snap a Photo, Get Recipes | MealEase',
     description:
-      'Take a photo of your fridge and get instant recipe suggestions. MealEase AI identifies your ingredients and suggests meals you can actually make.',
+      'Take a photo of your fridge and get instant recipe suggestions. MealEase uses AI to identify your ingredients and suggest meals you can actually make.',
     h1: 'Snap Your Fridge. Get Dinner Ideas.',
     subtitle:
       "MealEase uses AI vision to identify what's in your fridge and instantly suggests recipes using those exact ingredients.",
@@ -87,7 +87,7 @@ export const SEO_PAGES: SEOPage[] = [
     slug: 'leftover-recipe-generator',
     title: 'Leftover Recipe Generator — Turn Scraps into Meals | MealEase',
     description:
-      "Don't throw away leftovers. MealEase AI transforms your remaining ingredients into delicious new meals. Reduce waste, save money.",
+      "Don't throw away leftovers. MealEase uses AI to transform your remaining ingredients into delicious new meals. Reduce waste, save money.",
     h1: "Turn Leftovers into Tomorrow's Best Meal",
     subtitle:
       'Half a chicken, some rice, and wilting vegetables? MealEase transforms them into a chef-quality dinner in seconds.',

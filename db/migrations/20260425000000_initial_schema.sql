@@ -1,5 +1,5 @@
 -- ============================================================
--- MealEase AI — Initial Schema Migration
+-- MealEase — Initial Schema Migration
 -- Timestamp: 20260425000000
 -- Description: Full 5-pillar schema from clean state
 --

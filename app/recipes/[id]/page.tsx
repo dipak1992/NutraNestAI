@@ -19,9 +19,9 @@ export async function generateMetadata({ params }: Props) {
     if (error instanceof RecipeNotFoundError) return null
     throw error
   })
-  if (!recipe) return { title: 'Recipe not found — NutriNest AI' }
+  if (!recipe) return { title: 'Recipe not found — MealEase' }
   return {
-    title: `${recipe.name} — NutriNest AI`,
+    title: `${recipe.name} — MealEase`,
     description: recipe.description,
   }
 }

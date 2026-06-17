@@ -4,8 +4,6 @@ interface MealEaseLogoProps {
   className?: string
   size?: 'sm' | 'md' | 'lg' | 'xl'
   showText?: boolean
-  /** Show the small "AI" badge next to the text */
-  showBadge?: boolean
   /** Force white text (e.g. on dark/photo backgrounds) */
   invertText?: boolean
 }
@@ -21,7 +19,6 @@ export function MealEaseLogo({
   className,
   size = 'md',
   showText = true,
-  showBadge = false,
   invertText = false,
 }: MealEaseLogoProps) {
   const bgId = 'me-logo-bg'
@@ -137,19 +134,6 @@ export function MealEaseLogo({
         <span className={cn('leading-none', text)}>
           <span style={{ color: invertText ? 'white' : '#1F2937' }}>Meal</span>
           <span style={{ color: invertText ? '#34D399' : '#059669' }}>Ease</span>
-
-          {showBadge && (
-            <sup
-              className="ml-0.5 inline-flex items-center rounded px-[3px] py-px text-[8px] font-bold leading-none border align-super"
-              style={{
-                background: 'rgba(16,185,129,0.1)',
-                color: invertText ? '#A7F3D0' : '#047857',
-                borderColor: 'rgba(16,185,129,0.25)',
-              }}
-            >
-              AI
-            </sup>
-          )}
         </span>
       )}
     </span>

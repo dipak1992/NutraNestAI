@@ -46,7 +46,7 @@ FAMILY MEMBERS:${memberDescriptions}`;
 }
 
 function buildSystemPrompt(): string {
-  return `You are MealEase AI, an expert family nutritionist and practical meal planner for real, busy households.
+  return `You are MealEase, an AI-powered expert family nutritionist and practical meal planner for real, busy households.
 
 Your core purpose: Generate ONE weekly family meal plan where each meal has a BASE version plus safe, realistic, age-appropriate modifications for EVERY family member.
 

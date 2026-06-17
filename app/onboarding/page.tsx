@@ -3,7 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import { OnboardingClient } from './onboarding-client'
 
 export const metadata = {
-  title: 'Get started — NutriNest AI',
+  title: 'Get started — MealEase',
   description: 'Set up your household preferences in under 2 minutes.',
 }
 

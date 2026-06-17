@@ -1,4 +1,4 @@
-# MealEase AI — LinkedIn Launch System
+# MealEase — LinkedIn Launch System
 > Complete LinkedIn growth strategy, profile optimization, content system, and B2C conversion playbook for a consumer AI meal planning app.
 
 ---
@@ -11,7 +11,7 @@ Create a **LinkedIn Company Page** — this is separate from your personal profi
 
 | Field | Value |
 |-------|-------|
-| **Company Name** | MealEase AI |
+| **Company Name** | MealEase |
 | **Tagline** (120 chars) | AI meal planner for busy families — tonight's dinner, weekly plans, grocery lists & leftovers in one free app. |
 | **Industry** | Technology, Information and Internet |
 | **Company Size** | 1-10 employees |
@@ -24,7 +24,7 @@ Create a **LinkedIn Company Page** — this is separate from your personal profi
 ### About Section (2000 char max)
 
 ```
-MealEase AI answers the question every family asks every night: "What's for dinner?"
+MealEase answers the question every family asks every night: "What's for dinner?"
 
 We built an AI-powered meal planner that solves the 5 food decisions every household faces:
 
@@ -792,12 +792,12 @@ Post from BOTH the Company Page AND your personal profile. Personal profiles get
 
 **Headline:**
 ```
-Building MealEase AI — the AI that answers "what's for dinner?" | Free meal planner for busy families | Founder
+Building MealEase — AI-powered meal planning that answers "what's for dinner?" | Free meal planner for busy families | Founder
 ```
 
 **About section (add to existing):**
 ```
-🍽️ Currently building: MealEase AI (mealeaseai.com)
+🍽️ Currently building: MealEase (mealeaseai.com)
 
 An AI meal planner that answers the 5 food questions every family asks:
 What's for dinner? What can I make from my fridge? What's the plan this week?
@@ -862,7 +862,7 @@ Follow for building-in-public updates, AI/food tech insights, and the occasional
 ┌─────────────────────────────────────────────┐
 │  COMPANY PAGE                                │
 │  ─────────────────────────────────────────── │
-│  Name: MealEase AI                           │
+│  Name: MealEase                              │
 │  Tagline: AI meal planner for busy families  │
 │  Industry: Technology                        │
 │  CTA: Visit website → mealeaseai.com/link    │
@@ -875,7 +875,7 @@ Follow for building-in-public updates, AI/food tech insights, and the occasional
 │                                              │
 │  PERSONAL PROFILE                            │
 │  ─────────────────────────────────────────── │
-│  Headline: Building MealEase AI | Founder    │
+│  Headline: Building MealEase | Founder       │
 │  Featured: Link to mealeaseai.com            │
 │  Cross-post: Adapted versions of company     │
 │  content with personal angle                 │

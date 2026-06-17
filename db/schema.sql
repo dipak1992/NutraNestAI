@@ -1,5 +1,5 @@
 -- ============================================================
--- MealEase AI — Full Database Schema
+-- MealEase — Full Database Schema
 -- 5 Pillars: Tonight Suggestions, Snap & Cook, Weekly Autopilot,
 --            Leftovers AI, Budget Intelligence
 --

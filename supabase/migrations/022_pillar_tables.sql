@@ -1,6 +1,6 @@
 -- ============================================================
 -- Migration 022: 5-Pillar Tables
--- MealEase AI — Tonight Suggestions, Snap & Cook, Weekly Autopilot,
+-- MealEase — Tonight Suggestions, Snap & Cook, Weekly Autopilot,
 --               Leftovers AI, Budget Intelligence
 --
 -- This migration adds NEW tables only.

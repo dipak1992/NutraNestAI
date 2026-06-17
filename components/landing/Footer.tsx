@@ -41,7 +41,7 @@ export function Footer() {
           {/* Brand */}
           <div className="col-span-2 md:col-span-1">
             <Link href="/" prefetch={false} aria-label="MealEase home" className="inline-flex items-center">
-              <MealEaseLogo size="md" invertText showBadge />
+              <MealEaseLogo size="md" invertText />
             </Link>
             <p className="mt-3 text-sm leading-relaxed text-neutral-400">
               {productStory}

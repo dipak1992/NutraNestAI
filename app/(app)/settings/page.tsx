@@ -5,7 +5,7 @@ import type { PlanId } from '@/lib/stripe/plans'
 import { normalizeTier } from '@/lib/paywall/config'
 
 export const metadata = {
-  title: 'Settings — NutriNest AI',
+  title: 'Settings — MealEase',
 }
 
 export default async function SettingsPage() {

@@ -2,7 +2,7 @@ export function WebAppJsonLd() {
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
-    name: 'MealEase AI',
+    name: 'MealEase',
     description:
       'AI-powered household food operating system. Get dinner suggestions, scan your fridge, plan meals, and generate grocery lists automatically.',
     url: 'https://www.mealeaseai.com',

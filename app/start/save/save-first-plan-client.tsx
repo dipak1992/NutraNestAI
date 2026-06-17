@@ -43,7 +43,7 @@ export function SaveFirstPlanClient() {
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-[#FBFAF3] px-4 text-center">
-      <MealEaseLogo size="lg" showBadge />
+      <MealEaseLogo size="lg" />
       <Loader2 className="mt-8 h-6 w-6 animate-spin text-[#D97757]" />
       <p className="mt-4 text-sm font-medium text-slate-600">{message}</p>
     </main>

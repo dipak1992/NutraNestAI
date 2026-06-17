@@ -1,5 +1,5 @@
 -- ============================================================
--- NutriNest AI — Habit System Tables
+-- MealEase — Habit System Tables
 -- Migration 004: meal_feedback, habit_streaks, notification_preferences
 -- ============================================================
 

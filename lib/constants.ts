@@ -1,5 +1,5 @@
 // ============================================================
-// MealEase AI — App-wide Constants
+// MealEase — App-wide Constants
 // 5 Pillars: Tonight Suggestions, Snap & Cook, Weekly Autopilot,
 //            Leftovers AI, Budget Intelligence
 // ============================================================

@@ -1,5 +1,5 @@
 // ============================================================
-// NutriNest AI — Core TypeScript Types
+// MealEase — Core TypeScript Types
 // ============================================================
 
 export type LifeStage = 'adult' | 'baby' | 'toddler' | 'kid';

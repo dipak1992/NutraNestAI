@@ -1,4 +1,4 @@
-# MealEase AI — Cleanup Audit Report
+# MealEase — Cleanup Audit Report
 
 > Generated: 2026-04-25
 > New architecture: **5 Pillars** — Tonight Suggestions, Snap & Cook, Weekly Autopilot, Leftovers AI, Budget Intelligence

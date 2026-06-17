@@ -1,4 +1,4 @@
-# MealEase AI — Cleanup Execution Report
+# MealEase — Cleanup Execution Report
 **Branch:** `main`  
 **Date:** 2026-04-25  
 **Commits:** `5382e01` → `4aa4bdb` (10 commits)  

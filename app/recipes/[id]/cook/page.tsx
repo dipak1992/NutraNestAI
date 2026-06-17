@@ -9,7 +9,7 @@ type Props = {
 }
 
 export const metadata = {
-  title: 'Cook Mode — MealEase AI',
+  title: 'Cook Mode — MealEase',
 }
 
 export default async function CookPage({ params }: Props) {

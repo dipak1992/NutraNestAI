@@ -1,7 +1,7 @@
 import type { GroceryCategory, SubscriptionTier } from './index'
 
 // ============================================================
-// MealEase AI — Complete Domain Model
+// MealEase — Complete Domain Model
 // 5 Pillars: Tonight Suggestions, Snap & Cook, Weekly Autopilot,
 //            Leftovers AI, Budget Intelligence
 //

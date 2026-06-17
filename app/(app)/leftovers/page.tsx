@@ -4,7 +4,7 @@ import { getPaywallStatus } from '@/lib/paywall/server'
 import { getLeftoversPayload } from './loader'
 import { LeftoversClient } from './leftovers-client'
 
-export const metadata = { title: 'Leftovers — MealEase AI' }
+export const metadata = { title: 'Leftovers — MealEase' }
 
 export default async function LeftoversPage() {
   const supabase = await createClient()

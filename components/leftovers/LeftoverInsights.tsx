@@ -19,7 +19,7 @@ export function LeftoverInsights({ insights }: Props) {
   } = insights
 
   async function handleShare() {
-    const text = `I've saved $${totalSaved.toFixed(2)} in food costs and reduced waste by ${wasteReductionPercent}% with MealEase AI! 🌱`
+    const text = `I've saved $${totalSaved.toFixed(2)} in food costs and reduced waste by ${wasteReductionPercent}% with MealEase! 🌱`
     if (navigator.share) {
       await navigator.share({ text }).catch(() => {})
     } else {

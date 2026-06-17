@@ -28,7 +28,7 @@ export function Nav() {
         >
           {/* Logo */}
           <Link href="/" aria-label="MealEase home" className="flex items-center">
-            <MealEaseLogo size="md" showBadge />
+            <MealEaseLogo size="md" />
           </Link>
 
           {/* Desktop nav */}

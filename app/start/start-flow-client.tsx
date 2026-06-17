@@ -97,7 +97,7 @@ export function StartFlowClient() {
       <header className="border-b border-orange-100 bg-white/88 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
           <Link href="/" aria-label="MealEase home">
-            <MealEaseLogo size="md" showBadge />
+            <MealEaseLogo size="md" />
           </Link>
           <Link href="/signup" className="text-sm font-medium text-slate-600 hover:text-[#D97757]">
             Save account

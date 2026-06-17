@@ -32,10 +32,10 @@ function InstagramIcon({ className }: { className?: string }) {
 }
 
 export const metadata: Metadata = {
-  title: 'MealEase AI · Dinner Planner — Free for Families',
+  title: 'MealEase · Dinner Planner — Free for Families',
   description: 'AI that answers "what\'s for dinner?" — weekly plans, grocery lists, leftovers & more. Free forever.',
   openGraph: {
-    title: 'MealEase AI · Dinner Planner',
+    title: 'MealEase · Dinner Planner',
     description: 'AI that answers "what\'s for dinner?" Built for busy families. Free forever.',
     url: 'https://mealeaseai.com/link',
   },
@@ -104,7 +104,7 @@ export default function LinkPage() {
         </div>
 
         <h1 className="text-xl font-bold text-neutral-900 tracking-tight">
-          MealEase AI
+          MealEase
         </h1>
         <p className="text-sm text-neutral-500 mt-0.5">
           @mealeaseai
@@ -168,7 +168,7 @@ export default function LinkPage() {
 
       {/* Footer */}
       <p className="mt-8 text-[11px] text-neutral-300">
-        &copy; {new Date().getFullYear()} MealEase AI
+        &copy; {new Date().getFullYear()} MealEase
       </p>
     </main>
   )

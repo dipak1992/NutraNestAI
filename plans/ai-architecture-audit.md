@@ -1,4 +1,4 @@
-# MealEase AI Architecture Audit
+# MealEase Architecture Audit
 
 **Date:** May 8, 2026  
 **Auditor:** AI Systems Architect  

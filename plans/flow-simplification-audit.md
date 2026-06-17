@@ -1,4 +1,4 @@
-# MealEase AI — Flow Simplification Audit
+# MealEase — Flow Simplification Audit
 
 **Date:** 2026-05-24  
 **Scope:** Backend logic issues, feature flow complexity, UI simplification opportunities  

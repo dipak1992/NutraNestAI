@@ -1,4 +1,4 @@
-# MealEase AI — Audit Response & Action Plan
+# MealEase — Audit Response & Action Plan
 
 > Generated: 2026-05-22 | Based on codebase analysis against pre-scale due diligence audit findings
 

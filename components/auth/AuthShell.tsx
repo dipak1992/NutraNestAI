@@ -45,7 +45,7 @@ export function AuthShell({
               <div className="rounded-3xl bg-white/92 dark:bg-neutral-900/92 backdrop-blur-xl shadow-2xl shadow-black/30 ring-1 ring-white/60 dark:ring-white/10 px-6 py-8 lg:bg-white lg:shadow-elevated lg:ring-1 lg:ring-neutral-100 lg:dark:ring-neutral-800 lg:backdrop-blur-none lg:px-8 lg:py-10 lg:rounded-3xl">
                 {/* Logo */}
                 <Link href="/" aria-label="MealEase home" className="inline-flex items-center mb-6">
-                  <MealEaseLogo size="md" showBadge />
+                  <MealEaseLogo size="md" />
                 </Link>
 
                 <div className="mb-6">

@@ -690,7 +690,7 @@ function getSubstitutes(name: string): string[] {
 // Scoring Helpers
 // ════════════════════════════════════════════════════════════
 
-function normalizePantry(items?: string[]): string[] {
+export function normalizePantry(items?: string[]): string[] {
   return (items ?? []).map(i => i.toLowerCase().trim()).filter(Boolean)
 }
 

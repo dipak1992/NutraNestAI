@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { rateLimit, rateLimitKeyFromRequest } from '@/lib/rate-limit'
 import { apiError, apiRateLimited } from '@/lib/api-response'
 import { enforceFeatureQuota, incrementFeatureQuota } from '@/lib/usage/feature-quota'
+import { getModelByTier } from '@/lib/ai/model-router'
 import logger from '@/lib/logger'
 import { base64ImagePayloadSchema, validationError } from '@/lib/validation/input'
 
@@ -38,7 +39,7 @@ async function analyzeWithAnthropic(
   const client = new Anthropic({ apiKey })
 
   const message = await client.messages.create({
-    model: 'claude-sonnet-4-20250514',
+    model: getModelByTier('fallback').model,
     max_tokens: 300,
     messages: [
       {

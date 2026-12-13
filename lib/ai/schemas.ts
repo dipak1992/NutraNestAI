@@ -32,9 +32,9 @@ const mealSchema = z.object({
   description: z.string(),
   base_ingredients: z.array(ingredientSchema),
   base_instructions: z.array(z.string()),
-  prep_time: z.number(),
-  cook_time: z.number(),
-  estimated_cost: z.number(),
+  prep_time: z.number().nonnegative(),
+  cook_time: z.number().nonnegative(),
+  estimated_cost: z.number().nonnegative(),
   tags: z.array(z.string()),
   allergy_notes: z.record(z.string(), z.string()),
   safety_notes: z.array(z.string()),
@@ -59,7 +59,7 @@ const groceryItemSchema = z.object({
   quantity: z.string(),
   unit: z.string(),
   category: groceryCategorySchema,
-  estimated_cost: z.number(),
+  estimated_cost: z.number().nonnegative(),
   meal_usage: z.array(z.string()),
   substitution_options: z.array(z.string()),
 })
@@ -83,7 +83,7 @@ export const aiGeneratedPlanSchema = z.object({
   days: z.array(daySchema).min(1),
   grocery_list: z.object({
     items: z.array(groceryItemSchema),
-    estimated_total: z.number(),
+    estimated_total: z.number().nonnegative(),
   }),
   insights: weeklyInsightsSchema,
 })

@@ -183,8 +183,8 @@ async function generateWithAI(request: AIGenerationRequest): Promise<AIGenerated
     const jsonText = stripJsonFences(result.text);
     const parsed = JSON.parse(jsonText);
     return aiGeneratedPlanSchema.parse(parsed) as AIGeneratedPlan;
-  } catch (err) {
-    console.error('[MealEase] Failed to parse AI response:', err);
+  } catch {
+    logger.warn('[meal-generator] Invalid plan response', { provider: result.provider, model: result.model });
     throw new Error('Failed to parse meal plan response from AI');
   }
 }

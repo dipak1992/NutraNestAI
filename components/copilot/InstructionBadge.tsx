@@ -15,18 +15,22 @@ export function InstructionBadge() {
   const [instructions, setInstructions] = useState<Instruction[]>([])
 
   useEffect(() => {
-    fetchInstructions()
-  }, [])
-
-  async function fetchInstructions() {
-    try {
-      const res = await fetch('/api/copilot/instructions')
-      const data = await res.json()
-      setInstructions(data.instructions || [])
-    } catch {
-      // Silently fail — badge is non-critical
+    const controller = new AbortController()
+    async function fetchInstructions() {
+      try {
+        const res = await fetch('/api/copilot/instructions', { signal: controller.signal })
+        if (!res.ok) return
+        const data = await res.json()
+        if (!controller.signal.aborted && Array.isArray(data.instructions)) {
+          setInstructions(data.instructions)
+        }
+      } catch {
+        // The badge is optional, including when the component unmounts.
+      }
     }
-  }
+    void fetchInstructions()
+    return () => controller.abort()
+  }, [])
 
   async function clearInstruction(category: string) {
     try {

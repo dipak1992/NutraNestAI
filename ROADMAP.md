@@ -12,9 +12,9 @@ This is a proposal for maintainers and contributors to discuss, not a release co
 
 ## Engineering quality
 
-- [ ] Introduce a test runner and tests for ingredient parsing, meal constraints, validation and grocery-list calculations.
+- [ ] Extend the Node suite with multi-day meal constraints, nutrition estimates and mixed-unit grocery cases.
 - [ ] Add integration tests for authenticated APIs, tenant isolation, quota enforcement, and database policies.
-- [ ] Add deterministic AI fixtures and evaluations for dietary constraints, unreliable outputs and fallback behavior.
+- [ ] Expand deterministic AI fixtures and evaluations for dietary constraints, unreliable outputs and fallback behavior.
 - [ ] Expand CI coverage and dependency checks; document required development services and expected commands.
 
 ## Reusable developer components

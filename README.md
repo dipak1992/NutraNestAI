@@ -41,7 +41,7 @@ See [package.json](package.json) and [the lockfile](package-lock.json) for depen
 
 ### Prerequisites
 
-- Node.js 20 (matches GitHub Actions) and npm.
+- Node.js 24 (local validation used 24.14.1) and npm 11.
 - Git.
 - A separate development Supabase project for authenticated and persisted workflows.
 
@@ -51,7 +51,9 @@ Clone the repository and install the locked dependencies:
 git clone https://github.com/dipak1992/NutraNestAI.git
 cd NutraNestAI
 npm ci
-cp .env.local.example .env.local
+npm test
+# Only for a new checkout without local configuration
+cp -n .env.local.example .env.local
 ```
 
 Configure `.env.local` using development credentials only:
@@ -98,10 +100,15 @@ Server-side entry points include `POST /api/generate-plan` and `POST /api/regene
 
 ```bash
 npm run lint:launch
+npm run lint
+npm run typecheck
+npm test
 npm run build
+npx playwright install chromium
+npm run test:e2e
 ```
 
-The existing [Launch CI workflow](.github/workflows/launch-ci.yml) runs these commands on pull requests. `npm run lint` also exists for broader linting. A dedicated automated test suite and reproducible integration-test database remain roadmap items.
+The [Launch CI workflow](.github/workflows/launch-ci.yml) checks pushes to main and pull requests. See [testing](docs/testing.md) for browser prerequisites and [architecture](docs/architecture.md) for the main code paths. Public checks run without production keys. [Database setup](docs/database-setup.md) remains blocked for a fresh installation.
 
 ## Contributing and maintenance
 

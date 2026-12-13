@@ -4,7 +4,7 @@
 // to return ONE best meal card for the given intent.
 // ============================================================
 
-import { generateSmartMeal } from '@/lib/engine/engine'
+import { generateSmartMeal, normalizePantry } from '@/lib/engine/engine'
 import { MEAL_DATABASE } from '@/lib/engine/meals'
 import type { SmartMealRequest, SmartMealResult, MealCandidate } from '@/lib/engine/types'
 import type { LearnedBoosts, PreferenceSignal } from '@/lib/learning/types'
@@ -70,7 +70,8 @@ export function matchPantryMeals(
   learnedBoosts?: LearnedBoosts | null,
   limit = 3,
 ): SmartMealResult[] {
-  const normalizedPantry = pantryItems.map(p => p.toLowerCase().trim())
+  const normalizedPantry = normalizePantry(pantryItems)
+  if (!normalizedPantry.length) return []
 
   // Score all non-excluded meals by pantry overlap
   const pool = (request.excludeIds?.length

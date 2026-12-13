@@ -41,7 +41,7 @@ const MODELS: Record<ModelTier, ModelConfig> = {
   },
   fallback: {
     provider: 'anthropic',
-    model: 'claude-sonnet-4-20250514',
+    model: 'claude-sonnet-4-6',
     maxTokens: 8192,
     costPer1MInput: 3.00,
     costPer1MOutput: 15.00,

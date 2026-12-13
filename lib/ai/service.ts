@@ -6,7 +6,7 @@
  * Each call is wrapped with a 30-second AbortSignal timeout.
  */
 import logger from '@/lib/logger'
-import { getModelForTask, logCost, type AITask, type ModelConfig } from './model-router'
+import { getModelForTask, getModelByTier, logCost, type AITask, type ModelConfig } from './model-router'
 
 const TIMEOUT_MS = 30_000
 
@@ -44,7 +44,7 @@ async function callOpenAI(opts: AITextOptions, config: ModelConfig): Promise<AIT
   if (!apiKey) throw new Error('OPENAI_API_KEY not set')
 
   const { default: OpenAI } = await import('openai')
-  const client = new OpenAI({ apiKey })
+  const client = new OpenAI({ apiKey, maxRetries: 1 })
 
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
@@ -86,7 +86,7 @@ async function callAnthropic(opts: AITextOptions, config: ModelConfig): Promise<
   if (!apiKey || apiKey === 'mock') throw new Error('ANTHROPIC_API_KEY not set')
 
   const { default: Anthropic } = await import('@anthropic-ai/sdk')
-  const client = new Anthropic({ apiKey })
+  const client = new Anthropic({ apiKey, maxRetries: 1 })
 
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
@@ -104,7 +104,7 @@ async function callAnthropic(opts: AITextOptions, config: ModelConfig): Promise<
     )
 
     const content = message.content[0]
-    if (content.type !== 'text') throw new Error('Unexpected Anthropic response type')
+    if (content?.type !== 'text' || !content.text.trim()) throw new Error('Unexpected Anthropic response type')
 
     const usage = message.usage
       ? { prompt_tokens: message.usage.input_tokens, completion_tokens: message.usage.output_tokens }
@@ -130,53 +130,19 @@ export async function generateText(opts: AITextOptions): Promise<AITextResult> {
   const task = opts.task ?? 'general'
   const config = getModelForTask(task)
 
-  // Try the routed provider first
-  if (config.provider === 'openai') {
-    try {
-      return await callOpenAI(opts, config)
-    } catch (err) {
-      logger.warn('[ai/service] OpenAI failed, falling back to Anthropic', {
-        task,
-        model: config.model,
-        error: err instanceof Error ? err.message : String(err),
-      })
-      // Fall back to Anthropic
-      const anthropicKey = process.env.ANTHROPIC_API_KEY
-      if (anthropicKey && anthropicKey !== 'mock') {
-        const fallbackConfig: ModelConfig = {
-          provider: 'anthropic',
-          model: 'claude-sonnet-4-20250514',
-          maxTokens: config.maxTokens,
-          costPer1MInput: 3.0,
-          costPer1MOutput: 15.0,
-        }
-        return await callAnthropic(opts, fallbackConfig)
-      }
-      throw err
-    }
-  }
-
-  // Anthropic primary
+  const primary = config.provider === 'openai' ? callOpenAI : callAnthropic
   try {
-    return await callAnthropic(opts, config)
+    return await primary(opts, config)
   } catch (err) {
-    logger.warn('[ai/service] Anthropic failed, falling back to OpenAI', {
-      task,
-      model: config.model,
-      error: err instanceof Error ? err.message : String(err),
+    const fallback = getModelByTier(config.provider === 'openai' ? 'fallback' : 'fast')
+    const key = fallback.provider === 'openai' ? process.env.OPENAI_API_KEY : process.env.ANTHROPIC_API_KEY
+    // SDK error messages can include request or response fragments.
+    logger.warn('[ai/service] Provider failed', {
+      task, model: config.model, fallbackAvailable: Boolean(key && key !== 'mock'),
     })
-    // Fall back to OpenAI
-    if (process.env.OPENAI_API_KEY) {
-      const fallbackConfig: ModelConfig = {
-        provider: 'openai',
-        model: 'gpt-4o-mini',
-        maxTokens: config.maxTokens,
-        costPer1MInput: 0.15,
-        costPer1MOutput: 0.60,
-      }
-      return await callOpenAI(opts, fallbackConfig)
-    }
-    throw err
+    if (!key || key === 'mock') throw err
+    const retry = fallback.provider === 'openai' ? callOpenAI : callAnthropic
+    return retry(opts, { ...fallback, maxTokens: config.maxTokens })
   }
 }
 

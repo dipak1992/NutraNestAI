@@ -1,5 +1,7 @@
 'use client'
 
+import Link from 'next/link'
+
 import { useState } from 'react'
 import { CreditCard, Loader2, ExternalLink } from 'lucide-react'
 import type { PlanId } from '@/lib/stripe/plans'
@@ -79,12 +81,12 @@ export function SectionBilling({
       {/* Actions */}
       <div className="flex flex-wrap gap-3">
         {currentPlan === 'free' ? (
-          <a
+          <Link
             href="/upgrade"
-            className="flex items-center gap-2 rounded-2xl bg-[#D97757] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#c4694a]"
+            className="flex items-center gap-2 rounded-2xl bg-emerald-800 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#c4694a]"
           >
             Upgrade plan
-          </a>
+          </Link>
         ) : hasStripeCustomer ? (
           <button
             type="button"

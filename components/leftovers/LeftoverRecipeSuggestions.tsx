@@ -1,5 +1,7 @@
 'use client'
 
+import Link from 'next/link'
+
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
@@ -185,12 +187,12 @@ export function LeftoverRecipeSuggestions({ leftoverId, leftoverName }: Props) {
             <p className="text-xs text-slate-500">
               Free members get 2 AI recipe suggestions per week.
             </p>
-            <a
+            <Link
               href="/upgrade?feature=leftovers"
-              className="inline-block mt-1 rounded-lg bg-[#B8935A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#a07848]"
+              className="inline-block mt-1 rounded-lg bg-emerald-800 px-4 py-2 text-xs font-semibold text-white hover:bg-[#a07848]"
             >
               Upgrade to Plus
-            </a>
+            </Link>
           </motion.div>
         )}
 

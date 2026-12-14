@@ -7,7 +7,6 @@ import { motion } from 'framer-motion'
 import {
   ArrowLeft,
   Crown,
-  Users,
   Brain,
   ChevronRight,
   Sparkles,

@@ -1,6 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import type { BudgetPayload, BudgetSettings, CategorySpend, SpendingHistoryWeek } from '@/lib/budget/types'
-import { computeAlertLevel, getCurrentWeekStart, formatWeekStart } from '@/lib/budget/cost-estimator'
+import { getCurrentWeekStart, formatWeekStart } from '@/lib/budget/cost-estimator'
 
 // ─── Load budget payload for a user ──────────────────────────────────────────
 

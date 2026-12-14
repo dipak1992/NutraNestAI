@@ -83,7 +83,7 @@ export function parseItem(input: string) {
   let value = input
     .toLowerCase()
     .trim()
-    .replace(/^[•*-]\s*/, '')
+    .replace(/^(?:[•*]\s*|-\s+)/, '')
     .replace(/½/g, ' 1/2')
     .replace(/¼/g, ' 1/4')
     .replace(/¾/g, ' 3/4')

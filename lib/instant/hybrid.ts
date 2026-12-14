@@ -22,6 +22,11 @@ export async function hybrid(
 ) {
   const local = recommend(entries, options)
   if (!options.ai || local.unresolved.length) return local
+  // A generated composition uses the same stock and methods as the pantry matcher.
+  // Skip paid work if no feasible starting combination made the shortlist.
+  if (!local.choices.some((d) => d.source === 'pantry')) {
+    return { ...local, notice: 'No suitable pantry combination for AI. No Tonight swap was used.' }
+  }
   const stock = kitchen(entries, foods)
   const fallback = {
     ...local,

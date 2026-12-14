@@ -191,6 +191,7 @@ export function InstantMeal({
     return true
   }
   async function request(path: string, init: RequestInit, label: string) {
+    if (pending.current) return
     const controller = new AbortController()
     pending.current = controller
     setBusy(label)
@@ -200,6 +201,8 @@ export function InstantMeal({
       const response = await fetch(path, { ...init, signal: controller.signal })
       if ([400, 413, 415].includes(response.status) && path.includes('/scan/'))
         throw new Error('We couldn’t read this file. Try a different JPG, PNG or WebP.')
+      if (response.status === 402 && path.includes('/scan/'))
+        throw new Error('Your scan allowance is used up. Type your ingredients to keep going.')
       if (response.status === 429) throw new Error('Limit reached. Try again later or continue by hand.')
       if (response.status === 401)
         throw new Error('Sign in again to use your saved food, or type ingredients.')
@@ -314,6 +317,8 @@ export function InstantMeal({
       recent,
       ...changes,
     }
+    // A retry after a timeout should never silently request another paid suggestion.
+    if (ai) setAi(false)
     const res: Result = await request(
       '/api/start-plan',
       {
@@ -324,7 +329,6 @@ export function InstantMeal({
       'Matching your ingredients…',
     )
     if (!res) return
-    if (ai) setAi(false)
     if (res.notice) announce(res.notice)
     setResult(res)
     setIndex(0)
@@ -400,9 +404,14 @@ export function InstantMeal({
               )}
             </Heading>
             <p className={s.intro}>
-              Start with your ingredients. Get one dinner for the table and adjust each plate.
+              Type what you have or scan a photo. Get one dinner for everyone, then adjust each plate.
             </p>
-            <fieldset onChange={() => setResult(undefined)} disabled={!!busy} className={s.controls}>
+            <fieldset
+              aria-label="Dinner ingredients and preferences"
+              onChange={() => setResult(undefined)}
+              disabled={!!busy}
+              className={s.controls}
+            >
               <div className={s.row}>
                 <button className={s.primary} onClick={() => setPhoto(!photo)} aria-expanded={photo}>
                   <Camera size={20} /> Scan ingredients
@@ -505,7 +514,7 @@ export function InstantMeal({
               {!!items.length && (
                 <>
                   <small>
-                    {detected ? 'Review photo guesses. Enter confirmed amounts by hand. ' : ''}Tap an
+                    {detected ? 'Review photo guesses. Enter confirmed amounts by hand. ' : ''}Select an
                     ingredient to edit its quantity or preparation.
                   </small>
                   <div className={s.row}>
@@ -532,7 +541,11 @@ export function InstantMeal({
                         />
                       ) : (
                         <span className={s.chip} key={i}>
-                          <button aria-label={item} onClick={() => setEdit(i)}>
+                          <button
+                            aria-label={item}
+                            aria-description={estimates[item] || 'Edit ingredient'}
+                            onClick={() => setEdit(i)}
+                          >
                             {item}
                             {estimates[item] && <small>{estimates[item]}</small>}
                           </button>

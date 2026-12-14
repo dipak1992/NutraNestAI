@@ -343,11 +343,11 @@ export function DinnerView({
               </button>
             </div>
           ) : (
-            <div className={s.panel} aria-live="polite">
+            <div className={s.panel} aria-live="polite" aria-atomic="true">
               <strong>
                 Step {step + 1} of {steps.length}
               </strong>
-              <progress value={step + 1} max={steps.length} />
+              <progress aria-label="Cooking progress" value={step + 1} max={steps.length} />
               <p className={s.step}>{steps[step]}</p>
               <div className={s.row}>
                 <button className={s.secondary} onClick={() => advance(step - 1)}>

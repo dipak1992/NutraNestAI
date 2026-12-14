@@ -1,0 +1,308 @@
+import { parseItem, sameFood } from './ingredients'
+import type { SmartMealResult } from '@/lib/engine/types'
+
+// Approximate kcal and protein (g) per named unit, not dietary targets.
+const foods = {
+  egg: ['egg', '', 72, 6.3],
+  spinach: ['fresh spinach', 'g', 0.23, 0.029],
+  cheese: ['cheddar', 'g', 4.03, 0.249],
+  rice: ['cooked rice', 'cup', 205, 4.3],
+  peas: ['peas', 'cup', 125, 8],
+  pasta: ['dry pasta', 'g', 3.71, 0.13],
+  tomato: ['tomato', '', 22, 1.1],
+  cucumber: ['cucumber', '', 30, 1.3],
+  chickpeas: ['canned chickpeas', 'cup', 210, 11],
+  oil: ['olive oil', 'tsp', 40, 0],
+  chicken: ['chicken breast', 'g', 1.2, 0.225],
+  pepper: ['bell pepper', '', 31, 1],
+} as const
+type Food = keyof typeof foods
+type Recipe = {
+  id: string
+  title: string
+  picture: number
+  prep: number
+  heat: number
+  needs: Partial<Record<Food, number>>
+  first: string
+  finish: string
+  side: string
+  tip: string
+}
+const recipes: Recipe[] = [
+  {
+    id: 'fold',
+    title: 'Spinach & cheddar omelette',
+    picture: 0,
+    prep: 4,
+    heat: 8,
+    needs: { egg: 2, spinach: 30, cheese: 25 },
+    first:
+      'Rinse the spinach and wilt it in a nonstick skillet. Transfer to a plate. Beat the eggs and grate the cheddar.',
+    side: 'Keep the wilted spinach on the side for anyone who prefers a plain cheese omelette.',
+    finish:
+      'Pour the eggs into the warm skillet over medium-low heat. Add the remaining spinach and cheddar, fold and cook until set throughout, 160°F (71°C).',
+    tip: 'Use extra spinach in a tomato pasta tomorrow.',
+  },
+  {
+    id: 'fried',
+    title: 'Golden egg rice with peas',
+    picture: 1,
+    prep: 4,
+    heat: 10,
+    needs: { rice: 1, egg: 1, peas: 0.5, oil: 1 },
+    first:
+      'Cook the peas according to the package. Beat the eggs and scramble in olive oil in a wide skillet until firm.',
+    side: 'Set the peas aside and offer them separately with the rice.',
+    finish:
+      'Add properly refrigerated cooked rice and any remaining peas. Break up clumps and stir until the whole dish reaches 165°F (74°C).',
+    tip: 'Save unused peas for a quick soup.',
+  },
+  {
+    id: 'penne',
+    title: 'Fresh tomato & spinach pasta',
+    picture: 2,
+    prep: 5,
+    heat: 18,
+    needs: { pasta: 80, tomato: 1, spinach: 30, oil: 1 },
+    first:
+      'Boil the pasta in water according to the package. Meanwhile, wash the vegetables. Dice the tomatoes and soften in olive oil. Drain the pasta and toss with the tomatoes.',
+    side: 'Reserve a portion of tomato pasta before stirring in the spinach.',
+    finish: 'Stir the spinach through the remaining hot pasta until wilted. Divide among plates.',
+    tip: 'Use extra tomatoes in a chickpea salad.',
+  },
+  {
+    id: 'salad',
+    title: 'Crunchy chickpea & cucumber salad',
+    picture: 3,
+    prep: 10,
+    heat: 0,
+    needs: { chickpeas: 1, cucumber: 0.5, tomato: 1, oil: 1 },
+    first:
+      'Drain and rinse the canned chickpeas. Wash the cucumber and tomatoes and dice them into small pieces.',
+    side: 'Put the chopped vegetables and chickpeas in separate piles for a plate with distinct textures.',
+    finish: 'Toss the remaining vegetables and chickpeas with the olive oil. Divide into bowls.',
+    tip: 'Mash extra chickpeas with olive oil for a spread.',
+  },
+  {
+    id: 'bowl',
+    title: 'Chicken & sweet pepper rice bowls',
+    picture: 4,
+    prep: 6,
+    heat: 16,
+    needs: { chicken: 120, pepper: 0.5, rice: 1, oil: 1 },
+    first:
+      'Wash and dice the pepper. Sauté in olive oil until soft and transfer to a clean plate. On a separate board, slice the raw chicken thinly. Wash hands and utensils.',
+    side: 'Keep the peppers in a separate serving bowl so each person can choose their own.',
+    finish:
+      'Cook chicken in the skillet to 165°F (74°C). Reheat properly refrigerated cooked rice separately to 165°F (74°C). Serve chicken over rice with peppers.',
+    tip: 'Use extra bell pepper in scrambled eggs.',
+  },
+]
+export type Options = {
+  people: number
+  minutes: number
+  only: boolean
+  avoid: string[]
+  separate: boolean
+  equipment: 'stove' | 'none'
+  favorite?: string
+  priority?: string[]
+  goal?: string
+}
+export type Need = {
+  name: string
+  unit: string
+  amount: number
+  status: 'have' | 'check' | 'missing'
+  short: number
+}
+export type Dinner = {
+  meal: SmartMealResult
+  needs: Need[]
+  kcal: number
+  protein: number
+  picture: number
+  favorite: boolean
+  extraEgg: boolean
+  tip: string
+}
+const grams: Record<string, number> = { g: 1, kg: 1000, oz: 28.35, lb: 453.59 }
+function available(entries: string[], food: Food, required: number): Need {
+  const [name, unit] = foods[food]
+  let total = 0,
+    uncertain = false
+  for (const raw of entries) {
+    const item = parseItem(raw)
+    if (!sameFood(raw, name)) continue
+    if (item.state === 'frozen' && food !== 'peas') continue
+    if (item.amount === null || (name === 'canned chickpeas' && !raw.toLowerCase().includes('canned'))) {
+      uncertain = true
+      continue
+    }
+    if (item.unit === unit) total += item.amount
+    else if (unit === 'g' && Object.hasOwn(grams, item.unit)) total += item.amount * grams[item.unit]
+    else if (unit === 'tsp' && item.unit === 'tbsp') total += item.amount * 3
+    else uncertain = true
+  }
+  const short = Math.ceil(Math.max(0, required - total) * 100) / 100
+  return {
+    name,
+    unit,
+    amount: required,
+    short,
+    status: short === 0 ? 'have' : uncertain ? 'check' : 'missing',
+  }
+}
+
+const excluded = new Map<string, Food[]>([
+  ['vegetarian', ['chicken']],
+  ['pescatarian', ['chicken']],
+  ['vegan', ['chicken', 'egg', 'cheese', 'pasta']],
+  ['milk', ['cheese']],
+  ['dairy', ['cheese']],
+  ['cheese', ['cheese']],
+  ['egg', ['egg', 'pasta']],
+  ['gluten', ['pasta']],
+  ['wheat', ['pasta']],
+  ['omnivore', []],
+  ['soy', []],
+  ['peanut', []],
+  ['nut', []],
+  ['tree nut', []],
+  ['sesame', []],
+  ['fish', []],
+  ['shellfish', []],
+  ['pork', []],
+  ['beef', []],
+  ['chicken', ['chicken']],
+  ['meat', ['chicken']],
+  ['legumes', ['peas', 'chickpeas']],
+  ['tomatoes', ['tomato']],
+])
+export function recommend(entries: string[], options: Options) {
+  const { people, minutes, avoid, separate, only } = options
+  const banned = new Set<Food>()
+  const unresolved: string[] = []
+  for (const raw of avoid) {
+    const key = parseItem(
+      raw
+        .toLowerCase()
+        .replace(/[_-]/g, ' ')
+        .replace(/^avoid | free$/g, '')
+        .replace(/nuts$/, 'nut')
+        .replace(/peanuts$/, 'peanut'),
+    ).name
+    const matches =
+      excluded.get(key) ??
+      (Object.keys(foods) as Food[]).filter((f) => key === parseItem(foods[f][0]).name || f === key)
+    if (!matches.length && !excluded.has(key)) unresolved.push(raw)
+    for (const f of matches) banned.add(f)
+  }
+  const choices: Dinner[] = []
+  let nextTime: number | undefined
+  let nextShopping: string[] | undefined
+  if (!unresolved.length)
+    for (const recipe of recipes) {
+      const keys = Object.keys(recipe.needs) as Food[]
+      if (keys.some((f) => banned.has(f)) || (recipe.heat > 0 && options.equipment === 'none')) continue
+      const needs = keys.map((f) => available(entries, f, recipe.needs[f]! * people))
+      const missing = needs.filter((n) => n.status === 'missing')
+      const present = needs.filter((n) => n.status !== 'missing')
+      if (!present.some((n) => n.name !== 'olive oil')) continue
+      const time =
+        recipe.prep + recipe.heat + (recipe.heat ? Math.max(0, Math.ceil(people / 3) - 1) * recipe.heat : 0)
+      if (minutes && time > minutes) {
+        if (!only || !missing.length) nextTime = Math.min(nextTime ?? Infinity, time)
+        continue
+      }
+      if (only && missing.length) {
+        if (!nextShopping || missing.length < nextShopping.length) nextShopping = missing.map((n) => n.name)
+        continue
+      }
+      const nutrient = (index: 2 | 3) => keys.reduce((sum, f) => sum + foods[f][index] * recipe.needs[f]!, 0)
+      const kcal = Math.round(nutrient(2)),
+        protein = Math.round(nutrient(3) * 10) / 10
+      const favorite = options.favorite === recipe.id
+      const urgent = present.filter((n) => options.priority?.some((v) => sameFood(v, n.name))).length
+      const checks = needs.filter((n) => n.status === 'check').length
+      const score =
+        -missing.length * 10000 -
+        (checks ? 1000 : 0) +
+        (favorite ? 400 : 0) +
+        urgent * 35 +
+        (options.goal === 'protein' ? protein * 2 : 0) +
+        (options.goal === 'picky' && recipe.id === 'fold' ? 30 : 0) +
+        (options.goal === 'budget' && !keys.includes('chicken') ? 20 : 0) +
+        present.length * 5 -
+        time
+      const reason = missing.length
+        ? 'You need ' + missing.map((n) => n.name).join(', ') + '.'
+        : checks
+          ? 'You listed all the ingredients. Check the quantities before cooking.'
+          : 'Your list covers all required quantities.'
+      const steps = [recipe.first, ...(separate ? [recipe.side] : []), recipe.finish]
+      if (people > 3 && recipe.heat)
+        steps.unshift('Divide into batches of up to three portions. Repeat the cooking steps for each batch.')
+      const meal: SmartMealResult = {
+        id: recipe.id,
+        title: recipe.title,
+        description: reason,
+        tagline: recipe.side,
+        cuisineType: 'home',
+        prepTime: recipe.prep,
+        cookTime: time - recipe.prep,
+        totalTime: time,
+        estimatedCost: 0,
+        servings: people,
+        difficulty: 'easy',
+        tags: ['Instant Meal'],
+        steps,
+        variations: [],
+        leftoverTip: recipe.tip,
+        ingredients: needs.map((n) => ({
+          name: n.name,
+          quantity: String(n.amount),
+          unit: n.unit,
+          fromPantry: n.status !== 'missing',
+          category: 'other',
+        })),
+        shoppingList: missing.map((n) => ({
+          name: n.name,
+          quantity: String(n.short),
+          unit: n.unit,
+          estimatedCost: 0,
+          category: 'other',
+          substituteOptions: [],
+        })),
+        meta: {
+          score,
+          matchedPantryItems: present.map((n) => n.name),
+          pantryUtilization: present.length / needs.length,
+          simplifiedForEnergy: false,
+          pickyEaterAdjusted: separate,
+          localityApplied: false,
+          selectionReason: reason,
+        },
+      }
+      choices.push({
+        meal,
+        needs,
+        kcal,
+        protein,
+        picture: recipe.picture,
+        favorite,
+        tip: recipe.tip,
+        extraEgg:
+          options.equipment === 'stove' &&
+          !banned.has('egg') &&
+          available(entries, 'egg', (recipe.needs.egg ?? 0) * people + 1).status === 'have',
+      })
+    }
+  return {
+    choices: choices.sort((a, b) => b.meal.meta.score - a.meal.meta.score).slice(0, 3),
+    nextTime,
+    nextShopping,
+    unresolved,
+  }
+}

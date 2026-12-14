@@ -6,7 +6,7 @@
 
 import { NextResponse } from 'next/server'
 import { apiRateLimited } from '@/lib/api-response'
-import { generateSmartMeal } from '@/lib/engine/engine'
+import { generateSmartMeal, NoMatchingMeal } from '@/lib/engine/engine'
 import { buildGroceryList } from '@/lib/planner/grocery'
 import { getPaywallStatus } from '@/lib/paywall/server'
 import { FREE_PLAN_PREVIEW_DAYS } from '@/lib/paywall/config'
@@ -213,6 +213,7 @@ export async function POST(req: Request) {
       previewDays: 7,
     })
   } catch (error) {
+    if (error instanceof NoMatchingMeal) return NextResponse.json({error:error.message},{status:422})
     console.error('[WeeklyPlan] Engine error:', error)
     return NextResponse.json(
       { error: 'Failed to generate weekly plan' },

@@ -1,6 +1,7 @@
+import { recommend } from '@/lib/instant/recommend'
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
-import { generateSmartMeal } from '@/lib/engine/engine'
+import { generateSmartMeal, NoMatchingMeal } from '@/lib/engine/engine'
 import { buildGroceryList } from '@/lib/planner/grocery'
 import { rateLimit, rateLimitKeyFromRequest } from '@/lib/rate-limit'
 import { apiRateLimited } from '@/lib/api-response'
@@ -14,6 +15,11 @@ const startPlanSchema = z.object({
   pantryItems: stringArraySchema(40, 80).default([]),
   householdSize: z.coerce.number().int().min(1).max(12).default(2),
   dietary: stringArraySchema(20, 80).default([]),
+  instant:z.object({
+    minutes:z.number().int().min(0).max(999),only:z.boolean(),separate:z.boolean(),
+    equipment:z.enum(['stove','none']),favorite:z.string().max(60).optional(),
+    priority:stringArraySchema(40,80).optional(),goal:z.enum(['quick','protein','budget','picky','healthy','leftovers'])
+  }).strict().optional(),
   goal: goalSchema.default('quick'),
 }).strict()
 
@@ -55,7 +61,16 @@ export async function POST(req: NextRequest) {
   }
 
   const input = parsed.data
-  const meal = generateSmartMeal(buildRequest(input))
+  const options = input.instant ?? { minutes:input.goal==='quick'?25:40, only:false, separate:input.goal==='picky',equipment:'stove' as const,goal:input.goal }
+  const ranked = recommend(input.pantryItems,{...options,people:input.householdSize,avoid:input.dietary})
+  if(input.instant) return NextResponse.json(ranked)
+  let meal = ranked.choices[0]?.meal
+  try {
+    meal ??= generateSmartMeal(buildRequest(input))
+  } catch (error) {
+    if (error instanceof NoMatchingMeal) return NextResponse.json({error:error.message},{status:422})
+    throw error
+  }
   const weekStart = getWeekStart()
   const today = new Date().getDay()
   const dayIndex = today === 0 ? 6 : today - 1
@@ -74,7 +89,8 @@ export async function POST(req: NextRequest) {
     days,
     generatedAt: new Date().toISOString(),
   }
-  const groceryList = buildGroceryList([meal], input.pantryItems, 'standard', weekStart)
+  const groceryList = buildGroceryList([meal], ranked.choices.length ? [] : input.pantryItems, 'standard', weekStart)
+  if(ranked.choices.length) groceryList.items = groceryList.items.filter(i=>!i.isInPantry)
 
   return NextResponse.json({
     meal,

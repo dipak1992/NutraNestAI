@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { generateSmartMeal } from '@/lib/engine/engine'
+import { generateSmartMeal, NoMatchingMeal } from '@/lib/engine/engine'
 import { rateLimit, rateLimitKeyFromRequest } from '@/lib/rate-limit'
 import { apiRateLimited } from '@/lib/api-response'
 import { stringArraySchema } from '@/lib/validation/input'
@@ -32,6 +32,7 @@ export async function POST(req: NextRequest) {
   const maxCookTime = isWeekend ? 50 : hour < 11 ? 20 : hour < 17 ? 25 : 35
   const lowEnergy = hour < 17
 
+  try {
   const result = generateSmartMeal(
     {
       household: { adultsCount: 2, kidsCount: 0, toddlersCount: 0, babiesCount: 0 },
@@ -43,4 +44,8 @@ export async function POST(req: NextRequest) {
   )
 
   return NextResponse.json(result)
+  } catch (error) {
+    if (error instanceof NoMatchingMeal) return NextResponse.json({error:error.message},{status:422})
+    throw error
+  }
 }

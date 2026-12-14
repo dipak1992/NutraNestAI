@@ -126,7 +126,7 @@ export function WeeklyPlannerV2() {
     if (!status.isPro && selectedDayIndex >= (status.effectivePlanPreviewDays ?? 3)) {
       setSelectedDayIndex(0)
     }
-  }, [selectedDayIndex, setSelectedDayIndex, status.isPro])
+  }, [selectedDayIndex, setSelectedDayIndex, status.isPro, status.effectivePlanPreviewDays])
 
   // ── Build SmartMealRequest from onboarding prefs ──────────
   const buildRequest = useCallback(
@@ -208,6 +208,7 @@ export function WeeklyPlannerV2() {
       setIsGeneratingWeek(false)
     }
   }, [
+    memberCount,
     plan,
     storeFormat,
     buildRequest,
@@ -283,6 +284,7 @@ export function WeeklyPlannerV2() {
       setGroceryList,
       setGeneratingDayIndex,
       status.isPro,
+      status.effectivePlanPreviewDays,
     ],
   )
 

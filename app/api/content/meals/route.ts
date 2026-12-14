@@ -17,16 +17,13 @@ export async function GET() {
   } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  const list = (extended: boolean) =>
-    supabase
-      .from('saved_meals')
-      .select(
-        extended
-          ? 'id, slug, title, description, cuisine_type, meal_data, pillar_source, is_public, created_at'
-          : 'id, slug, title, description, cuisine_type, meal_data, is_public, created_at',
-      )
-      .eq('user_id', user.id)
-      .order('created_at', { ascending: false })
+  const list = (extended: boolean) => {
+    const meals = supabase.from('saved_meals')
+    const query = extended
+      ? meals.select('id, slug, title, description, cuisine_type, meal_data, pillar_source, is_public, created_at')
+      : meals.select('id, slug, title, description, cuisine_type, meal_data, is_public, created_at')
+    return query.eq('user_id', user.id).order('created_at', { ascending: false })
+  }
 
   const result = await list(true)
   const { data, error } = missingColumn(result.error) ? await list(false) : result

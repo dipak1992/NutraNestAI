@@ -20,7 +20,7 @@ export function ProviderComparisonCard({ estimates, onSelectProvider }: Props) {
           Shop your list
         </h3>
         <span className="text-xs text-neutral-500 dark:text-neutral-400">
-          · Compare price, pickup, and handoff quality
+          · Compare pickup and delivery options
         </span>
       </div>
 
@@ -38,13 +38,6 @@ export function ProviderComparisonCard({ estimates, onSelectProvider }: Props) {
                 : 'ring-neutral-200 bg-white dark:bg-neutral-900 dark:ring-neutral-800 hover:ring-neutral-300',
             )}
           >
-            {/* Best value badge */}
-            {i === 0 && (
-              <span className="absolute top-2.5 right-2.5 inline-flex items-center gap-1 rounded-full bg-[#D97757]/10 px-2 py-0.5 text-[10px] font-bold text-[#D97757]">
-                Best value
-              </span>
-            )}
-
             {/* Provider header */}
             <div className="flex items-center gap-2.5 mb-3">
               <span
@@ -59,7 +52,7 @@ export function ProviderComparisonCard({ estimates, onSelectProvider }: Props) {
                 </span>
                 <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
                   <span className="block text-[11px] text-neutral-500 dark:text-neutral-400">
-                    {estimate.provider.description.slice(0, 45)}
+                    {estimate.provider.description}
                   </span>
                   <span className="rounded-full bg-neutral-100 px-1.5 py-0.5 text-[10px] font-semibold text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
                     {estimate.readinessLabel}
@@ -73,7 +66,7 @@ export function ProviderComparisonCard({ estimates, onSelectProvider }: Props) {
               <div className="flex items-center justify-between">
                 <span className="text-xs text-neutral-600 dark:text-neutral-400">Estimated total</span>
                 <span className="text-base font-bold text-neutral-900 dark:text-neutral-50">
-                  ${estimate.estimatedTotal.toFixed(2)}
+                  {estimate.confidence === 'low' ? 'Check store' : '$' + estimate.estimatedTotal.toFixed(2)}
                 </span>
               </div>
 
@@ -92,7 +85,7 @@ export function ProviderComparisonCard({ estimates, onSelectProvider }: Props) {
                 {estimate.estimatedDeliveryFee > 0 && (
                   <span className="inline-flex items-center gap-1">
                     <Clock className="h-3 w-3" />
-                    +${estimate.estimatedDeliveryFee.toFixed(2)} fee
+                    Delivery fee ${estimate.estimatedDeliveryFee.toFixed(2)}
                   </span>
                 )}
               </div>

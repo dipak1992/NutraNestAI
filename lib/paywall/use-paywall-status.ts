@@ -1,20 +1,30 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import type { SubscriptionTier } from '@/types'
-import { FREE_PLAN_PREVIEW_DAYS, FREE_TONIGHT_SWIPE_LIMIT, FREE_DAILY_GENERATIONS } from '@/lib/paywall/config'
+import type { PaywallStatus } from './server'
+import {
+  FREE_PLAN_PREVIEW_DAYS,
+  FREE_TONIGHT_SWIPE_LIMIT,
+  FREE_DAILY_GENERATIONS,
+} from '@/lib/paywall/config'
 
-export interface ClientPaywallStatus {
-  isAuthenticated: boolean
-  tier: SubscriptionTier
-  isPro: boolean
-  isTempPro: boolean
-  effectivePlanPreviewDays: number
-  freePlanPreviewDays: number
-  freeTonightSwipeLimit: number
-  freeDailyGenerations: number
-  bonusDays: number
-  tempProUntil: string | null
+export type ClientPaywallStatus = PaywallStatus
+
+// Components mounting together can share a read. Never retain a completed
+// response across navigation, account changes or a checkout return.
+let pending: Promise<ClientPaywallStatus> | undefined
+function loadStatus() {
+  if (!pending) {
+    pending = fetch('/api/paywall/status', { cache: 'no-store' })
+      .then(async (response) => {
+        if (!response.ok) throw new Error('Failed to load paywall status')
+        return response.json() as Promise<ClientPaywallStatus>
+      })
+      .finally(() => {
+        pending = undefined
+      })
+  }
+  return pending
 }
 
 const DEFAULT_STATUS: ClientPaywallStatus = {
@@ -37,11 +47,7 @@ export function usePaywallStatus() {
   useEffect(() => {
     let active = true
 
-    fetch('/api/paywall/status', { cache: 'no-store' })
-      .then(async (response) => {
-        if (!response.ok) throw new Error('Failed to load paywall status')
-        return response.json() as Promise<ClientPaywallStatus>
-      })
+    loadStatus()
       .then((nextStatus) => {
         if (active) setStatus(nextStatus)
       })

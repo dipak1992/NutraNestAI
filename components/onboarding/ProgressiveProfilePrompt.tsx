@@ -68,7 +68,7 @@ export function ProgressiveProfilePrompt() {
   }
 
   return (
-    <aside className="fixed bottom-4 left-4 right-4 z-40 mx-auto max-w-md rounded-2xl border border-neutral-200 bg-white p-4 shadow-2xl shadow-neutral-950/15 dark:border-neutral-800 dark:bg-neutral-950 sm:left-auto sm:right-5">
+    <aside className="fixed bottom-[calc(9rem+env(safe-area-inset-bottom))] left-4 right-4 z-40 max-h-[50dvh] overflow-y-auto md:bottom-24 mx-auto max-w-md rounded-2xl border border-neutral-200 bg-white p-4 shadow-2xl shadow-neutral-950/15 dark:border-neutral-800 dark:bg-neutral-950 sm:left-auto sm:right-5">
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-sm font-bold text-neutral-950 dark:text-neutral-50">{prompt.question}</p>
@@ -79,7 +79,7 @@ export function ProgressiveProfilePrompt() {
         <button
           type="button"
           onClick={dismiss}
-          className="rounded-full p-1 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 dark:hover:bg-neutral-900 dark:hover:text-neutral-100"
+          className="rounded-full p-2.5 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 dark:hover:bg-neutral-900 dark:hover:text-neutral-100"
           aria-label="Dismiss preference question"
         >
           <X className="h-4 w-4" />
@@ -92,7 +92,7 @@ export function ProgressiveProfilePrompt() {
             type="button"
             onClick={() => save(option.value)}
             disabled={savingValue !== null}
-            className="rounded-full border border-neutral-200 px-3 py-1.5 text-xs font-semibold text-neutral-800 transition hover:border-[#D97757] hover:bg-[#FDF6F1] disabled:opacity-60 dark:border-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-900"
+            className="min-h-10 rounded-full border border-neutral-200 px-3 py-1.5 text-xs font-semibold text-neutral-800 transition hover:border-[#D97757] hover:bg-[#FDF6F1] disabled:opacity-60 dark:border-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-900"
           >
             {savingValue === option.value ? 'Saving...' : option.label}
           </button>
@@ -100,7 +100,7 @@ export function ProgressiveProfilePrompt() {
         <button
           type="button"
           onClick={dismiss}
-          className="rounded-full px-3 py-1.5 text-xs font-semibold text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100"
+          className="min-h-10 rounded-full px-3 py-1.5 text-xs font-semibold text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100"
         >
           Finish later
         </button>

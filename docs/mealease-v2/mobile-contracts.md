@@ -51,3 +51,19 @@ Read up to three choices and handle empty results, unresolved exclusions, nextTi
 The website uses Supabase cookie sessions, an email sign-in request and a callback code exchange. A browser cookie cannot be assumed to exist in Expo. Define native redirect URLs, PKCE return handling, session refresh, secure device storage, logout and account switching in a dedicated test project. Verify how the existing routes will accept a native session while retaining web origin checks. Scope cached plans to the signed-in account and week. Test interrupted uploads, network retries, sign-out and reauthentication.
 
 Keep model keys, Supabase service access, Stripe secrets, recipe generation and quota decisions server-side. Review native purchase and restoration requirements separately. Reconcile entitlements with the same account before unlocking features. No native payment architecture, alternate pricing or new data store was introduced.
+
+## Launch rehearsal evidence
+
+The local test project ran Supabase Auth, Postgres, PostgREST and Mailpit with a **partial** migration set. Verify the entire schema again before treating these endpoints as stable. Here is what was observed in this pass.
+
+| Client operation | Result and remaining work |
+|---|---|
+| Signup and recovery | Chrome followed both local email callbacks. POST /api/auth/signout ended the web session. The reset form uses a Next server action and the current signed-in client. A native client needs a Supabase recovery return flow and its own approved redirects. |
+| Account and pantry | POST /api/pantry returned 201. GET returned the quantity under data after reload. DELETE /api/settings returned 200. Subsequent pantry access returned 401. Clear device state on account changes. Complete deletion and retention checks separately. |
+| Favorites | POST /api/content/meals returned 201 with a private meal and GET returned 200 with a meals array. The older schema stores the source inside meal_data. The list omits meal_data. Fetch a single record for cooking. |
+| First week | POST /api/start-plan/save returned 200, then 409 for the same week. GET /api/grocery-list returned the saved quantities. Check the canonical weekly JSON and normalized tables separately before enabling offline conflict resolution. |
+| Meal matching | Tested locally through the Next request and domain tests. A mock provider covered fallback. The guest browser suite substitutes the local matcher. Distributed limits, live vision and live generation are pending. The current ingredient scan can return 429 for allowance exhaustion or 502 for provider failure. |
+| Household | Direct SDK writes and reads confirmed member profiles, dietary choices and Memory on a new local database. Plus Memory and grocery actions have separate simulated tier coverage. Invites, multi-user editing and the full household preferences schema need staging verification. |
+| Billing | ClientPaywallStatus now shares the server PaywallStatus type. Free and Plus are the current customer plans. Plus maps to pro internally. Verify actual checkout and webhook changes in a Stripe sandbox before relying on updates. |
+
+Treat store receipts, Stripe customers and future RevenueCat identities as provider-specific records. Link them to one Supabase user and resolve effective access on the backend. Define cancellation, overlapping purchases, restoration, offline expiration and refresh behavior before exposing a native entitlement API. The web plan read and preview limits are reusable. No native billing support has been implemented.

@@ -1,8 +1,8 @@
 'use client'
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-import { ArrowLeft, Clock3, UsersRound, Heart, Check, ChefHat } from 'lucide-react'
+import { Salad, ArrowLeft, Clock3, UsersRound, Heart, Check, ChefHat } from 'lucide-react'
 import type { Dinner } from '@/lib/instant/recommend'
 import { trackEvent } from '@/lib/analytics'
 import s from './meal.module.css'
@@ -40,6 +40,17 @@ export function DinnerView({ dinner, options, choose, back, pass, memory, rememb
   const [side, setSide] = useState(separate || !!saved?.separate)
   const [step, setStep] = useState(-1)
   const [savedList, setSavedList] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [stored, setStored] = useState(false)
+  const [added, setAdded] = useState(false)
+  const cookPanel = useRef<HTMLDivElement>(null)
+  function advance(next: number) {
+    setStep(next)
+    requestAnimationFrame(() => {
+      cookPanel.current?.focus({ preventScroll: true })
+      cookPanel.current?.scrollIntoView({ block: 'start' })
+    })
+  }
   const [copied, setCopied] = useState(false)
   const missing = needs.filter((n) => n.status === 'missing')
   const checks = needs.filter((n) => n.status === 'check')
@@ -62,6 +73,54 @@ export function DinnerView({ dinner, options, choose, back, pass, memory, rememb
   const portions = plates.reduce((sum, f) => sum + 1 - f, 0)
   const completed = step === steps.length
   const alignment = ['center', 'left top', 'right top', 'left bottom', 'right bottom'][picture]
+  const adjusted = {
+    ...meal,
+    steps,
+    totalTime,
+    cookTime: meal.cookTime + addedMinutes,
+    ingredients: extra
+      ? [...meal.ingredients, { name: 'egg', quantity: '1', unit: '', category: 'protein', fromPantry: true }]
+      : meal.ingredients,
+  }
+  async function storeMeal() {
+    setSaving(true)
+    try {
+      const response = await fetch('/api/content/meals', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          source: 'tonight',
+          meal: { ...adjusted, portions: plates, estimatedNutrition: { kcal, protein }, extraEgg: extra },
+        }),
+      })
+      if (!response.ok) throw new Error()
+      setStored(true)
+      setSavedList('Saved privately. Open Favorites to add this version to your week.')
+    } catch {
+      setSavedList('We couldn’t save this dinner. Check your connection and sign-in, then try again.')
+    } finally {
+      setSaving(false)
+    }
+  }
+  async function groceries() {
+    try {
+      const { useWeeklyPlanStore } = await import('@/lib/planner/store')
+      for (const n of missing)
+        useWeeklyPlanStore
+          .getState()
+          .addCustomItem({
+            name: n.name,
+            quantity: n.short,
+            unit: n.unit || 'unit',
+            category: 'other',
+            note: meal.title,
+          })
+      setAdded(true)
+      setSavedList('Added the missing amounts to your grocery list on this device.')
+    } catch {
+      setSavedList('Could not update groceries. Copy the missing items instead.')
+    }
+  }
   function feedback() {
     remember({
       ingredients: needs.map((n) => n.name),
@@ -73,6 +132,20 @@ export function DinnerView({ dinner, options, choose, back, pass, memory, rememb
       soft,
       spicy,
     })
+    if (user)
+      void fetch('/api/signal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          signal: 'cooked',
+          mealId: meal.id,
+          context: { cuisineType: meal.cuisineType,totalTime, separate: side, servings: meal.servings },
+        }),
+      })
+        .then((r) => {
+          if (!r.ok) throw new Error()
+        })
+        .catch(() => setSavedList('Cooking history could not sync.'))
     trackEvent('instant_cooked_liked', { repeat: !!saved, adapted: side || soft || spicy || extra })
   }
   async function save() {
@@ -91,21 +164,7 @@ export function DinnerView({ dinner, options, choose, back, pass, memory, rememb
         return {
           dayIndex,
           date,
-          meal:
-            dayIndex === offset
-              ? {
-                  ...meal,
-                  steps,
-                  totalTime,
-                  cookTime: meal.cookTime + addedMinutes,
-                  ingredients: extra
-                    ? [
-                        ...meal.ingredients,
-                        { name: 'egg', quantity: '1', unit: '', category: 'protein', fromPantry: true },
-                      ]
-                    : meal.ingredients,
-                }
-              : null,
+          meal: dayIndex === offset ? adjusted : null,
         }
       })
       const weekStart = days[0].date
@@ -141,20 +200,34 @@ export function DinnerView({ dinner, options, choose, back, pass, memory, rememb
       </div>
       <div className={s.grid}>
         <div>
-          <div className={s.dishPhoto}>
-            <Image
-              src={picture ? '/instant/suppers.webp' : '/instant/omelette.webp'}
-              alt={meal.title}
-              fill
-              sizes="(max-width:760px) 100vw, 44vw"
-              style={{
-                objectFit: 'cover',
-                objectPosition: alignment,
-                transform: picture ? 'scale(2.03)' : 'none',
-                transformOrigin: alignment,
-              }}
-            />
-          </div>
+          {picture < 0 ? (
+            <div className={s.recipeMark}>
+              <Salad size={54} aria-hidden />
+              <strong>
+                {dinner.source === 'ai'
+                  ? 'AI combination'
+                  : dinner.source === 'library'
+                    ? 'Recipe library'
+                    : 'From your kitchen'}
+              </strong>
+              <span>{needs.length} ingredients</span>
+            </div>
+          ) : (
+            <div className={s.dishPhoto}>
+              <Image
+                src={picture ? '/instant/suppers.webp' : '/instant/omelette.webp'}
+                alt={meal.title}
+                fill
+                sizes="(max-width:760px) 100vw, 44vw"
+                style={{
+                  objectFit: 'cover',
+                  objectPosition: alignment,
+                  transform: picture ? 'scale(2.03)' : 'none',
+                  transformOrigin: alignment,
+                }}
+              />
+            </div>
+          )}
           {step < 0 && options.length > 1 && (
             <div className={s.choices}>
               <strong>Other dinners</strong>
@@ -168,7 +241,7 @@ export function DinnerView({ dinner, options, choose, back, pass, memory, rememb
             </div>
           )}
         </div>
-        <div className={s.controls}>
+        <div className={s.controls} tabIndex={-1} ref={cookPanel} style={{ scrollMarginTop: 80 }}>
           <span className={s.kicker}>
             {missing.length
               ? 'Shopping needed'
@@ -180,7 +253,7 @@ export function DinnerView({ dinner, options, choose, back, pass, memory, rememb
           <div className={s.row}>
             <Clock3 size={17} />
             {totalTime} min · {meal.prepTime} prep <UsersRound size={17} />
-            {meal.servings} · Easy
+            {meal.servings} · {meal.difficulty}
           </div>
           {step < 0 ? (
             <>
@@ -220,7 +293,7 @@ export function DinnerView({ dinner, options, choose, back, pass, memory, rememb
               <button
                 className={s.primary}
                 onClick={() => {
-                  setStep(0)
+                  advance(0)
                   trackEvent('instant_cook_started', { repeat: !!saved })
                 }}
               >
@@ -257,10 +330,10 @@ export function DinnerView({ dinner, options, choose, back, pass, memory, rememb
               <progress value={step + 1} max={steps.length} />
               <p className={s.step}>{steps[step]}</p>
               <div className={s.row}>
-                <button className={s.secondary} onClick={() => setStep(step - 1)}>
+                <button className={s.secondary} onClick={() => advance(step - 1)}>
                   Back
                 </button>
-                <button className={s.primary} onClick={() => setStep(step + 1)}>
+                <button className={s.primary} onClick={() => advance(step + 1)}>
                   {step === steps.length - 1 ? 'Finished cooking' : 'Next step'}
                   <Check size={18} />
                 </button>
@@ -279,7 +352,13 @@ export function DinnerView({ dinner, options, choose, back, pass, memory, rememb
           <div className={s.panel}>
             <strong>One dinner, individual plates</strong>
             <small>
-              Estimated per serving · {kcal} kcal · {protein} g protein
+              {kcal === null ? (
+                'Nutrition unavailable for this recipe. Portions are shares of the batch.'
+              ) : (
+                <>
+                  Estimated per serving · {kcal} kcal · {protein} g protein
+                </>
+              )}
             </small>
             {plates.map((factor, i) => (
               <label key={i} className={s.plate}>
@@ -291,11 +370,17 @@ export function DinnerView({ dinner, options, choose, back, pass, memory, rememb
                   onChange={(e) => setPlates(plates.map((f, j) => (i === j ? +e.target.value : f)))}
                 >
                   <option value={1}>Regular</option>
-                  <option value={0.75}>Lighter (¾)</option>
+                  <option value={0.75}>Three quarters (¾)</option>
                 </select>
                 <span>
-                  ~{Math.round(kcal * factor + (i === 0 && extra ? 72 : 0))} kcal ·{' '}
-                  {Math.round(protein * factor + (i === 0 && extra ? 6.3 : 0))} g protein
+                  {kcal !== null && protein !== null ? (
+                    <>
+                      ~{Math.round(kcal * factor + (i === 0 && extra ? 72 : 0))} kcal ·{' '}
+                      {Math.round((protein * factor + (i === 0 && extra ? 6.3 : 0)) * 10) / 10} g protein
+                    </>
+                  ) : (
+                    factor + ' serving'
+                  )}
                 </span>
               </label>
             ))}
@@ -328,14 +413,32 @@ export function DinnerView({ dinner, options, choose, back, pass, memory, rememb
               </>
             )}
             <small>
-              Approximate adult portions using equal shares before adjustments. Actual values vary by
-              ingredients and portion. Optional seasonings excluded.
+              Estimates use equal shares before adjustments. Actual values vary by ingredients and portion.
+              Optional seasonings excluded.
             </small>
           </div>
           {!user && step < 0 && (
             <button className={s.link} onClick={save}>
               Sign up to save this first plan
             </button>
+          )}
+          {user && (
+            <div className={s.row}>
+              {stored ? (
+                <Link href="/saved" className={s.link}>
+                  Open Favorites
+                </Link>
+              ) : (
+                <button className={s.secondary} disabled={saving} onClick={storeMeal}>
+                  {saving ? 'Saving…' : 'Save to Favorites'}
+                </button>
+              )}
+              {!!missing.length && !added && (
+                <button className={s.link} onClick={groceries}>
+                  Add missing items to groceries
+                </button>
+              )}
+            </div>
           )}
           {user && (
             <Link className={s.link} href="/grocery-list">

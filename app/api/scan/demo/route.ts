@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { validateScanImageStrict } from '@/lib/scan/upload-validation'
-import { analyzeFridgeImage } from '@/lib/scan/openai-vision'
+import { analyzeFridgeImage, detectIngredients } from '@/lib/scan/openai-vision'
 import { rateLimit, rateLimitKeyFromRequest } from '@/lib/rate-limit'
 import { apiRateLimited } from '@/lib/api-response'
 
@@ -28,14 +28,14 @@ export async function POST(req: NextRequest) {
     if (imageError) return imageError
 
     // Call the real AI vision analysis — same as authenticated fridge scan
+    if (formData.get('mode') === 'ingredients') return NextResponse.json(await detectIngredients(image!))
     const result = await analyzeFridgeImage(image!)
 
     // Mark as demo (don't save to pantry)
     result.savedToPantry = false
 
     return NextResponse.json(result)
-  } catch (err) {
-    console.error('[api/scan/demo]', err)
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+  } catch {
+    return NextResponse.json({ error: 'Recognition unavailable' }, { status: 502 })
   }
 }

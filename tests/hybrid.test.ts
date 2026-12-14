@@ -99,3 +99,60 @@ test('free account swap limit and paid entitlement retain existing behavior', as
     assert.equal(response?.status ?? 200, tier === 'free' ? 402 : 200)
   }
 })
+
+import { detectionSchema } from '@/lib/scan/vision-schemas'
+import { validateScanImageStrict } from '@/lib/scan/upload-validation'
+import { onSignal } from '@/lib/learning/learn'
+test('photo estimates stay separate from confirmed amounts and invalid files are rejected', async () => {
+  const raw = { name: 'tofu', confidence: 0.52, estimate: '500g' }
+  assert.equal(detectionSchema.parse({ ingredients: [raw] }).ingredients[0].name, 'tofu')
+  assert.equal(detectionSchema.safeParse({ ingredients: [{ ...raw, name: '500g tofu' }] }).success, false)
+  assert.equal(detectionSchema.safeParse({ ingredients: [{ ...raw, confidence: 2 }] }).success, false)
+  assert.equal(
+    (await validateScanImageStrict(new File(['bad'], 'fixture.png', { type: 'image/png' })))?.status,
+    415,
+  )
+})
+test('household cooking history writes the account signal and reads its snapshot on repeat', async () => {
+  const rows: Record<string, unknown>[] = []
+  let snapshot: Record<string, unknown> | undefined
+  const client = {
+    from(table: string) {
+      return {
+        insert(row: Record<string, unknown>) {
+          assert.equal(table, 'meal_signals')
+          rows.push(row)
+          return { error: null }
+        },
+        select() {
+          return this
+        },
+        eq() {
+          return this
+        },
+        maybeSingle() {
+          return { data: snapshot }
+        },
+        upsert(row: Record<string, unknown>) {
+          assert.equal(table, 'user_preference_snapshot')
+          snapshot = row
+          return { error: null }
+        },
+      }
+    },
+  }
+  const cook = () =>
+    onSignal(client as unknown as Parameters<typeof onSignal>[0], {
+      userId: 'synthetic',
+      mealId: 'penne',
+      signal: 'cooked',
+      context: { cuisineType: 'italian' },
+    })
+  await cook()
+  const first = JSON.stringify(snapshot?.snapshot)
+  await cook()
+  assert.equal(rows.length, 2)
+  assert.equal(rows[1].user_id, 'synthetic')
+  assert.equal(snapshot?.user_id, 'synthetic')
+  assert.notEqual(JSON.stringify(snapshot?.snapshot), first)
+})

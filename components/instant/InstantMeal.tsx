@@ -21,7 +21,7 @@ import { trackEvent } from '@/lib/analytics'
 import { DinnerView, type Memory } from './DinnerView'
 import s from './meal.module.css'
 
-type Result = ReturnType<typeof recommend>
+type Result = ReturnType<typeof recommend> & { notice?: string }
 type Props = {
   user?: string
   servings?: number
@@ -38,6 +38,8 @@ type Stock = {
   expires_at?: string
   expiresAt?: string
   status?: string
+  estimate?: string
+  confidence?: number
 }
 function label(row: Stock) {
   return [row.quantity, row.unit, row.name].filter((x) => x != null && x !== '').join(' ')
@@ -64,6 +66,9 @@ export function InstantMeal({
   const [only, setOnly] = useState(true)
   const [separate, setSeparate] = useState(picky)
   const [equipment, setEquipment] = useState<Options['equipment']>('stove')
+  const [cuisine, setCuisine] = useState('')
+  const [ai, setAi] = useState(false)
+  const [estimates, setEstimates] = useState<Record<string, string>>({})
   const [goal, setGoal] = useState(picky ? 'picky' : 'quick')
   const [showOptions, setShowOptions] = useState(false)
   const [stock, setStock] = useState<Stock[]>([])
@@ -169,9 +174,11 @@ export function InstantMeal({
     pending.current = controller
     setBusy(label)
     setNote('')
-    const timeout = setTimeout(() => controller.abort(), 30000)
+    const timeout = setTimeout(() => controller.abort(), path === '/api/start-plan' && ai ? 68000 : 30000)
     try {
       const response = await fetch(path, { ...init, signal: controller.signal })
+      if ([400, 413, 415].includes(response.status) && path.includes('/scan/'))
+        throw new Error('We couldn’t read this file. Try a different JPG, PNG or WebP.')
       if (response.status === 429) throw new Error('Limit reached. Try again later or continue by hand.')
       if (response.status === 401)
         throw new Error('Sign in again to use your saved food, or type ingredients.')
@@ -202,6 +209,7 @@ export function InstantMeal({
     }
     const data = new FormData()
     data.append('image', file)
+    data.append('mode', 'ingredients')
     const res = await request(
       user ? '/api/scan/fridge' : '/api/scan/demo',
       { method: 'POST', body: data },
@@ -215,7 +223,16 @@ export function InstantMeal({
       announce('No ingredients detected. Use a clearer photo or type below.')
       return
     }
-    setItems(unique([...items, ...rows.map(label)]))
+    const hints = { ...estimates }
+    for (const row of rows) {
+      const name = row.name.trim().toLowerCase()
+      if (!items.includes(name))
+        hints[name] =
+          (row.confidence == null || row.confidence < 0.8 ? 'Check name' : 'Photo') +
+          (row.estimate ? ' · about ' + row.estimate : '')
+    }
+    setEstimates(hints)
+    setItems(unique([...items, ...rows.map((row) => row.name)]))
     setDetected(true)
     setPhoto(false)
     trackEvent('instant_scan_review')
@@ -268,6 +285,8 @@ export function InstantMeal({
       only,
       separate,
       equipment,
+      ai,
+      cuisine: cuisine || undefined,
       goal,
       priority: priority.filter((p) => items.includes(p)),
       favorite: memory?.id,
@@ -284,6 +303,7 @@ export function InstantMeal({
       'Matching your ingredients…',
     )
     if (!res) return
+    if (res.notice) announce(res.notice)
     setResult(res)
     setIndex(0)
     goTop()
@@ -462,8 +482,8 @@ export function InstantMeal({
               {!!items.length && (
                 <>
                   <small>
-                    {detected ? 'Photo estimates need review. ' : ''}Tap an ingredient to edit its quantity or
-                    preparation.
+                    {detected ? 'Review photo guesses. Enter confirmed amounts by hand. ' : ''}Tap an
+                    ingredient to edit its quantity or preparation.
                   </small>
                   <div className={s.row}>
                     {items.map((item, i) =>
@@ -489,7 +509,10 @@ export function InstantMeal({
                         />
                       ) : (
                         <span className={s.chip} key={i}>
-                          <button onClick={() => setEdit(i)}>{item}</button>
+                          <button aria-label={item} onClick={() => setEdit(i)}>
+                            {item}
+                            {estimates[item] && <small>{estimates[item]}</small>}
+                          </button>
                           <button
                             aria-label={'Remove ' + item}
                             onClick={() => setItems(items.filter((_, j) => i !== j))}
@@ -574,13 +597,39 @@ export function InstantMeal({
                     Serve components separately
                   </label>
                   <label>
-                    <input
-                      type="checkbox"
-                      checked={equipment === 'none'}
-                      onChange={(e) => setEquipment(e.target.checked ? 'none' : 'stove')}
-                    />{' '}
-                    No stove available
+                    Kitchen equipment
+                    <select
+                      value={equipment}
+                      onChange={(e) => setEquipment(e.target.value as Options['equipment'])}
+                    >
+                      <option value="stove">Stove</option>
+                      <option value="oven">Stove and oven</option>
+                      <option value="none">No cooking required</option>
+                    </select>
                   </label>
+                  <label>
+                    Preferred cuisine
+                    <select value={cuisine} onChange={(e) => setCuisine(e.target.value)}>
+                      <option value="">Any cuisine</option>
+                      {['American', 'Asian', 'Indian', 'Italian', 'Mediterranean', 'Mexican', 'Nepali'].map(
+                        (c) => (
+                          <option key={c} value={c.toLowerCase()}>
+                            {c}
+                          </option>
+                        ),
+                      )}
+                    </select>
+                  </label>
+                  {user && (
+                    <label>
+                      <input type="checkbox" checked={ai} onChange={(e) => setAi(e.target.checked)} /> Try an
+                      AI combination
+                      <small>
+                        Uses a Tonight swap when requested, even if no new recipe fits. Only supported
+                        ingredient names and cooking preferences are sent.
+                      </small>
+                    </label>
+                  )}
                 </div>
               )}
               {(limits.length > 0 || avoid) && (

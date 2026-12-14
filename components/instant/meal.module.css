@@ -397,3 +397,55 @@
     padding: 16px;
   }
 }
+.recipeMark {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 32px 16px;
+  gap: 12px;
+  text-align: center;
+}
+.recipeMark strong {
+  font:
+    600 26px/1.15 var(--font-serif),
+    Georgia,
+    serif;
+}
+.ingredients li,
+.chip,
+.panel,
+.notice,
+.title,
+.choices {
+  overflow-wrap: anywhere;
+}
+.plate {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+}
+.plate span {
+  grid-column: 1/-1;
+}
+.plate select {
+  width: 100%;
+}
+@media (max-width: 800px) {
+  .recipeMark {
+    padding: 12px;
+    gap: 5px;
+    font-size: 13px;
+  }
+  .recipeMark strong {
+    font-size: 18px;
+  }
+  .recipeMark svg {
+    width: 32px;
+    height: 32px;
+  }
+  .grid > div:first-child {
+    flex-wrap: wrap;
+  }
+}

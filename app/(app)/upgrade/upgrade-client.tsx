@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { toast } from 'sonner'
 import { Check, Shield, Zap, ArrowLeft } from 'lucide-react'
-import { PRICING_TIERS, PRO_ANNUAL_SAVINGS, ROI_ASSUMPTIONS } from '@/lib/paywall/config'
+import { PRICING_TIERS, PRO_ANNUAL_SAVINGS } from '@/lib/paywall/config'
 import { getUpgradeFeatureCopy } from '@/lib/paywall/feature-copy'
 import { cn } from '@/lib/utils'
 import posthog from 'posthog-js'
@@ -130,7 +130,7 @@ export function UpgradeClient({ isAuthenticated }: Props) {
         )}
         {!feature && (
           <p className="mt-3 text-base text-neutral-600 dark:text-neutral-400 max-w-md mx-auto">
-            Turn Copilot into your household food operating layer: brief the week, use leftovers first, lower budget pressure, and avoid the takeout night that covers the month.
+            Plan seven dinners, reuse leftovers and build a grocery list around what you already have.
           </p>
         )}
       </section>
@@ -191,7 +191,7 @@ export function UpgradeClient({ isAuthenticated }: Props) {
                 <div className="mx-auto mt-4 max-w-sm rounded-2xl border border-emerald-400/20 bg-emerald-400/10 px-4 py-3 text-left">
                   <p className="text-xs font-bold uppercase tracking-wide text-emerald-300">Why it is worth paying for</p>
                   <p className="mt-1 text-sm font-semibold leading-5 text-white">
-                    Avoid one ${ROI_ASSUMPTIONS.avoidedTakeoutNight} takeout order or rescue one waste-heavy week and Plus can pay for itself.
+                    Review your weekly plan and swap a dinner when your schedule changes.
                   </p>
                 </div>
               </div>

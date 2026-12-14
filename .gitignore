@@ -46,3 +46,7 @@ next-env.d.ts
 -e 
 # Archived v1 pages (reference only)
 _deprecated/
+
+# Browser test artifacts
+/test-results/
+/playwright-report/

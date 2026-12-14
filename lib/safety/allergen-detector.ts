@@ -43,6 +43,11 @@ export function detectAllergens(values: string[]): AllergenWarning[] {
   return warnings
 }
 
+// Preference identifiers differ from the detector's singular labels.
+const preferenceLabels = new Map([
+  ['peanuts', 'peanut'], ['tree nuts', 'tree nut'], ['dairy', 'milk'], ['eggs', 'egg'],
+])
+
 export function buildSafetyNotes(input: {
   ingredients: string[]
   instructions?: string[]
@@ -54,6 +59,9 @@ export function buildSafetyNotes(input: {
   )
 
   const allergySet = new Set((input.householdAllergies ?? []).map(normalize))
+  for (const [preference, label] of preferenceLabels) {
+    if (allergySet.has(preference)) allergySet.add(label)
+  }
   for (const warning of allergens) {
     if (allergySet.has(normalize(warning.allergen))) {
       notes.unshift(`Household allergy alert: this recipe appears to contain ${warning.allergen.replace('_', ' ')}.`)

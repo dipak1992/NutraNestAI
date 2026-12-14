@@ -30,7 +30,10 @@ export function useHouseholdSync({
 }: UseHouseholdSyncOptions) {
   const channelRef = useRef<RealtimeChannel | null>(null)
   const onEventRef = useRef(onEvent)
-  onEventRef.current = onEvent
+
+  useEffect(() => {
+    onEventRef.current = onEvent
+  }, [onEvent])
 
   useEffect(() => {
     if (!householdId || !enabled) return

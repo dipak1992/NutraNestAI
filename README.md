@@ -1,163 +1,124 @@
-# MealEase
+# MealEase AI
 
-> **Plan one meal. Feed the whole family — safely.**
+![MealEase logo](public/press/mealease-wordmark.svg)
 
-MealEase is a full-stack AI-powered family meal planning app built with Next.js. It generates a single base meal and automatically creates safe, age- and condition-appropriate variations for every family member — toddlers, babies, adults with PCOS, seniors on low-sodium diets, and everyone in between.
+MealEase AI helps households decide what to cook using the ingredients they have, their preferences, and their weekly routines. This repository (`NutraNestAI`) contains the Next.js application, server-side integrations, meal-planning logic, and database migrations.
 
----
+- [Website](https://www.mealeaseai.com/)
+- [Example meal plans and results](https://www.mealeaseai.com/samples)
+- [Product changelog](https://www.mealeaseai.com/changelog)
+- [Report a bug or suggest an improvement](https://github.com/dipak1992/NutraNestAI/issues)
 
-## Features
+## What the application does
 
-- **AI Meal Planning** — One base meal → multiple safe variations per member (powered by Claude)
-- **Family Member Profiles** — Life stage, allergies, medical conditions per member
-- **Weekly Planner** — 7-day grid with breakfast, lunch, dinner, and snack slots
-- **Smart Grocery List** — Auto-generated, grouped by category, check items off as you shop
-- **Pantry Management** — Track stocked items with expiry alerts
-- **Insights** — Cuisine stats, meal type breakdown, per-member nutrition overview
-- **Demo Mode** — Works fully without API keys using the Garcia-Chen demo family
+| Feature | Purpose |
+| --- | --- |
+| Tonight Suggestions | Help a household decide what to cook today. |
+| Snap & Cook | Use ingredient or food images as input for meal suggestions. |
+| Weekly Autopilot | Plan meals across the week and organize shopping. |
+| Leftovers AI | Suggest ways to use food that is already available. |
+| Budget Intelligence | Track grocery spending and help plan around a budget. |
+| Household profiles | Record household preferences and dietary restrictions. |
+| Pantry and grocery lists | Track ingredients and organize shopping. |
 
----
+AI-generated suggestions and nutrition estimates can be wrong. Review recipes, ingredient labels, allergies, preparation methods, and food safety before use. The application is not a substitute for qualified medical or dietary advice.
 
-## Tech Stack
+## Technology
 
-| Layer | Technology |
-|---|---|
-| Framework | Next.js 15 (App Router) |
-| Language | TypeScript |
-| Styling | Tailwind CSS v4 (oklch colors) |
-| UI Components | shadcn/ui |
-| Animation | Framer Motion |
-| Auth | Supabase Auth (SSR) |
-| Database | Supabase Postgres |
-| AI | Claude (claude-opus-4-5) via Anthropic SDK |
-| State | Zustand (3 stores) |
-| Data Fetching | TanStack Query |
-| Forms | React Hook Form + Zod |
+| Layer | Implementation |
+| --- | --- |
+| Web | Next.js 16 (App Router), React 19, TypeScript |
+| UI | Tailwind CSS 4, shadcn/ui, Framer Motion |
+| Authentication and data | Supabase Auth, PostgreSQL |
+| AI | Anthropic and OpenAI SDKs |
+| Client state and requests | Zustand, TanStack Query |
+| Validation and forms | Zod, React Hook Form |
+| Integrations | Stripe, Resend, Upstash, Sentry, PostHog |
 
----
+See [package.json](package.json) and [the lockfile](package-lock.json) for dependency versions.
 
-## Getting Started
+## Local development
 
-### 1. Clone & Install
+### Prerequisites
+
+- Node.js 24 (local validation used 24.14.1) and npm 11.
+- Git.
+- A separate development Supabase project for authenticated and persisted workflows.
+
+Clone the repository and install the locked dependencies:
 
 ```bash
-git clone <repo>
-cd nutrinest-ai
-npm install
+git clone https://github.com/dipak1992/NutraNestAI.git
+cd NutraNestAI
+npm ci
+npm test
+# Only for a new checkout without local configuration
+cp -n .env.local.example .env.local
 ```
 
-### 2. Configure Environment Variables
+Configure `.env.local` using development credentials only:
 
-```bash
-cp .env.local.example .env.local
-```
+| Variable | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Development Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Development Supabase public key |
+| `NEXT_PUBLIC_SITE_URL` / `NEXT_PUBLIC_APP_URL` | Local origin, e.g. http://localhost:3000 |
+| `APP_ALLOWED_ORIGINS` | Trusted development origins |
+| `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` | Provider credentials where the selected AI workflow requires them |
 
-Fill in your `.env.local`:
+Some workflows need additional server-only credentials for rate limiting, billing, email, or other integrations. See [.env.local.example](.env.local.example), [lib/env.ts](lib/env.ts), [lib/server-env.ts](lib/server-env.ts), and [the deployment runbook](SECURITY_DEPLOYMENT.md). Never place secret keys in browser-exposed variables or commit local credentials.
 
-| Variable | Description |
-|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | Your Supabase project URL |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Your Supabase anon/public key |
-| `ANTHROPIC_API_KEY` | Your Anthropic API key (optional — demo mode works without it) |
-| `NEXT_PUBLIC_META_PIXEL_ID` | Meta Pixel/Dataset ID for browser Pixel tracking |
-| `META_CONVERSIONS_API_TOKEN` | Meta Conversions API token for server-side conversion events |
-| `META_TEST_EVENT_CODE` | Optional Events Manager test code while validating Meta events |
-
-> **Demo mode**: If `ANTHROPIC_API_KEY` is not set, all meal generation falls back to the built-in `DEMO_WEEKLY_PLAN` (Garcia-Chen family). The app is fully explorable without any API keys.
-
-### 3. Set Up Supabase
-
-1. Create a new [Supabase](https://supabase.com) project
-2. Enable **Email Auth** under Authentication → Providers
-3. Set the Site URL to `http://localhost:3000` (and your production URL)
-4. The app uses Supabase Auth only at this stage — no custom DB tables required to run
-
-### 4. Run the Dev Server
+For authenticated features, enable email authentication and configure local callback URLs in the development Supabase project. Database-backed features require schema setup; see [the development guide](docs/development.md) before applying migrations. A complete clean-database bootstrap has not yet been documented or validated.
 
 ```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000)
+Open http://localhost:3000. Public sample pages at `/samples` and the scan demo at `/demo/scan` are useful starting points for exploring the UI. The repository contains sample meal data, but authenticated APIs and provider-dependent workflows are not guaranteed to work without configuration.
 
----
+## Repository map
 
-## App Structure
-
-```
-app/
-├── page.tsx                  # Landing page
-├── pricing/                  # Pricing tiers
-├── (auth)/
-│   ├── login/                # Sign in
-│   └── signup/               # Create account
-├── onboarding/               # 4-step household setup wizard
-├── (app)/                    # Protected app shell (requires auth)
-│   ├── dashboard/            # Overview + today's meals
-│   ├── planner/              # Weekly meal grid
-│   ├── meal/[id]/            # Meal detail + member variations
-│   ├── grocery-list/         # Interactive grocery checklist
-│   ├── pantry/               # Pantry stock tracker
-│   ├── insights/             # Stats & analytics
-│   └── settings/             # Account, household, preferences
-└── api/
-    ├── generate-plan/        # POST → AI meal plan generation
-    └── regenerate-meal/      # POST → regenerate specific meals
-
-lib/
-├── ai/meal-generator.ts      # Claude integration + mock fallback
-├── supabase/                 # Browser + server + middleware clients
-├── store/                    # Zustand stores (planner, onboarding, UI)
-├── demo-data.ts              # Garcia-Chen demo family + 7-day plan
-└── utils.ts                  # cn(), dates, color helpers, constants
+```text
+app/                  Next.js pages, authenticated app routes, route handlers
+components/           UI and product components
+lib/ai/               AI integration and orchestration
+lib/meal-engine/      Meal-planning domain logic
+lib/engine/           Shared engine logic
+lib/safety/           Safety-related helpers
+lib/supabase/         Supabase clients
+stores/               Client state
+types/                Shared TypeScript types
+db/                   Schema and historical migrations
+supabase/migrations/  Database changes
+docs/                 Project and development documentation
+.github/workflows/    GitHub Actions
 ```
 
----
+Server-side entry points include `POST /api/generate-plan` and `POST /api/regenerate-meal`. Both require authentication, validate request bodies, and apply rate limits and quotas. They are implementation routes, not a versioned public API. Inspect their route handlers and shared types before integrating.
 
-## API Routes
+## Quality checks
 
-### `POST /api/generate-plan`
-
-Generates a full 7-day meal plan.
-
-**Request body** (`AIGenerationRequest`):
-```json
-{
-  "household": { "id": "...", "name": "...", "..." : "..." },
-  "members": [{ "id": "...", "name": "...", "life_stage": "adult", "allergies": [] }],
-  "week_start": "2025-01-13"
-}
+```bash
+npm run lint:launch
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npx playwright install chromium
+npm run test:e2e
 ```
 
-**Response**: `AIGeneratedPlan` with `days`, `grocery_list`, and `insights`.
+The [Launch CI workflow](.github/workflows/launch-ci.yml) checks pushes to main and pull requests. See [testing](docs/testing.md) for browser prerequisites and [architecture](docs/architecture.md) for the main code paths. Public checks run without production keys. [Database setup](docs/database-setup.md) remains blocked for a fresh installation.
 
----
+## Contributing and maintenance
 
-### `POST /api/regenerate-meal`
+- [Contribution guide](CONTRIBUTING.md)
+- [Community conduct](CODE_OF_CONDUCT.md)
+- [Responsible security reporting](SECURITY.md)
+- [Proposed roadmap](ROADMAP.md)
+- [Repository changelog](CHANGELOG.md)
 
-Regenerates meals with a modifier.
-
-**Request body**:
-```json
-{
-  "request": { "...": "same as generate-plan" },
-  "modifier": "make it more kid-friendly"
-}
-```
-
----
-
-## Demo Family
-
-| Member | Stage | Notes |
-|---|---|---|
-| Maya | Adult | PCOS |
-| Sam | Adult | Low sodium |
-| Leo | Toddler | Egg allergy |
-| Ava | Baby (9mo) | — |
-| Noah | Kid | — |
-
----
+Please discuss substantial changes before implementing them. Do not share household, payment, authentication, or health-related personal data in public issues.
 
 ## License
 

@@ -111,6 +111,7 @@ export function parseEntry(text: string) {
   let picky = false
   const parts = text
     .toLowerCase()
+    .replace(/\b(?:(?:i am|i'm|i’m|we are|we're|we’re|\w+ is) )?allergic to\s+/g, ';allergic to ')
     .replace(/\b(?:i have|we have|i’ve got|i've got|i only have)\s+/g, '')
     .replace(/\b(?:for|serves?)\s+\d+(?:\s+people)?|\b\d+\s+(?:servings?|people)\b/g, '')
     .replace(/(?:in |under |within |only )?\d+\s*min(?:ute)?s?\b/g, '')

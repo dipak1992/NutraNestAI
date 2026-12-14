@@ -107,6 +107,7 @@ export type Options = {
   avoid: string[]
   separate: boolean
   equipment: 'stove' | 'none'
+  recent?: string
   favorite?: string
   priority?: string[]
   goal?: string
@@ -258,6 +259,7 @@ export function recommend(entries: string[], options: Options) {
         (options.goal === 'picky' && recipe.id === 'fold' ? 30 : 0) +
         (options.goal === 'budget' && !keys.includes('chicken') ? 20 : 0) +
         present.length * 5 -
+        (options.recent === recipe.id ? 15 : 0) -
         time
       const availability = missing.length
         ? 'You need ' + missing.map((n) => n.name).join(', ') + '.'

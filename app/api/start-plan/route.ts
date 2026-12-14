@@ -22,6 +22,7 @@ const startPlanSchema = z
         only: z.boolean(),
         separate: z.boolean(),
         equipment: z.enum(['stove', 'none']),
+        recent: z.string().max(60).optional(),
         favorite: z.string().max(60).optional(),
         priority: stringArraySchema(40, 80).optional(),
         goal: z.enum(['quick', 'protein', 'budget', 'picky', 'healthy', 'leftovers']),

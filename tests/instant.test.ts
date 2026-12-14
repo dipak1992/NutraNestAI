@@ -131,3 +131,17 @@ test('instant API respects constraints and rejects invalid input', async () => {
   assert.equal(response.status, 200)
   assert.deepEqual((await response.json()).choices, [])
 })
+
+test('free text allergy statements are surfaced for review', () => {
+  assert.deepEqual(parseEntry("eggs, spinach, cheddar. I'm allergic to milk and eggs.").avoid, [
+    'milk',
+    'eggs',
+  ])
+})
+test('a recent pass breaks ties without hiding the only valid dinner', () => {
+  const pantry = [...sample, 'cooked rice', 'peas', 'olive oil']
+  const options = { ...opts, goal: 'quick' }
+  const first = recommend(pantry, options).choices[0].meal.id
+  assert.notEqual(recommend(pantry, { ...options, recent: first }).choices[0].meal.id, first)
+  assert.equal(recommend(sample, { ...opts, recent: 'fold' }).choices[0].meal.id, 'fold')
+})

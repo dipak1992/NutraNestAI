@@ -1,5 +1,5 @@
-import { NextRequest } from 'next/server'
-import { generateSmartMeal } from '@/lib/engine/engine'
+import { NextRequest, NextResponse } from 'next/server'
+import { generateSmartMeal, NoMatchingMeal } from '@/lib/engine/engine'
 import { createClient } from '@/lib/supabase/server'
 import { rateLimit, rateLimitKeyFromRequest } from '@/lib/rate-limit'
 import { apiError, apiRateLimited, apiSuccess } from '@/lib/api-response'
@@ -98,9 +98,9 @@ export async function POST(req: NextRequest) {
     if (user) {
       supabaseForQuota = supabase
       userIdForQuota = user.id
-      const tier = await getUserTier(supabase as any, user.id)
+      const tier = await getUserTier(supabase, user.id)
       if (tier === 'pro') {
-        const members = await getFamilyMembers(supabase as any, user.id)
+        const members = await getFamilyMembers(supabase, user.id)
         if (members.length > 0) {
           familyOverrides = buildFamilyEngineOverrides(members)
         }
@@ -151,6 +151,7 @@ export async function POST(req: NextRequest) {
       },
     })
   } catch (err) {
+    if (err instanceof NoMatchingMeal) return NextResponse.json({error:err.message},{status:422})
     logger.error('[decide] engine error', {
       error: err instanceof Error ? err.message : String(err),
     })

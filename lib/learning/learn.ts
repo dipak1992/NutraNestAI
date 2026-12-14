@@ -40,7 +40,7 @@ export async function onSignal(
 
   // 1. Write the raw signal
   const now = new Date()
-  await supabase.from('meal_signals').insert({
+  const {error:signalError}=await supabase.from('meal_signals').insert({
     user_id: userId,
     meal_id: mealId,
     signal,
@@ -51,23 +51,27 @@ export async function onSignal(
     },
   })
 
+  if(signalError)throw signalError
+
   // 2. Update preference snapshot (EMA rolling)
-  const { data: existing } = await supabase
+  const { data: existing,error:readError } = await supabase
     .from('user_preference_snapshot')
     .select('snapshot')
     .eq('user_id', userId)
-    .single()
+    .maybeSingle()
+  if(readError)throw readError
 
   const snapshot = (existing?.snapshot as unknown as PreferenceSignal) ?? emptySnapshot()
   const updated = applySignal(snapshot, signal, context)
 
-  await supabase
+  const {error:writeError}=await supabase
     .from('user_preference_snapshot')
     .upsert({
       user_id: userId,
       snapshot: updated as unknown as Record<string, unknown>,
       computed_at: now.toISOString(),
     }, { onConflict: 'user_id' })
+  if(writeError)throw writeError
 }
 
 // ── EMA update logic ────────────────────────────────────────

@@ -131,7 +131,6 @@ export function dayKey(date: Date = new Date()): string {
 
 // ── Rotation Logic ─────────────────────────────────────────────────────────────
 
-const RECENT_WINDOW = 14 // don't repeat within 14 days
 
 /**
  * Deterministic-ish daily pick that avoids recently used lines.
@@ -232,7 +231,10 @@ export function getDashboardSupportMessage(
   if (timeBlock === 'morning') blockEnd.setHours(12, 0, 0, 0)
   else if (timeBlock === 'afternoon') blockEnd.setHours(17, 0, 0, 0)
   else if (timeBlock === 'evening') blockEnd.setHours(21, 0, 0, 0)
-  else blockEnd.setDate(blockEnd.getDate() + 1), blockEnd.setHours(6, 0, 0, 0)
+  else {
+    blockEnd.setDate(blockEnd.getDate() + 1)
+    blockEnd.setHours(6, 0, 0, 0)
+  }
 
   return {
     heroHeading: getHeroHeading(),

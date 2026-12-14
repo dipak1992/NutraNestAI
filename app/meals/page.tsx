@@ -15,7 +15,7 @@ export const metadata = buildMetadata({
 })
 
 export default async function PublicMealsPage() {
-  const meals = await getPublicMeals(48)
+  const meals = process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ? await getPublicMeals(48) : null
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
@@ -30,7 +30,14 @@ export default async function PublicMealsPage() {
         </p>
       </div>
 
-      {meals.length === 0 ? (
+      {meals === null ? (
+        <section className="rounded-3xl bg-emerald-50 p-7 text-emerald-950">
+          <h2 className="font-serif text-3xl">Start with what you have</h2>
+          <p role="status" className="my-4">Shared recipes are unavailable right now. Try a pantry combination instead.</p>
+          <ul className="mb-6 list-disc pl-5"><li>Tofu, carrots and cooked quinoa</li><li>Canned black beans, avocado and tomato</li><li>Pasta, tomatoes, spinach and olive oil</li></ul>
+          <Link href="/start" className="font-semibold underline">Choose your ingredients</Link>
+        </section>
+      ) : meals.length === 0 ? (
         <div className="rounded-2xl border border-border/60 bg-card p-8 text-sm text-muted-foreground">
           No public meals are published yet. Once shared meals are marked public, they will appear here automatically.
         </div>

@@ -21,7 +21,7 @@ export type ScoringContext = {
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 const LEFTOVER_BOOST = 0.30
-const LEFTOVER_URGENT_BOOST = 0.15  // extra if expiring within 2 days
+
 const PANTRY_OVERLAP_BOOST = 0.05   // per matched pantry item (max 0.20)
 const OVER_BUDGET_PENALTY = 0.35
 const UNDER_BUDGET_BONUS = 0.10

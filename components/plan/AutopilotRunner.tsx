@@ -8,7 +8,6 @@ import {
   ChevronDown,
   ChevronUp,
   Leaf,
-  DollarSign,
   Clock,
   Utensils,
   Zap,
@@ -369,7 +368,6 @@ export function AutopilotRunner() {
 
 function SummaryStat({
   icon: Icon,
-  label,
   value,
   detail,
 }: {

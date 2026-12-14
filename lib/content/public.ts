@@ -2,7 +2,7 @@ import { cache } from 'react'
 import { createClient } from '@/lib/supabase/server'
 import type { SavedMeal, SavedMealSummary } from '@/lib/content/types'
 
-export const getPublicMeals = cache(async (limit = 24): Promise<SavedMealSummary[]> => {
+export const getPublicMeals = cache(async (limit = 24): Promise<SavedMealSummary[] | null> => {
   const supabase = await createClient()
   const { data, error } = await supabase
     .from('saved_meals')
@@ -13,7 +13,8 @@ export const getPublicMeals = cache(async (limit = 24): Promise<SavedMealSummary
     .limit(limit)
 
   if (error) {
-    return []
+    console.error('[public meals] Could not load recipes',error.code)
+    return null
   }
 
   return data satisfies SavedMealSummary[]

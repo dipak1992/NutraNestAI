@@ -153,9 +153,11 @@ async function handleCheckoutCompleted(session: Record<string, unknown>) {
       trial_started_at: null, // Clear trial flag when they convert
     })
     .eq('id', userId)
+    .select('id')
+    .single()
 
   if (error) {
-    console.error('[stripe-webhook] checkout update failed:', error.message)
+    throw new Error('checkout update failed', { cause: error })
   } else {
     console.log(`[stripe-webhook] upgraded user ${userId} to ${tier}`)
     const profile = await getProfileById(supabase, userId)
@@ -240,7 +242,7 @@ async function handleSubscriptionUpserted(sub: Record<string, unknown>) {
     .eq('stripe_customer_id', customerId)
 
   if (error) {
-    console.error('[stripe-webhook] subscription upsert failed:', error.message)
+    throw new Error('subscription upsert failed', { cause: error })
   } else {
     console.log(
       `[stripe-webhook] subscription synced → ${tier} (${billingInterval}) for customer: ${customerId}`,
@@ -284,7 +286,7 @@ async function handleSubscriptionDeleted(sub: Record<string, unknown>) {
     .eq('stripe_customer_id', customerId)
 
   if (error) {
-    console.error('[stripe-webhook] subscription delete failed:', error.message)
+    throw new Error('subscription delete failed', { cause: error })
   } else {
     console.log('[stripe-webhook] downgraded to free for customer:', customerId)
     const profile = await getProfileByCustomer(supabase, customerId)
@@ -455,6 +457,7 @@ export async function POST(req: Request) {
         await handleCheckoutCompleted(event.data.object)
         break
 
+      case 'customer.subscription.created':
       case 'customer.subscription.updated':
         await handleSubscriptionUpserted(event.data.object)
         break

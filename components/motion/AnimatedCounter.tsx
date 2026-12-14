@@ -17,22 +17,19 @@ export function AnimatedCounter({ target, duration = 1.5, prefix = '', suffix = 
   const [count, setCount] = useState(0)
 
   useEffect(() => {
-    if (!isInView) return
-    if (shouldReduceMotion) {
-      setCount(target)
-      return
-    }
-
+    if (!isInView || shouldReduceMotion || duration <= 0) return
+    let frame: number
     let startTime: number
     const step = (timestamp: number) => {
       if (!startTime) startTime = timestamp
       const progress = Math.min((timestamp - startTime) / (duration * 1000), 1)
       const eased = 1 - Math.pow(1 - progress, 3) // ease-out cubic
       setCount(Math.floor(eased * target))
-      if (progress < 1) requestAnimationFrame(step)
+      if (progress < 1) frame = requestAnimationFrame(step)
     }
-    requestAnimationFrame(step)
+    frame = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(frame)
   }, [isInView, target, duration, shouldReduceMotion])
 
-  return <span ref={ref} className={className}>{prefix}{count.toLocaleString()}{suffix}</span>
+  return <span ref={ref} className={className}>{prefix}{(shouldReduceMotion || duration <= 0 ? target : count).toLocaleString()}{suffix}</span>
 }

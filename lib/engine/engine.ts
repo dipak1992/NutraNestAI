@@ -13,6 +13,7 @@ import type {
   EngineMeta,
   Stage,
 } from './types'
+import { sameFood } from '@/lib/instant/ingredients'
 import { MEAL_DATABASE } from './meals'
 import type { LearnedBoosts } from '@/lib/learning/types'
 import { applyLearnedBoosts } from '@/lib/learning/engine'
@@ -31,13 +32,13 @@ const W = {
   CUISINE: 15,
   BUDGET_MATCH: 20,
   BUDGET_OVER: -15,
-  TIME_OVER: -40,
+
   PROTEIN: 15,
   KID_FRIENDLY: 5,
   PICKY_DISLIKED: -25,
   HOUSEHOLD_FIT: 10,
-  ALLERGEN: -10000,
-  DIETARY: -10000,
+
+
   // Family intelligence weights
   SPICY_PENALTY: -18,        // penalise spicy meals when kids present
   COMPLEX_PENALTY: -10,      // penalise hard meals when toddlers/babies present
@@ -136,13 +137,22 @@ const SUBSTITUTE_MAP: Record<string, string[]> = {
 // Main Entry Point
 // ════════════════════════════════════════════════════════════
 
+export class NoMatchingMeal extends Error {
+  constructor() { super('No meal fits these constraints. Try more time or different ingredients.') }
+}
+
+export function fitsRequest(meal: MealCandidate, request: SmartMealRequest) {
+  if (request.maxCookTime && meal.prepTime + meal.cookTime > request.maxCookTime) return false
+  const allergies = request.allergies?.map(a => a.toLowerCase()) ?? []
+  const dietary = request.dietaryRestrictions?.map(d => d.toLowerCase().replaceAll('_','-')) ?? []
+  return !hasAllergen(meal, allergies) && meetsDietary(meal, dietary)
+}
+
 export function generateSmartMeal(
   request: SmartMealRequest,
   learnedBoosts?: LearnedBoosts | null,
 ): SmartMealResult {
   const pantry = normalizePantry(request.pantryItems)
-  const allergies = request.allergies?.map(a => a.toLowerCase()) ?? []
-  const dietary = request.dietaryRestrictions?.map(d => d.toLowerCase()) ?? []
   const cuisines = request.cuisinePreferences?.map(c => c.toLowerCase()) ?? []
   const proteins = request.preferredProteins?.map(p => p.toLowerCase()) ?? []
   const locality = normalizeLocality(request.locality)
@@ -158,22 +168,11 @@ export function generateSmartMeal(
     ? MEAL_DATABASE.filter(m => !request.excludeIds!.includes(m.id))
     : MEAL_DATABASE
 
-  // Fall back to full database if all meals are excluded
-  const pool = candidates.length > 0 ? candidates : MEAL_DATABASE
-
+  const pool = candidates.filter(meal => fitsRequest(meal, request))
+  if (!pool.length) throw new NoMatchingMeal()
   const scored = pool.map(meal => {
     let score = 0
     const reasons: string[] = []
-
-    // Allergen elimination
-    if (hasAllergen(meal, allergies)) {
-      return { meal, score: W.ALLERGEN, reasons: ['Contains allergen'] }
-    }
-
-    // Dietary elimination
-    if (!meetsDietary(meal, dietary)) {
-      return { meal, score: W.DIETARY, reasons: ['Dietary restriction conflict'] }
-    }
 
     // Pantry matching
     const pm = countPantryMatches(meal, pantry)
@@ -223,11 +222,6 @@ export function generateSmartMeal(
       } else {
         score += W.BUDGET_OVER
       }
-    }
-
-    // Cook time constraint
-    if (request.maxCookTime && meal.prepTime + meal.cookTime > request.maxCookTime) {
-      score += W.TIME_OVER
     }
 
     // Protein preference
@@ -334,14 +328,13 @@ export function generateSmartMeal(
 
   // ── 2. Sort by score with weighted random selection ──────
 
-  // Filter out eliminated meals (allergens/dietary)
-  const viable = scored.filter(s => s.score > -1000)
-  const poolExhausted = viable.length < 2
-  const pool2 = viable.length > 0 ? viable : scored
-
-  // Weighted random: pick from top candidates proportionally
-  // This ensures variety while still favoring higher-scored meals
-  pool2.sort((a, b) => b.score - a.score)
+  const poolExhausted = scored.length < 2
+  const pool2 = scored.sort((a, b) => b.score - a.score)
+  // Keep variety for discovery, never draw a random dish for a pantry query.
+  if (pantry.length) {
+    const [best] = pool2
+    return assembleMeal(best.meal, request, pantry, locality, best.score, best.reasons, poolExhausted)
+  }
   const topScore = pool2[0].score
   const minScore = pool2[pool2.length - 1].score
   const range = Math.max(topScore - minScore, 1)
@@ -414,7 +407,7 @@ function assembleMeal(
   poolExhausted = false,
 ): SmartMealResult {
   const localitySwaps = LOCALITY_SWAPS[locality] ?? {}
-  const localityApplied = locality !== 'global' && locality !== 'us' && Object.keys(localitySwaps).length > 0
+  const localityApplied = !request.allergies?.length && !request.dietaryRestrictions?.length && locality !== 'global' && locality !== 'us' && Object.keys(localitySwaps).length > 0
 
   // ── Build ingredients with pantry flags & locality swaps ──
 
@@ -445,17 +438,6 @@ function assembleMeal(
   if (request.lowEnergy && meal.simplifiedSteps) {
     steps = meal.simplifiedSteps
     effectiveTagline = `${meal.tagline} — simplified for you`
-  }
-
-  // ── Apply simplified swaps to ingredients for low energy ──
-
-  let effectiveIngredients = meal.ingredients
-  if (request.lowEnergy && meal.simplifiedSwaps?.length) {
-    effectiveIngredients = meal.ingredients.filter(i => {
-      return !meal.simplifiedSwaps!.some(swap =>
-        swap.from.toLowerCase().includes(i.name.toLowerCase())
-      )
-    })
   }
 
   // ── Variations ────────────────────────────────────────────
@@ -701,13 +683,13 @@ function normalizeLocality(locality?: string): string {
 
 function isPantryMatch(ingredientName: string, pantry: string[]): boolean {
   const n = ingredientName.toLowerCase()
-  return pantry.some(p => n.includes(p) || p.includes(n))
+  return pantry.some(p => sameFood(n, p))
 }
 
 function countPantryMatches(meal: MealCandidate, pantry: string[]): { count: number; ratio: number } {
   if (pantry.length === 0) return { count: 0, ratio: 0 }
   const matches = meal.keyIngredients.filter(ki =>
-    pantry.some(p => ki.includes(p) || p.includes(ki)),
+    pantry.some(p => sameFood(ki, p)),
   )
   return {
     count: matches.length,
@@ -715,20 +697,27 @@ function countPantryMatches(meal: MealCandidate, pantry: string[]): { count: num
   }
 }
 
-function hasAllergen(meal: MealCandidate, allergies: string[]): boolean {
-  if (allergies.length === 0) return false
-  for (const allergy of allergies) {
-    const triggers = ALLERGEN_MAP[allergy] ?? [allergy]
-    for (const ingredient of meal.ingredients) {
-      const n = ingredient.name.toLowerCase()
-      if (triggers.some(t => n.includes(t))) return true
-    }
+export function excludesIngredient(names:string[], allergies:string[]) {
+  const aliases = new Map([['egg','eggs'],['dairy','milk'],['gluten','wheat'],['peanut','peanuts'],['tree nuts','tree_nuts']])
+  for(const raw of allergies){
+    const key = raw.toLowerCase().replace(/^avoid[_-]/,'').replace(/[_-]free$/,'')
+    const triggers = ALLERGEN_MAP[aliases.get(key) ?? key] ?? [key]
+    if(names.some(name=>triggers.some(term=>name.toLowerCase().includes(term)))) return true
   }
   return false
 }
 
+function hasAllergen(meal: MealCandidate, allergies: string[]): boolean {
+  if (allergies.length === 0) return false
+  return excludesIngredient(meal.ingredients.map(i=>i.name),allergies)
+}
+
 function meetsDietary(meal: MealCandidate, dietary: string[]): boolean {
   for (const restriction of dietary) {
+    if (restriction.startsWith('avoid-') && hasAllergen(meal, [restriction.slice(6)])) return false
+    if (restriction.endsWith('-free') && hasAllergen(meal, restriction === 'nut-free' ? ['peanuts','tree_nuts'] : [restriction.slice(0,-5)])) return false
+    if (restriction === 'vegan' && hasAllergen(meal,['milk','eggs','honey','fish','shellfish'])) return false
+    if (['vegan','vegetarian','pescatarian'].includes(restriction) && DIETARY_EXCLUDED_PROTEINS[restriction].some(p => meal.ingredients.some(i => i.name.toLowerCase().includes(p)))) return false
     // If diet is explicitly listed as compatible, it's fine
     if (meal.dietaryCompat.includes(restriction)) continue
     // Otherwise check protein exclusions

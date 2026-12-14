@@ -1,5 +1,4 @@
 import { NextRequest } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
 import { rateLimit, rateLimitKeyFromRequest } from '@/lib/rate-limit'
 import { apiError, apiRateLimited, apiSuccess, withErrorHandler } from '@/lib/api-response'
 import { MEAL_DATABASE } from '@/lib/engine/meals'
@@ -8,7 +7,6 @@ import {
   rankPantryMeals,
   calculateTrustScore,
 } from '@/lib/pantry/constraint-engine'
-import type { SmartMealRequest } from '@/lib/engine/types'
 import type { PantryMatchResponse } from '@/lib/pantry/types'
 import { promptInjectionIssue, smartMealRequestSchema, stringArraySchema, validationError } from '@/lib/validation/input'
 import { z } from 'zod'
@@ -159,14 +157,14 @@ function getAllergyTerms(allergy: string): string[] {
   return terms[allergy] ?? [allergy]
 }
 
-function isNonVegetarian(meal: any): boolean {
+function isNonVegetarian(meal: { proteinType: string }): boolean {
   const vegetarian = ['tofu', 'tempeh', 'beans', 'lentils', 'chickpea', 'vegetable']
   return !meal.proteinType.split(',').some((p: string) => 
     vegetarian.some(v => p.toLowerCase().includes(v))
   )
 }
 
-function isVegan(meal: any): boolean {
+function isVegan(meal: { proteinType: string }): boolean {
   const nonVegan = ['chicken', 'beef', 'pork', 'fish', 'shrimp', 'eggs', 'milk', 'cheese', 'cream', 'butter', 'yogurt']
   const protein = meal.proteinType.toLowerCase()
   return !nonVegan.some(nv => protein.includes(nv))

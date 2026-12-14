@@ -1,3 +1,5 @@
+import { SCAN_LIMITS, getWindowStart } from '@/lib/scan/gating'
+import {accountProfile} from '@/lib/paywall/profile'
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { quickActionsConfig } from '@/config/quick-actions'
@@ -41,11 +43,7 @@ export async function getDashboardPayload(
   const supabase = await createClient()
 
   // --- Real profile fetch ---
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('full_name, subscription_tier, plan, onboarding_complete, created_at')
-    .eq('id', userId)
-    .maybeSingle()
+  const profile=await accountProfile(supabase,userId)
 
   // Use pre-fetched auth user if available, otherwise fetch (for callers that don't have it)
   if (!authUser) {
@@ -56,31 +54,20 @@ export async function getDashboardPayload(
   const emailPrefix = email.split('@')[0]
 
   const rawName =
-    profile?.full_name ??
+    profile.name ??
     emailPrefix ??
     'there'
 
   // Extract first name only
   const firstName = rawName.trim().split(/[\s._-]/)[0] ?? 'there'
 
-  // Map subscription_tier to Plan
-  const tierMap: Record<string, Plan> = {
-    pro: 'plus',
-    plus: 'plus',
-    free: 'free',
-  }
-  const plan: Plan =
-    tierMap[profile?.subscription_tier ?? 'free'] ??
-    tierMap[profile?.plan ?? 'free'] ??
-    'free'
-
-  // Onboarding complete — default true if column doesn't exist yet
-  const onboardingComplete: boolean = profile?.onboarding_complete ?? true
+  const plan:Plan=profile.paid?'plus':'free'
+  const onboardingComplete=profile.onboarded??true
 
   // User creation date — prefer auth metadata, fall back to profile, then now
   const createdAt: string =
     authUser?.created_at ??
-    profile?.created_at ??
+    profile.created ??
     new Date().toISOString()
 
   const greetingInfo = getGreeting()
@@ -101,8 +88,9 @@ export async function getDashboardPayload(
   }
 
   const household = await loadHouseholdSummary(userId)
-  const scansLimit = plan === 'free' ? 5 : 999
-  const scansUsed = await loadScanCount(userId)
+  const scansLimit = plan === 'free' ? SCAN_LIMITS.fridge.count : 999
+  const scanCount = await loadScanCount(userId)
+  const scansUsed = scanCount ?? 0
   const limits = {
     scansUsed,
     scansLimit,
@@ -114,7 +102,7 @@ export async function getDashboardPayload(
     if (a.id === 'leftovers')
       status = leftovers.length > 0 ? `${leftovers.length} item${leftovers.length === 1 ? '' : 's'}` : undefined
     if (a.id === 'scan' && plan === 'free')
-      status = `${limits.scansRemaining} scans left`
+      status = scanCount === null ? 'Usage unavailable' : `${limits.scansRemaining} fridge scans left this week`
     return { ...a, status }
   })
 
@@ -344,7 +332,7 @@ async function loadPersistedAutonomousActions(
 
     if (error) return []
 
-    return (data ?? []).map((row: any) => ({
+    return (data ?? []).map((row: Record<string, unknown>) => ({
       id: String(row.id),
       actionType: row.action_type as AutonomousAction['actionType'],
       title: String(row.title ?? 'Review autonomous action'),
@@ -365,7 +353,7 @@ async function loadHouseholdSummary(userId: string): Promise<DashboardPayload['h
   const supabase = await createClient()
 
   try {
-    const household = await getHouseholdForUser(supabase as any, userId)
+    const household = await getHouseholdForUser(supabase, userId)
     if (!household?.id) return { memberCount: 1, maxMembers: 6 }
 
     const { count, error } = await supabase
@@ -511,7 +499,7 @@ async function loadPantrySignals(userId: string): Promise<PantrySignal[]> {
       .limit(30)
 
     if (error) return []
-    return (data ?? []).map((item: any) => ({
+    return (data ?? []).map((item: Record<string, unknown>) => ({
       id: String(item.id),
       name: String(item.name ?? 'pantry item'),
       quantity: Number(item.quantity ?? 1) || 0,
@@ -711,18 +699,14 @@ function toDashboardLeftover(row: Record<string, unknown>): Leftover {
   }
 }
 
-async function loadScanCount(userId: string): Promise<number> {
+async function loadScanCount(userId: string): Promise<number | null> {
   const supabase = await createClient()
-  const start = new Date()
-  start.setDate(1)
-  start.setHours(0, 0, 0, 0)
-
   const { count, error } = await supabase
-    .from('scans')
+    .from('scan_usage')
     .select('id', { count: 'exact', head: true })
     .eq('user_id', userId)
-    .gte('created_at', start.toISOString())
+    .eq('scan_type', 'fridge')
+    .gte('created_at', getWindowStart(SCAN_LIMITS.fridge.period))
 
-  if (error) return 0
-  return count ?? 0
+  return error ? null : count
 }

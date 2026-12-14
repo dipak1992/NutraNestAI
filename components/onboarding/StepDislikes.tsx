@@ -47,7 +47,7 @@ export default function StepDislikes() {
         <div>
           <h2 className="text-2xl font-bold text-slate-950">Foods you dislike</h2>
           <p className="mt-1 text-sm text-slate-500">
-            We'll avoid these in every meal plan. Type or tap a suggestion.
+            We’ll avoid these in every meal plan. Type or tap a suggestion.
           </p>
         </div>
       </div>

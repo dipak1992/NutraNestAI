@@ -11,21 +11,20 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  const { items, postal_code } = await req.json()
+  const { items } = await req.json()
 
   if (!items || !Array.isArray(items) || items.length === 0) {
     return NextResponse.json({ error: 'No items provided' }, { status: 400 })
   }
 
   // Build comparison data from available providers
-  const comparisons = await buildComparisons(items, postal_code)
+  const comparisons = await buildComparisons(items)
 
   return NextResponse.json({ comparisons })
 }
 
 async function buildComparisons(
   items: Array<{ name: string; quantity: string }>,
-  _postalCode?: string,
 ) {
   // Estimate costs per retailer based on item categories
   const retailers = [

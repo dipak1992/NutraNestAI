@@ -4,10 +4,35 @@ import { createClient } from '@/lib/supabase/server'
 import { persistNormalizedPlanAndGrocery } from '@/lib/planner/persistence'
 import { ensureHousehold, getHouseholdForUser } from '@/lib/family/service'
 
-const grocerySaveSchema = z.object({
-  weekStart: z.string().min(8).max(16),
-  groceryList: z.unknown(),
-}).strict()
+import { accountProfile } from '@/lib/paywall/profile'
+import { addGroceryItem } from '@/lib/planner/custom-item'
+import type { GroceryList } from '@/lib/planner/types'
+
+const additionsSchema = z
+  .object({
+    weekStart: z.string().date(),
+    dinnerItems: z
+      .array(
+        z
+          .object({
+            name: z.string().trim().min(1).max(120),
+            quantity: z.number().positive().max(100000),
+            unit: z.string().max(40),
+            note: z.string().max(200),
+          })
+          .strict(),
+      )
+      .min(1)
+      .max(50),
+  })
+  .strict()
+
+const grocerySaveSchema = z
+  .object({
+    weekStart: z.string().min(8).max(16),
+    groceryList: z.unknown(),
+  })
+  .strict()
 
 function getWeekStart(): string {
   const d = new Date()
@@ -31,9 +56,9 @@ function isSchemaError(error: { code?: string; message?: string } | null | undef
   )
 }
 
-async function getHouseholdSafely(supabase: any, userId: string) {
+async function getHouseholdSafely(supabase: Awaited<ReturnType<typeof createClient>>, userId: string) {
   try {
-    return await getHouseholdForUser(supabase, userId) ?? await ensureHousehold(supabase, userId)
+    return (await getHouseholdForUser(supabase, userId)) ?? (await ensureHousehold(supabase, userId))
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unknown household lookup error'
     console.warn('[grocery-list/household/fallback]', message)
@@ -43,24 +68,28 @@ async function getHouseholdSafely(supabase: any, userId: string) {
 
 export async function GET(req: Request) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const url = new URL(req.url)
   const weekStart = url.searchParams.get('weekStart') ?? getWeekStart()
-  const household = await getHouseholdSafely(supabase as any, user.id)
+  const household = await getHouseholdSafely(supabase, user.id)
   const baseQuery = supabase
     .from('weekly_plans')
-    .select('week_of, planner_payload, grocery_list, updated_at, household_id, last_edited_by, approval_status, approved_at')
+    .select(
+      'week_of, planner_payload, grocery_list, updated_at, household_id, last_edited_by, approval_status, approved_at',
+    )
     .eq('week_of', weekStart)
     .order('updated_at', { ascending: false })
     .limit(1)
 
-  const { data, error } = await (household?.id
-    ? baseQuery.or(`user_id.eq.${user.id},household_id.eq.${household.id}`)
-    : baseQuery.eq('user_id', user.id)
-  )
-    .maybeSingle()
+  const { data, error } = await (
+    household?.id
+      ? baseQuery.or(`user_id.eq.${user.id},household_id.eq.${household.id}`)
+      : baseQuery.eq('user_id', user.id)
+  ).maybeSingle()
 
   if (error) {
     if (isSchemaError(error)) {
@@ -117,34 +146,52 @@ export async function GET(req: Request) {
 
 export async function PATCH(req: Request) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  const parsed = grocerySaveSchema.safeParse(await req.json().catch(() => null))
+  const parsed = additionsSchema.or(grocerySaveSchema).safeParse(await req.json().catch(() => null))
   if (!parsed.success) {
     return NextResponse.json({ error: 'Invalid grocery list payload' }, { status: 400 })
   }
 
-  const { weekStart, groceryList } = parsed.data
-  const household = await getHouseholdSafely(supabase as any, user.id)
+  const { weekStart } = parsed.data
+  const additions = 'dinnerItems' in parsed.data ? parsed.data.dinnerItems : null
+  let groceryList: unknown = 'groceryList' in parsed.data ? parsed.data.groceryList : undefined
+  if (additions) {
+    const profile = await accountProfile(supabase, user.id).catch(() => null)
+    if (!profile) return NextResponse.json({ error: 'Cannot verify plan' }, { status: 503 })
+    if (!profile.paid) return NextResponse.json({ error: 'Requires Plus' }, { status: 402 })
+  } else if (!groceryList) return NextResponse.json({ error: 'Missing list' }, { status: 400 })
+  const household = await getHouseholdSafely(supabase, user.id)
   const existingQuery = supabase
     .from('weekly_plans')
-    .select('id')
+    .select('id,updated_at,grocery_list')
     .eq('week_of', weekStart)
     .order('updated_at', { ascending: false })
     .limit(1)
 
-  const { data: existingPlan, error: existingError } = await (household?.id
-    ? existingQuery.eq('household_id', household.id)
-    : existingQuery.eq('user_id', user.id)
-  )
-    .maybeSingle()
+  const { data: existingPlan, error: existingError } = await (
+    household?.id ? existingQuery.eq('household_id', household.id) : existingQuery.eq('user_id', user.id)
+  ).maybeSingle()
 
   if (existingError && isSchemaError(existingError)) {
     return NextResponse.json({
       ok: true,
       schemaWarning: 'weekly_plans is not ready for grocery persistence',
     })
+  }
+
+  if (existingError) return NextResponse.json({ error: 'Could not load grocery list' }, { status: 503 })
+  if (additions) {
+    const list: GroceryList | null = existingPlan?.grocery_list ?? null
+    if (list && (list.weekStart !== weekStart || !Array.isArray(list.items)))
+      return NextResponse.json({ error: 'Check your saved list' }, { status: 409 })
+    groceryList = additions.reduce<GroceryList | null>(
+      (current, item) => addGroceryItem(current, weekStart, 'standard', { ...item, category: 'other' }),
+      list,
+    )
   }
 
   const payload = {
@@ -158,9 +205,23 @@ export async function PATCH(req: Request) {
     updated_at: new Date().toISOString(),
   }
 
-  const { error } = existingPlan?.id
-    ? await supabase.from('weekly_plans').update(payload).eq('id', existingPlan.id)
-    : await supabase.from('weekly_plans').insert(payload)
+  const { error, data: changed } =
+    additions && existingPlan?.id
+      ? await supabase
+          .from('weekly_plans')
+          .update({
+            grocery_list: groceryList,
+            updated_at: payload.updated_at,
+            last_edited_by: user.id,
+            approval_status: 'needs_review',
+          })
+          .eq('id', existingPlan.id)
+          .eq('updated_at', existingPlan.updated_at)
+          .select('id')
+          .maybeSingle()
+      : existingPlan?.id
+        ? await supabase.from('weekly_plans').update(payload).eq('id', existingPlan.id)
+        : await supabase.from('weekly_plans').insert(payload)
 
   if (error) {
     if (isSchemaError(error)) {
@@ -175,6 +236,8 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ error: 'Could not save grocery list' }, { status: 500 })
   }
 
+  if (additions && existingPlan?.id && !changed)
+    return NextResponse.json({ error: 'List changed. Reload and try again.' }, { status: 409 })
   if (household?.id) {
     try {
       await persistNormalizedPlanAndGrocery(supabase, {
@@ -185,25 +248,31 @@ export async function PATCH(req: Request) {
         source: 'grocery_edit',
       })
     } catch (normalizedError) {
-      const message = normalizedError instanceof Error ? normalizedError.message : 'Unknown normalized persistence error'
+      const message =
+        normalizedError instanceof Error ? normalizedError.message : 'Unknown normalized persistence error'
       console.error('[grocery-list/patch/normalized]', message)
     }
 
-    await supabase.from('household_workspace_events').insert({
-      household_id: household.id,
-      actor_user_id: user.id,
-      event_type: 'grocery_item_added',
-      subject_type: 'grocery_list',
-      subject_id: weekStart,
-      payload: {
-        weekStart,
-        itemCount: Array.isArray((groceryList as any)?.items) ? (groceryList as any).items.length : null,
-      },
-    }).then(({ error: eventError }) => {
-      if (eventError && !isSchemaError(eventError)) {
-        console.error('[grocery-list/patch/event]', eventError.message)
-      }
-    })
+    await supabase
+      .from('household_workspace_events')
+      .insert({
+        household_id: household.id,
+        actor_user_id: user.id,
+        event_type: 'grocery_item_added',
+        subject_type: 'grocery_list',
+        subject_id: weekStart,
+        payload: {
+          weekStart,
+          itemCount: groceryList && typeof groceryList === 'object' && 'items' in groceryList && Array.isArray(groceryList.items)
+            ? groceryList.items.length
+            : null,
+        },
+      })
+      .then(({ error: eventError }) => {
+        if (eventError && !isSchemaError(eventError)) {
+          console.error('[grocery-list/patch/event]', eventError.message)
+        }
+      })
   }
 
   return NextResponse.json({ ok: true })

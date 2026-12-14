@@ -43,7 +43,7 @@ export default function SavedMealsPage() {
   const [search, setSearch] = useState('')
   const [sourceFilter, setSourceFilter] = useState<'all' | MealPillar>('all')
   const [sortMode, setSortMode] = useState<'newest' | 'favorites'>('newest')
-  const { plan, selectedDayIndex, setPlan, setSelectedDayIndex, addCustomItem } = useWeeklyPlanStore()
+  const { plan, setPlan, setSelectedDayIndex, addCustomItem } = useWeeklyPlanStore()
 
   useEffect(() => {
     fetch('/api/content/meals')
@@ -140,7 +140,11 @@ export default function SavedMealsPage() {
       return
     }
 
-    const targetDay = plan.days.find((d) => d.meal === null)?.dayIndex ?? selectedDayIndex ?? 0
+    const targetDay = plan.days.find((d) => d.meal === null)?.dayIndex
+    if (targetDay === undefined) {
+      toast.error('Your week is full. Clear a dinner in the planner first.')
+      return
+    }
     const nextPlan = {
       ...plan,
       days: plan.days.map((d) => d.dayIndex === targetDay ? { ...d, meal: mealData } : d),

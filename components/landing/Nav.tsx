@@ -21,7 +21,7 @@ export function Nav() {
   return (
     <header className="sticky top-0 z-50 bg-white/80 dark:bg-neutral-950/80 backdrop-blur-md border-b border-neutral-200/60 dark:border-neutral-800/60">
       <Container>
-        <input id="landing-nav-toggle" type="checkbox" className="peer sr-only lg:hidden" />
+        <input id="landing-nav-toggle" type="checkbox" aria-label="Toggle navigation" className="peer sr-only lg:hidden" />
         <nav
           className="flex items-center justify-between h-16"
           aria-label="Main navigation"
@@ -98,13 +98,13 @@ export function Nav() {
               </Link>
             ))}
             <Button href="/start" className="h-10 min-h-[40px] px-5 text-sm">
-              Plan dinner free
+              Find dinner
             </Button>
           </div>
 
           <label
             htmlFor="landing-nav-toggle"
-            className="-mr-2 flex min-h-[48px] min-w-[48px] cursor-pointer items-center justify-center p-2 lg:hidden"
+            className="-mr-2 flex peer-focus-visible:ring-2 min-h-[48px] min-w-[48px] cursor-pointer items-center justify-center p-2 lg:hidden"
             aria-label="Open menu"
           >
             <Menu size={24} />
@@ -158,7 +158,7 @@ export function Nav() {
               </Link>
             ))}
             <Button href="/start" className="mt-2">
-              Plan dinner free
+              Find dinner
             </Button>
         </div>
       </Container>

@@ -34,9 +34,13 @@ export function EmailAuthForm({ mode, next = '/dashboard' }: Props) {
         next,
         captchaToken,
       }),
-    })
+    }).catch(()=>null)
 
     setLoading(false)
+    if (!res || (!res.ok && res.status!==429)) {
+      setError("We couldn’t request a link. Check your connection and try again.")
+      return
+    }
 
     if (!res.ok && res.status === 429) {
       setError('Too many attempts. Please wait a minute and try again.')
@@ -84,6 +88,7 @@ export function EmailAuthForm({ mode, next = '/dashboard' }: Props) {
       <div className="relative">
         <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400 pointer-events-none" />
         <input
+          aria-label="Email address"
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -100,7 +105,7 @@ export function EmailAuthForm({ mode, next = '/dashboard' }: Props) {
       </div>
 
       {error && (
-        <p className="text-xs text-red-500 dark:text-red-400">{error}</p>
+        <p role="alert" className="text-xs text-red-500 dark:text-red-400">{error}</p>
       )}
 
       <Turnstile onToken={setCaptchaToken} />
@@ -108,7 +113,7 @@ export function EmailAuthForm({ mode, next = '/dashboard' }: Props) {
       <button
         type="submit"
         disabled={loading || !email}
-        className="w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#D97757] to-[#E8895A] text-white px-4 py-3.5 text-sm font-semibold tracking-wide shadow-lg shadow-[#D97757]/40 hover:from-[#C86646] hover:to-[#D97757] hover:shadow-[#D97757]/50 active:scale-[0.98] active:shadow-md transition-all duration-150 disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none"
+        className="w-full flex items-center justify-center gap-2 rounded-xl bg-emerald-800 text-white px-4 py-3.5 text-sm font-semibold tracking-wide shadow-lg shadow-emerald-900/15 hover:bg-emerald-900 hover:shadow-[#D97757]/50 active:scale-[0.98] active:shadow-md transition-all duration-150 disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none"
       >
         {loading ? (
           <Loader2 className="h-4 w-4 animate-spin" />

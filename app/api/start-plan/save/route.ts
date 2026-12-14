@@ -23,7 +23,7 @@ export async function POST(req: Request) {
   const { plan, groceryList, activation, weekStart } = parsed.data
   const { error } = await supabase
     .from('weekly_plans')
-    .upsert(
+    .insert(
       {
         user_id: user.id,
         week_of: weekStart,
@@ -34,9 +34,12 @@ export async function POST(req: Request) {
         status: 'active',
         updated_at: new Date().toISOString(),
       },
-      { onConflict: 'user_id,week_of' },
     )
 
+  // An existing account can arrive via the guest signup link. Preserve its week.
+  if (error?.code === '23505') {
+    return NextResponse.json({ error: 'This week already has a plan.' }, { status: 409 })
+  }
   if (error) {
     console.error('[start-plan/save]', error.message)
     return NextResponse.json({ error: 'Could not save first plan' }, { status: 500 })

@@ -1,6 +1,8 @@
+import { hybrid } from '@/lib/instant/hybrid'
+import { recommend } from '@/lib/instant/recommend'
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
-import { generateSmartMeal } from '@/lib/engine/engine'
+import { generateSmartMeal, NoMatchingMeal } from '@/lib/engine/engine'
 import { buildGroceryList } from '@/lib/planner/grocery'
 import { rateLimit, rateLimitKeyFromRequest } from '@/lib/rate-limit'
 import { apiRateLimited } from '@/lib/api-response'
@@ -10,12 +12,41 @@ import type { WeekDay, WeeklyPlan } from '@/lib/planner/types'
 
 const goalSchema = z.enum(['quick', 'budget', 'healthy', 'picky', 'leftovers'])
 
-const startPlanSchema = z.object({
-  pantryItems: stringArraySchema(40, 80).default([]),
-  householdSize: z.coerce.number().int().min(1).max(12).default(2),
-  dietary: stringArraySchema(20, 80).default([]),
-  goal: goalSchema.default('quick'),
-}).strict()
+const startPlanSchema = z
+  .object({
+    pantryItems: stringArraySchema(40, 80).default([]),
+    householdSize: z.coerce.number().int().min(1).max(12).default(2),
+    dietary: stringArraySchema(20, 80).default([]),
+    instant: z
+      .object({
+        minutes: z.number().int().min(0).max(999),
+        only: z.boolean(),
+        separate: z.boolean(),
+        equipment: z.enum(['stove', 'none', 'oven']),
+        ai: z.boolean().optional(),
+        cuisine: z
+          .enum([
+            'american',
+            'mexican',
+            'asian',
+            'mediterranean',
+            'indian',
+            'italian',
+            'nepali',
+            'comfort',
+            'global',
+          ])
+          .optional(),
+        recent: z.string().max(120).optional(),
+        favorite: z.string().max(120).optional(),
+        priority: stringArraySchema(40, 80).optional(),
+        goal: z.enum(['quick', 'protein', 'budget', 'picky', 'healthy', 'leftovers']),
+      })
+      .strict()
+      .optional(),
+    goal: goalSchema.default('quick'),
+  })
+  .strict()
 
 function getWeekStart(): string {
   const d = new Date()
@@ -55,7 +86,32 @@ export async function POST(req: NextRequest) {
   }
 
   const input = parsed.data
-  const meal = generateSmartMeal(buildRequest(input))
+  const options = input.instant ?? {
+    minutes: input.goal === 'quick' ? 25 : 40,
+    only: false,
+    separate: input.goal === 'picky',
+    equipment: 'stove' as const,
+    goal: input.goal,
+  }
+  const constraints = {
+    ...options,
+    people: input.householdSize,
+    avoid: input.dietary,
+  }
+  if (input.instant) return NextResponse.json(await hybrid(input.pantryItems, constraints))
+  const ranked = recommend(input.pantryItems, constraints)
+  // Only the original dietary options are understood by both catalogs.
+  const legacyFilters = ['vegetarian', 'gluten_free', 'dairy_free', 'nut_free']
+  if (!ranked.choices.length && input.dietary.some((filter) => !legacyFilters.includes(filter))) {
+    return NextResponse.json({ error: 'No verified dinner fits these exclusions.' }, { status: 422 })
+  }
+  let meal = ranked.choices[0]?.meal
+  try {
+    meal ??= generateSmartMeal(buildRequest(input))
+  } catch (error) {
+    if (error instanceof NoMatchingMeal) return NextResponse.json({ error: error.message }, { status: 422 })
+    throw error
+  }
   const weekStart = getWeekStart()
   const today = new Date().getDay()
   const dayIndex = today === 0 ? 6 : today - 1
@@ -74,7 +130,13 @@ export async function POST(req: NextRequest) {
     days,
     generatedAt: new Date().toISOString(),
   }
-  const groceryList = buildGroceryList([meal], input.pantryItems, 'standard', weekStart)
+  const groceryList = buildGroceryList(
+    [meal],
+    ranked.choices.length ? [] : input.pantryItems,
+    'standard',
+    weekStart,
+  )
+  if (ranked.choices.length) groceryList.items = groceryList.items.filter((i) => !i.isInPantry)
 
   return NextResponse.json({
     meal,

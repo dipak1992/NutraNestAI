@@ -5,7 +5,7 @@ import { Container } from '@/components/landing/shared/Container'
 import { FeatureHero } from '@/components/features/FeatureHero'
 import { GEOAnswerBlock } from '@/components/features/GEOAnswerBlock'
 import { FeatureMotionSections } from '@/components/features/FeatureMotionSections'
-import { ScrollReveal, StaggerGroup, HoverCard } from '@/components/motion'
+import { ScrollReveal, StaggerGroup } from '@/components/motion'
 import { Section } from '@/components/ui/Section'
 import type { Metadata } from 'next'
 

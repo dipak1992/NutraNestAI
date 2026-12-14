@@ -20,7 +20,7 @@ type FeatureCopy = {
 const FEATURE_COPY: Record<string, FeatureCopy> = {
   budget: {
     eyebrow: 'Recovered grocery money',
-    title: 'Make Plus pay for itself with cheaper weeks',
+    title: 'Build a plan around your grocery budget',
     description: 'See meal costs before you shop, catch budget drift early, and swap one pricey dinner before it turns into takeout.',
     bullets: ['Budget-aware swaps', 'Weekly spend alerts', 'One avoided takeout night can cover the month'],
   },
@@ -73,7 +73,7 @@ const FEATURE_COPY: Record<string, FeatureCopy> = {
     bullets: ['Weekly insights', 'Household trends', 'Progress recaps'],
   },
   copilot: {
-    eyebrow: 'Household food ROI',
+    eyebrow: 'Household planning',
     title: 'Let Copilot protect the food budget',
     description: 'Plus turns Copilot from basic meal help into the action layer for planning, groceries, leftovers, budget, schedule, and household memory.',
     bullets: ['Weekly food briefings and proactive nudges', 'Voice plus household memory', 'Plan, budget, grocery, leftover, and schedule actions'],
@@ -84,9 +84,9 @@ export function getUpgradeFeatureCopy(feature?: string | null): FeatureCopy {
   if (!feature) {
     return {
       eyebrow: 'Plus',
-      title: 'Upgrade when MealEase can recover the cost',
-      description: 'Get personalized meals, weekly planning, leftovers, grocery lists, and budget intelligence designed to prevent one expensive dinner mistake.',
-      bullets: ['Weekly Autopilot', 'Unlimited swaps and scans', 'Leftovers, groceries, and budget tools'],
+      title: 'Plan the week with MealEase Plus',
+      description: 'Choose meals for your household, plan for leftovers and check what you need to buy.',
+      bullets: ['Weekly Autopilot', 'Dinner swaps and ingredient scans', 'Leftovers, groceries, and budget tools'],
     }
   }
 

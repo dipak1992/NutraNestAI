@@ -1,6 +1,11 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
+const accountRoutes = ['/admin','/budget','/dashboard','/decide','/family','/grocery-list','/insights','/leftovers','/meal','/onboarding','/pantry','/plan','/planner','/referral','/saved','/settings']
+export function requiresAccount(path:string) {
+  return accountRoutes.some(root=>path===root||path.startsWith(root+'/'))
+}
+
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
 
@@ -34,8 +39,7 @@ export async function updateSession(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser();
 
   // Redirect unauthenticated users from protected routes
-  const protectedPaths = ['/dashboard', '/planner', '/meal', '/grocery-list', '/pantry', '/settings', '/saved'];
-  const isProtected = protectedPaths.some(p => request.nextUrl.pathname.startsWith(p));
+  const isProtected = requiresAccount(request.nextUrl.pathname)
 
   if (!user && isProtected) {
     const redirectUrl = request.nextUrl.clone();

@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState, useCallback } from 'react'
-import { Camera, FlipHorizontal, Zap, Upload } from 'lucide-react'
+import { FlipHorizontal, Zap, Upload } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { cn } from '@/lib/utils'
 import { compressImage } from '@/lib/scan/compressImage'

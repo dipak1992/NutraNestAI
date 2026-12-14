@@ -11,11 +11,6 @@ import {
   BarChart2,
   Gift,
   Home,
-  CalendarDays,
-  Camera,
-  DollarSign,
-  Recycle,
-  Utensils,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -23,14 +18,7 @@ import { createClient } from '@/lib/supabase/client'
 import { MealEaseLogo } from '@/components/ui/MealEaseLogo'
 import { cn } from '@/lib/utils'
 
-// Five-job spine: Tonight, Cook, Plan, Leftovers, Budget
-const coreNav = [
-  { href: '/dashboard/tonight', label: 'Tonight', icon: Utensils },
-  { href: '/dashboard/cook', label: 'Cook', icon: Camera },
-  { href: '/planner', label: 'Plan', icon: CalendarDays },
-  { href: '/leftovers', label: 'Leftovers', icon: Recycle },
-  { href: '/budget', label: 'Budget', icon: DollarSign },
-] as const
+import { destinations,selectedDestination } from './destinations'
 
 export function Navbar({ userEmail, subscriptionTier = 'free' }: { userEmail?: string; subscriptionTier?: SubscriptionTier }) {
   const router = useRouter()
@@ -43,7 +31,7 @@ export function Navbar({ userEmail, subscriptionTier = 'free' }: { userEmail?: s
   const isPaid = isPro
 
   function isNavActive(href: string) {
-    return pathname?.startsWith(href)
+    return selectedDestination(href,pathname)
   }
 
   // Close menu on click outside or Escape
@@ -91,7 +79,7 @@ export function Navbar({ userEmail, subscriptionTier = 'free' }: { userEmail?: s
         </Link>
 
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Core app navigation">
-          {coreNav.map((item) => {
+          {destinations.map((item) => {
             const Icon = item.icon
             const active = isNavActive(item.href)
             return (
@@ -102,7 +90,7 @@ export function Navbar({ userEmail, subscriptionTier = 'free' }: { userEmail?: s
                 className={cn(
                   'inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-ring',
                   active
-                    ? 'bg-[#FDF6F1] text-[#D97757]'
+                    ? 'bg-emerald-50 text-emerald-900'
                     : 'text-neutral-500 hover:bg-neutral-100 hover:text-neutral-800 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-200'
                 )}
               >
@@ -156,8 +144,11 @@ export function Navbar({ userEmail, subscriptionTier = 'free' }: { userEmail?: s
             {menuOpen && (
               <div
                 role="menu"
-                className="fixed right-4 top-16 z-[80] w-52 rounded-xl border border-neutral-200/80 bg-white/95 backdrop-blur-xl py-1 shadow-xl shadow-neutral-950/8 dark:border-neutral-800 dark:bg-neutral-950/95 sm:absolute sm:right-0 sm:top-full sm:mt-2"
+                className="fixed right-4 top-16 z-[80] w-52 max-h-[75dvh] overflow-y-auto rounded-xl border border-neutral-200/80 bg-white/95 backdrop-blur-xl py-1 shadow-xl shadow-neutral-950/8 dark:border-neutral-800 dark:bg-neutral-950/95 sm:absolute sm:right-0 sm:top-full sm:mt-2"
               >
+                {[['/dashboard/tonight','Tonight suggestions'],['/pantry','Pantry'],['/leftovers','Leftovers'],['/budget','Budget'],['/saved','Favorites']].map(([href,title])=>(
+                  <Link key={href} role="menuitem" href={href} onClick={closeMenu} className="flex min-h-11 items-center px-3 text-sm hover:underline">{title}</Link>
+                ))}
                 {userEmail && (
                   <div className="px-3 py-2 text-xs text-neutral-500 truncate border-b border-neutral-200/60 dark:border-neutral-800">
                     {userEmail}

@@ -3,15 +3,9 @@
 -- MealEase — Tonight Suggestions, Snap & Cook, Weekly Autopilot,
 --               Leftovers AI, Budget Intelligence
 --
--- This migration adds NEW tables only.
--- Existing tables (profiles, households, household_members, plans,
--- meals, pantry_items, grocery_lists, etc.) are already covered
--- by migrations 001–021.
---
--- DOWN migration at bottom of file.
--- ============================================================
+-- Include the legacy recipe-detail dependencies from db/schema.sql.
+-- Weekly planning continues to use weekly_plans and the normalized tables in 021.
 
--- ============================================================
 -- NEW ENUMS (only those not already defined)
 -- ============================================================
 
@@ -151,6 +145,127 @@ create index if not exists tonight_suggestions_created_at_idx on tonight_suggest
 create index if not exists tonight_suggestions_outcome_idx on tonight_suggestions(outcome) where outcome is not null;
 
 -- ============================================================
+-- Legacy meals are UUID records. meal_plan_days.meal_id is a text
+-- catalog identifier and cannot serve as the leftovers foreign key.
+do $$ begin
+  create type meal_type as enum ('breakfast','lunch','dinner','snack');
+exception when duplicate_object then null; end $$;
+do $$ begin
+  create type plan_status as enum ('draft','active','completed');
+exception when duplicate_object then null; end $$;
+
+create table if not exists plans (
+  id                      uuid primary key default gen_random_uuid(),
+  household_id            uuid not null references households(id) on delete cascade,
+  week_start              date not null,
+  week_end                date not null,
+  status                  plan_status not null default 'draft',
+  is_autopilot_generated  boolean not null default false,
+  generation_params       jsonb,
+  generation_time_ms      int,
+  regeneration_count      int not null default 0,
+  total_estimated_cost_usd numeric(8,2),
+  accepted_at             timestamptz,
+  generated_at            timestamptz not null default now(),
+  created_at              timestamptz not null default now(),
+  updated_at              timestamptz not null default now()
+);
+
+create index if not exists plans_household_id_idx on plans(household_id);
+create index if not exists plans_week_start_idx on plans(week_start);
+create index if not exists plans_household_week_idx on plans(household_id, week_start);
+create index if not exists plans_status_idx on plans(status);
+
+-- ============================================================
+-- PLAN DAYS
+-- ============================================================
+
+create table if not exists plan_days (
+  id          uuid primary key default gen_random_uuid(),
+  plan_id     uuid not null references plans(id) on delete cascade,
+  date        date not null,
+  day_of_week int not null check (day_of_week between 0 and 6),
+  notes       text,
+  created_at  timestamptz not null default now()
+);
+
+create index if not exists plan_days_plan_id_idx on plan_days(plan_id);
+create index if not exists plan_days_date_idx on plan_days(date);
+
+-- ============================================================
+-- MEALS
+-- ============================================================
+
+create table if not exists meals (
+  id                    uuid primary key default gen_random_uuid(),
+  plan_day_id           uuid references plan_days(id) on delete set null,
+  household_id          uuid not null references households(id) on delete cascade,
+  recipe_id             uuid references recipes(id) on delete set null,
+  meal_type             meal_type not null default 'dinner',
+  title                 text not null,
+  description           text not null default '',
+  base_ingredients      jsonb not null default '[]',
+  base_instructions     jsonb not null default '[]',
+  prep_time             int not null default 0,
+  cook_time             int not null default 0,
+  estimated_cost        numeric(8,2),
+  tags                  text[] not null default '{}',
+  allergy_notes         jsonb not null default '{}',
+  safety_notes          text[] not null default '{}',
+  leftover_notes        text,
+  lunchbox_notes        text,
+  image_url             text,
+  family_friendly_score int check (family_friendly_score between 0 and 100),
+  -- Tracking
+  cooked_at             timestamptz,
+  status                text not null default 'planned' check (status in ('planned', 'cooked', 'skipped')),
+  created_at            timestamptz not null default now(),
+  updated_at            timestamptz not null default now()
+);
+
+create index if not exists meals_plan_day_id_idx on meals(plan_day_id) where plan_day_id is not null;
+create index if not exists meals_household_id_idx on meals(household_id);
+create index if not exists meals_recipe_id_idx on meals(recipe_id) where recipe_id is not null;
+create index if not exists meals_cooked_at_idx on meals(cooked_at) where cooked_at is not null;
+
+-- ============================================================
+-- MEAL VARIATIONS (per-member adaptations)
+-- ============================================================
+
+create table if not exists meal_variations (
+  id                    uuid primary key default gen_random_uuid(),
+  meal_id               uuid not null references meals(id) on delete cascade,
+  member_id             uuid not null references household_members(id) on delete cascade,
+  title                 text not null,
+  description           text not null default '',
+  modifications         text[] not null default '{}',
+  ingredients_add       jsonb not null default '[]',
+  ingredients_remove    text[] not null default '{}',
+  instructions          text[] not null default '{}',
+  texture_notes         text,
+  safety_notes          text[] not null default '{}',
+  serving_size          text,
+  lunchbox_adaptation   text,
+  created_at            timestamptz not null default now()
+);
+
+create index if not exists meal_variations_meal_id_idx on meal_variations(meal_id);
+create index if not exists meal_variations_member_id_idx on meal_variations(member_id);
+
+alter table public.plans enable row level security;
+alter table public.plan_days enable row level security;
+alter table public.meals enable row level security;
+alter table public.meal_variations enable row level security;
+
+create policy plans_read_owner on public.plans for select to authenticated
+  using (exists (select 1 from public.households h where h.id = household_id and h.owner_user_id = auth.uid()));
+create policy plan_days_read_owner on public.plan_days for select to authenticated
+  using (exists (select 1 from public.plans p where p.id = plan_id));
+create policy meals_read_owner on public.meals for select to authenticated
+  using (exists (select 1 from public.households h where h.id = household_id and h.owner_user_id = auth.uid()));
+create policy variations_read_owner on public.meal_variations for select to authenticated
+  using (exists (select 1 from public.meals m where m.id = meal_id));
+
 -- LEFTOVERS — Pillar 4: Leftovers AI
 -- ============================================================
 
@@ -304,7 +419,7 @@ create index if not exists contextual_nudges_user_id_idx on contextual_nudges(us
 create index if not exists contextual_nudges_type_idx on contextual_nudges(type);
 create index if not exists contextual_nudges_priority_idx on contextual_nudges(user_id, priority desc);
 create index if not exists contextual_nudges_active_idx on contextual_nudges(user_id)
-  where dismissed_at is null and (expires_at is null or expires_at > now());
+  where dismissed_at is null; -- Check expiration at query time.
 
 -- ============================================================
 -- UPDATED_AT TRIGGER — apply to new tables
@@ -361,7 +476,7 @@ create policy "Users see their own scans"
 create policy "Household members see tonight suggestions"
   on tonight_suggestions for all using (
     household_id in (
-      select id from households where owner_id = auth.uid()
+      select id from households where owner_user_id = auth.uid()
       union
       select household_id from household_members where user_id = auth.uid()
     )
@@ -371,7 +486,7 @@ create policy "Household members see tonight suggestions"
 create policy "Household members see leftovers"
   on leftovers for all using (
     household_id in (
-      select id from households where owner_id = auth.uid()
+      select id from households where owner_user_id = auth.uid()
       union
       select household_id from household_members where user_id = auth.uid()
     )
@@ -381,7 +496,7 @@ create policy "Household members see leftovers"
 create policy "Household members see leftover suggestions"
   on leftover_suggestions for all using (
     household_id in (
-      select id from households where owner_id = auth.uid()
+      select id from households where owner_user_id = auth.uid()
       union
       select household_id from household_members where user_id = auth.uid()
     )
@@ -390,14 +505,14 @@ create policy "Household members see leftover suggestions"
 -- Budget settings: household owner only
 create policy "Household owner manages budget settings"
   on budget_settings for all using (
-    household_id in (select id from households where owner_id = auth.uid())
+    household_id in (select id from households where owner_user_id = auth.uid())
   );
 
 -- Weekly spend: household-scoped
 create policy "Household members see weekly spend"
   on weekly_spend for all using (
     household_id in (
-      select id from households where owner_id = auth.uid()
+      select id from households where owner_user_id = auth.uid()
       union
       select household_id from household_members where user_id = auth.uid()
     )
@@ -411,7 +526,7 @@ create policy "Authenticated users can read ingredient prices"
 create policy "Household members see grocery exports"
   on grocery_exports for all using (
     household_id in (
-      select id from households where owner_id = auth.uid()
+      select id from households where owner_user_id = auth.uid()
       union
       select household_id from household_members where user_id = auth.uid()
     )

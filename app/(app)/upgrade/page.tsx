@@ -4,7 +4,7 @@ import { UpgradeClient } from './upgrade-client'
 
 export const metadata = {
   title: 'Upgrade to Plus — MealEase',
-  description: 'Upgrade to MealEase Plus when it can recover its cost through fewer takeout nights, less food waste, smarter groceries, and budget-aware planning.',
+  description: 'Plan dinners, use leftovers and organize groceries with MealEase Plus.',
 }
 
 const FEATURE_REDIRECTS: Record<string, string> = {

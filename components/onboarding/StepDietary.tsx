@@ -45,7 +45,7 @@ export default function StepDietary() {
         <div>
           <h2 className="text-2xl font-bold text-slate-950">Dietary preferences</h2>
           <p className="mt-1 text-sm text-slate-500">
-            Select all that apply — we'll filter every meal accordingly.
+            Select all that apply — we’ll filter every meal accordingly.
           </p>
         </div>
       </div>

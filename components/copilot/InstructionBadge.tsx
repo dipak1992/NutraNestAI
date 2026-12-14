@@ -12,6 +12,7 @@ interface Instruction {
 }
 
 export function InstructionBadge() {
+  const [loadedAt, setLoadedAt] = useState(0)
   const [instructions, setInstructions] = useState<Instruction[]>([])
 
   useEffect(() => {
@@ -22,6 +23,7 @@ export function InstructionBadge() {
         if (!res.ok) return
         const data = await res.json()
         if (!controller.signal.aborted && Array.isArray(data.instructions)) {
+          setLoadedAt(Date.now())
           setInstructions(data.instructions)
         }
       } catch {
@@ -53,7 +55,7 @@ export function InstructionBadge() {
       <AnimatePresence>
         {instructions.map(inst => {
           const daysLeft = Math.ceil(
-            (new Date(inst.expires_at).getTime() - Date.now()) / (1000 * 60 * 60 * 24)
+            (new Date(inst.expires_at).getTime() - loadedAt) / (1000 * 60 * 60 * 24)
           )
           return (
             <motion.span

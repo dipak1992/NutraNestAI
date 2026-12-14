@@ -245,7 +245,6 @@ export default function CookPillarPage() {
     autoSelectedRef.current = true
     setActiveChip('snap')
     setPantryPhase('capture')
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const handleChipSelect = useCallback((chipId: CookMode) => {

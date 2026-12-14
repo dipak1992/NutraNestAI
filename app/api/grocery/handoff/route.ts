@@ -33,8 +33,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Invalid grocery handoff payload' }, { status: 400 })
   }
 
-  const household = await getHouseholdForUser(supabase as any, user.id)
-    ?? await ensureHousehold(supabase as any, user.id)
+  const household = await getHouseholdForUser(supabase, user.id)
+    ?? await ensureHousehold(supabase, user.id)
 
   try {
     const groceryList = parsed.data.groceryList as GroceryList

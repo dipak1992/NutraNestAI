@@ -51,11 +51,13 @@ export async function POST(req: Request) {
     }
 
     // Get or create Stripe customer
-    const { data: profile } = await supabase
+    const { data: profile, error: profileError } = await supabase
       .from('profiles')
       .select('stripe_customer_id, email')
       .eq('id', user.id)
       .single()
+
+    if (profileError || !profile) throw new Error('Billing profile unavailable')
 
     let customerId: string | undefined = profile?.stripe_customer_id ?? undefined
 
@@ -66,10 +68,13 @@ export async function POST(req: Request) {
       })
       customerId = customer.id
       const serviceClient = createSupabaseServiceClient()
-      await serviceClient
+      const { error: linkError } = await serviceClient
         .from('profiles')
         .update({ stripe_customer_id: customerId })
         .eq('id', user.id)
+        .select('id')
+        .single()
+      if (linkError) throw new Error('Unable to link billing customer')
     }
 
     // Validate origin against allowlist to prevent post-payment redirect to phishing pages

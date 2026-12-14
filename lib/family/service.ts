@@ -24,14 +24,7 @@ export function getTierUpgradeMessage(tier: SubscriptionTier): string | null {
   }
 }
 
-type SupabaseLike = {
-  from: (table: string) => {
-    select: (columns: string) => any
-    insert: (values: Record<string, unknown> | Array<Record<string, unknown>>) => any
-    update: (values: Record<string, unknown>) => any
-    upsert: (values: Record<string, unknown>, opts?: Record<string, unknown>) => any
-  }
-}
+type SupabaseLike = Pick<import('@supabase/supabase-js').SupabaseClient, 'from'>
 
 function asStringArray(value: unknown): string[] {
   if (!Array.isArray(value)) return []
@@ -124,7 +117,7 @@ export async function getFamilyMembers(supabase: SupabaseLike, userId: string): 
 
   if (error) throw error
 
-  return (data ?? []).map((row: any) => ({
+  return (data ?? []).map((row) => ({
     ...row,
     allergies_json: asStringArray(row.allergies_json),
     foods_loved_json: asStringArray(row.foods_loved_json),

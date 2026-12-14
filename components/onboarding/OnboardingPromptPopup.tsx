@@ -116,7 +116,8 @@ export function OnboardingPromptPopup() {
   function toggle(id: string) {
     setSelected(prev => {
       const next = new Set(prev)
-      next.has(id) ? next.delete(id) : next.add(id)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
       return next
     })
   }
@@ -125,13 +126,15 @@ export function OnboardingPromptPopup() {
     if (selected.size < 3 || saving) return
     setSaving(true)
     try {
-      await fetch('/api/onboarding', {
+      const response=await fetch('/api/onboarding', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(chipsToPayload(selected)),
       })
+      if(!response.ok)throw new Error('Setup incomplete')
+      const result=await response.json()
       setVisible(false)
-      toast.success('Perfect ✨ Your next meal plan just got smarter.')
+      toast.success(result.preferencesSaved?'Household preferences saved.':'Setup complete. Check preferences before choosing dinner.')
     } catch {
       toast.error('Could not save preferences. Please try again.')
     } finally {

@@ -11,20 +11,29 @@ create index if not exists idx_saved_meals_is_public on saved_meals(is_public) w
 -- published_plans
 create index if not exists idx_published_plans_user_id on published_plans(user_id);
 
--- onboarding_preferences
-create index if not exists idx_onboarding_prefs_user_id on onboarding_preferences(user_id);
+-- Older projects created this separately. Keep their rows and grants.
+do $$ begin
+  if to_regclass('public.onboarding_preferences') is null then
+    create table public.onboarding_preferences (
+      user_id uuid primary key references auth.users(id) on delete cascade,
+      cuisines text[] not null default '{}',
+      disliked_foods text[] not null default '{}',
+      cooking_time_minutes integer default 30,
+      household_type text,
+      has_kids boolean,
+      low_energy boolean default false,
+      country text
+    );
+    alter table public.onboarding_preferences enable row level security;
+    create policy onboarding_preferences_owner on public.onboarding_preferences
+      for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+  end if;
+end $$;
 
--- profiles
-create index if not exists idx_profiles_user_id on profiles(user_id);
-
--- feature_usage: queried by user + feature + date
-create index if not exists idx_feature_usage_user_feature on feature_usage(user_id, feature_name);
-create index if not exists idx_feature_usage_created on feature_usage(created_at);
-
--- referral_codes / referral_links
-create index if not exists idx_referral_codes_user_id on referral_codes(user_id);
-create index if not exists idx_referral_codes_code on referral_codes(code);
-create index if not exists idx_referral_links_referrer on referral_links(referrer_id);
+-- profiles.id and profiles.referral_code are indexed by 002 and 003.
+-- feature_usage already has a unique (user_id, feature_key, usage_date) index.
+create index if not exists idx_feature_usage_created on public.feature_usage(created_at);
+create index if not exists idx_referrals_referrer on public.referrals(referrer_id);
 
 -- meal_feedback
 create index if not exists idx_meal_feedback_user_id on meal_feedback(user_id);

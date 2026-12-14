@@ -1,6 +1,5 @@
 'use client'
 
-import { useMemo } from 'react'
 import { useLearningStore } from '@/lib/learning/store'
 import { usePaywallStatus } from '@/lib/paywall/use-paywall-status'
 import { UPGRADE_TRIGGERS, hasAccess } from '@/lib/pillars/config'
@@ -68,40 +67,38 @@ export function setTriedMultiMember() {
 
 export function useUpgradeTrigger(): UpgradeTrigger | null {
   const { status } = usePaywallStatus()
-  const { feedbackHistory } = useLearningStore()
+  useLearningStore(state => state.feedbackHistory)
 
-  return useMemo(() => {
-    const signals = readSignals()
-    const tier = status.tier
+  const signals = readSignals()
+  const tier = status.tier
 
-    // Check each trigger condition
-    for (const trigger of UPGRADE_TRIGGERS) {
-      // Skip if user already has access to the target tier
-      if (hasAccess(tier, trigger.targetTier)) continue
+  // Check each trigger condition
+  for (const trigger of UPGRADE_TRIGGERS) {
+    // Skip if user already has access to the target tier
+    if (hasAccess(tier, trigger.targetTier)) continue
 
-      let shouldFire = false
+    let shouldFire = false
 
-      switch (trigger.id) {
-        case 'repeated-manual-plans':
-          shouldFire = signals.manualPlanCount >= 3
-          break
-        case 'budget-edits':
-          shouldFire = signals.budgetFilterCount >= 3
-          break
-        case 'household-adjustments':
-          shouldFire = signals.householdEditCount >= 3
-          break
-        case 'snap-cook-limit':
-          shouldFire = signals.snapCookCount >= 5
-          break
-        case 'multi-member':
-          shouldFire = signals.triedMultiMember
-          break
-      }
-
-      if (shouldFire) return trigger
+    switch (trigger.id) {
+      case 'repeated-manual-plans':
+        shouldFire = signals.manualPlanCount >= 3
+        break
+      case 'budget-edits':
+        shouldFire = signals.budgetFilterCount >= 3
+        break
+      case 'household-adjustments':
+        shouldFire = signals.householdEditCount >= 3
+        break
+      case 'snap-cook-limit':
+        shouldFire = signals.snapCookCount >= 5
+        break
+      case 'multi-member':
+        shouldFire = signals.triedMultiMember
+        break
     }
 
-    return null
-  }, [status.tier, feedbackHistory])
+    if (shouldFire) return trigger
+  }
+
+  return null
 }

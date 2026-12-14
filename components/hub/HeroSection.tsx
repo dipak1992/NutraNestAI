@@ -30,7 +30,7 @@ export function HeroSection({
   familyHeadline,
   familyBullets,
 }: Props) {
-  const { greeting, subtext } = useMemo(() => getGreeting(), [])
+  const { greeting } = useMemo(() => getGreeting(), [])
   const dynamicGreeting = householdConfig.greeting(firstName)
 
   return (

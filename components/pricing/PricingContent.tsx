@@ -328,6 +328,7 @@ export function PricingContent() {
       <section className="flex justify-center pt-6 pb-4 px-4">
         <div className="inline-flex items-center rounded-full border border-neutral-200 dark:border-neutral-700 bg-neutral-100 dark:bg-neutral-800 p-1 shadow-sm">
           <button
+            aria-pressed={!isAnnual}
             onClick={() => setIsAnnual(false)}
             className={cn(
               'text-sm font-semibold px-5 py-2 rounded-full transition-all min-w-[88px]',
@@ -339,6 +340,7 @@ export function PricingContent() {
             Monthly
           </button>
           <button
+            aria-pressed={isAnnual}
             onClick={() => setIsAnnual(true)}
             className={cn(
               'text-sm font-semibold px-5 py-2 rounded-full transition-all flex items-center gap-2 min-w-[88px]',

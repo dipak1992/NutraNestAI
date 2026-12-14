@@ -1,16 +1,17 @@
 'use client'
 
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useLearningStore } from '@/lib/learning/store'
 
 export function InsightCards() {
   const { feedbackHistory, getSignal } = useLearningStore()
 
+  const [openedAt] = useState(Date.now)
   const insights = useMemo(() => {
     if (!feedbackHistory || feedbackHistory.length < 3) return []
 
     const signal = getSignal()
-    const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000
+    const sevenDaysAgo = openedAt - 7 * 24 * 60 * 60 * 1000
 
     const recent = feedbackHistory.filter((f: { timestamp?: number }) =>
       !f.timestamp || f.timestamp >= sevenDaysAgo
@@ -58,7 +59,7 @@ export function InsightCards() {
     if (total >= 5 && results.length < 3) results.push(`${total} new ideas explored this week 🚀`)
 
     return results.slice(0, 3)
-  }, [feedbackHistory, getSignal])
+  }, [feedbackHistory, getSignal, openedAt])
 
   return (
     <div className="mt-4 rounded-2xl border border-border/60 bg-card p-4">

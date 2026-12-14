@@ -1,5 +1,6 @@
+import { z } from 'zod'
 import { NextRequest, NextResponse } from 'next/server'
-import { generateSmartMeal } from '@/lib/engine/engine'
+import { generateSmartMeal, NoMatchingMeal } from '@/lib/engine/engine'
 import { createClient } from '@/lib/supabase/server'
 import { rateLimit, rateLimitKeyFromRequest } from '@/lib/rate-limit'
 import { apiError, apiRateLimited } from '@/lib/api-response'
@@ -134,13 +135,16 @@ export async function POST(req: NextRequest) {
     }
 
     // ── AI escape hatch: pool exhausted → generate via AI ───
-    if (result.meta.poolExhausted) {
+    if (result.meta.poolExhausted && !mergedRequest.allergies?.length &&
+      !mergedRequest.dietaryRestrictions?.length && !mergedRequest.pantryItems?.length) {
       logger.info('[smart-meal] Pool exhausted, falling through to AI', {
         viableScore: result.meta.score,
       })
 
       try {
-        const aiMeal = await generateAIMeal(mealRequest, body.household)
+        const aiMeal = await generateAIMeal(mergedRequest, body.household)
+        if (aiMeal.servings !== adultsCount + kidsCount + toddlersCount + Math.ceil(babiesCount/2)) throw new Error('Unexpected yield')
+        if (aiMeal.totalTime > (mergedRequest.maxCookTime ?? Infinity)) throw new Error('Time limit exceeded')
         // Cache in saved_meals with system_generated flag
         const slug = generateSlug(aiMeal.title)
         await supabase.from('saved_meals').insert({
@@ -166,6 +170,7 @@ export async function POST(req: NextRequest) {
     if (countsAsTonightSwap) await incrementTonightSwapQuota(supabase)
     return NextResponse.json(result)
   } catch (error) {
+    if (error instanceof NoMatchingMeal) return NextResponse.json({error:error.message},{status:422})
     logger.error('[smart-meal] Engine error', { error: error instanceof Error ? error.message : String(error) })
     return apiError('Failed to generate meal')
   }
@@ -220,12 +225,16 @@ async function generateAIMeal(
   logger.info('[smart-meal] AI single-meal generated', { feature: 'generate-plan' })
 
   const cleaned = text.replace(/```json\s*/g, '').replace(/```\s*/g, '').trim()
-  const meal = JSON.parse(cleaned) as SmartMealResult
-
-  // If AI didn't return a real URL, remove imageUrl so components render emoji fallback
-  if (!meal.imageUrl || !meal.imageUrl.startsWith('http')) {
-    delete meal.imageUrl
-  }
+  const line = z.object({name:z.string().trim().min(1), quantity:z.string(), unit:z.string(),category:z.enum(['produce','protein','dairy','grain','pantry_staple','spice','condiment','other'])})
+  const meal: SmartMealResult = z.object({
+    id:z.string().min(1), title:z.string().trim().min(1), tagline:z.string(), description:z.string(), cuisineType:z.string(),
+    prepTime:z.number().nonnegative(), cookTime:z.number().nonnegative(), totalTime:z.number().positive(),
+    estimatedCost:z.number().nonnegative(),servings:z.number().int().positive(),difficulty:z.enum(['easy','moderate','hard']),
+    tags:z.array(z.string()),ingredients:z.array(line.extend({fromPantry:z.literal(false)})).min(1),
+    steps:z.array(z.string().trim().min(1)).min(1),variations:z.array(z.never()),leftoverTip:z.string().nullable(),
+    shoppingList:z.array(line.extend({estimatedCost:z.number().nonnegative().default(0),substituteOptions:z.array(z.string()).default([])})),
+    meta:z.object({score:z.number(),matchedPantryItems:z.array(z.string()),pantryUtilization:z.number(),simplifiedForEnergy:z.boolean(),pickyEaterAdjusted:z.boolean(),localityApplied:z.boolean(),selectionReason:z.string(),poolExhausted:z.boolean()})
+  }).refine(m=>m.totalTime>=m.prepTime+m.cookTime).parse(JSON.parse(cleaned))
 
   return meal
 }

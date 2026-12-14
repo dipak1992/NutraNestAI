@@ -1,5 +1,11 @@
 {
   "framework": "nextjs",
+  "git": {
+    "deploymentEnabled": {
+      "feature/mealease-v2-web-transformation": false,
+      "main": false
+    }
+  },
   "functions": {
     "app/api/generate-plan/route.ts": {
       "maxDuration": 60

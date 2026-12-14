@@ -1,6 +1,8 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useStoredFlag } from '@/lib/hooks/use-stored-flag'
+
+import { useMemo } from 'react'
 import Link from 'next/link'
 import {
   ArrowRight,
@@ -22,12 +24,7 @@ type Props = {
 }
 
 export function NextBestActionCard({ user, retention, nudge }: Props) {
-  const [reviewDismissed, setReviewDismissed] = useState(true)
-
-  useEffect(() => {
-    setReviewDismissed(window.localStorage.getItem(REVIEW_DISMISS_KEY) === '1')
-  }, [])
-
+  const [reviewDismissed, dismissReview] = useStoredFlag('localStorage', REVIEW_DISMISS_KEY)
   const action = useMemo(() => {
     if (nudge) {
       return {
@@ -147,10 +144,7 @@ export function NextBestActionCard({ user, retention, nudge }: Props) {
             {action.review && (
               <button
                 type="button"
-                onClick={() => {
-                  window.localStorage.setItem(REVIEW_DISMISS_KEY, '1')
-                  setReviewDismissed(true)
-                }}
+                onClick={dismissReview}
                 className="text-xs font-semibold text-neutral-500 transition hover:text-neutral-800"
               >
                 Not now

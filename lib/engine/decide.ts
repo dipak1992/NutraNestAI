@@ -4,7 +4,8 @@
 // to return ONE best meal card for the given intent.
 // ============================================================
 
-import { generateSmartMeal, normalizePantry } from '@/lib/engine/engine'
+import { sameFood } from '@/lib/instant/ingredients'
+import { generateSmartMeal, normalizePantry, fitsRequest } from '@/lib/engine/engine'
 import { MEAL_DATABASE } from '@/lib/engine/meals'
 import type { SmartMealRequest, SmartMealResult, MealCandidate } from '@/lib/engine/types'
 import type { LearnedBoosts, PreferenceSignal } from '@/lib/learning/types'
@@ -80,10 +81,11 @@ export function matchPantryMeals(
   ) as MealCandidate[]
 
   const ranked = pool
+    .filter(meal => fitsRequest(meal, request))
     .map(m => {
       const ingredientNames = m.ingredients.map(i => i.name.toLowerCase())
       const matches = normalizedPantry.filter(p =>
-        ingredientNames.some(i => i.includes(p) || p.includes(i))
+        ingredientNames.some(i => sameFood(i,p))
       )
       return { meal: m, overlap: matches.length, ratio: matches.length / m.ingredients.length }
     })
@@ -97,7 +99,7 @@ export function matchPantryMeals(
       ...request,
       pantryItems,
       // Force this meal by excluding everything else (except this one)
-      excludeIds: pool.filter(m => m.id !== r.meal.id).map(m => m.id),
+      excludeIds: MEAL_DATABASE.filter(m => m.id !== r.meal.id).map(m => m.id),
     }
     return generateSmartMeal(req, learnedBoosts)
   })

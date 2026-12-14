@@ -33,7 +33,7 @@ const FOOD_PHOTOS: Record<string, string> = {
 
 const FALLBACK_ID = '1547592180-85f173990554'
 
-export const UNSPLASH = (keywords: string, _lock = 1) => {
+export const UNSPLASH: (keywords: string, lock?: number) => string = keywords => {
   const id = FOOD_PHOTOS[keywords] ?? FALLBACK_ID
   return `https://images.unsplash.com/photo-${id}?w=1600&q=80&auto=format&fit=crop`
 }

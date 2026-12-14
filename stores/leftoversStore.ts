@@ -162,7 +162,6 @@ export const useLeftoversStore = create<LeftoversStore>((set, get) => ({
 
   getFiltered: () => {
     const { leftovers, filter } = get()
-    const now = new Date()
     switch (filter) {
       case 'active':
         return leftovers.filter((l) => l.status === 'active')

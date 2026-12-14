@@ -5,6 +5,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Camera, Upload, Sparkles, Clock, ChefHat, ShieldCheck, ArrowRight, RefreshCw, CheckCircle2, AlertTriangle, Lock, Users } from 'lucide-react'
+import { InstantMeal } from '@/components/instant/InstantMeal'
 import { Button } from '@/components/ui/button'
 import { Nav } from '@/components/landing/Nav'
 import type { FridgeResult } from '@/lib/scan/types'
@@ -33,7 +34,7 @@ const ERROR_MESSAGES: Record<DemoErrorKind, { title: string; message: string; sh
   },
   rate_limit: {
     title: 'Demo limit reached',
-    message: "You've used your free scans for today. Sign up for unlimited scans!",
+    message: "You've used your free scans for today. Create an account!",
     showSignup: true,
   },
   generic: {
@@ -70,6 +71,7 @@ export function ScanDemoClient() {
       const res = await fetch('/api/scan/demo', {
         method: 'POST',
         body: formData,
+        signal: AbortSignal.timeout(30000),
       })
 
       if (res.status === 429) {
@@ -94,6 +96,11 @@ export function ScanDemoClient() {
       }
 
       const data: FridgeResult = await res.json()
+      if (!Array.isArray(data.ingredients) || !data.ingredients.length) {
+        setErrorKind('no_items')
+        setPhase('error')
+        return
+      }
       setResult(data)
       setPhase('results')
     } catch {
@@ -101,6 +108,10 @@ export function ScanDemoClient() {
       setPhase('error')
     }
   }, [])
+
+  useEffect(() => {
+    return () => { if (previewUrl?.startsWith('blob:')) URL.revokeObjectURL(previewUrl) }
+  }, [previewUrl])
 
   const handleFileSelect = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -143,7 +154,7 @@ export function ScanDemoClient() {
     <>
       <Nav />
       <main className="min-h-screen bg-gradient-to-b from-emerald-50/50 via-white to-white dark:from-neutral-950 dark:via-neutral-950 dark:to-neutral-950">
-        <div className="mx-auto max-w-2xl px-4 pb-20 pt-24 sm:px-6 sm:pt-28">
+        <div className="mx-auto max-w-2xl px-4 pb-20 pt-8 sm:px-6 sm:pt-12">
           {/* Header */}
           <div className="text-center mb-10">
             <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 dark:bg-emerald-900/40 px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300 mb-4">
@@ -154,8 +165,9 @@ export function ScanDemoClient() {
               Snap your fridge. Get dinner ideas.
             </h1>
             <p className="mt-3 text-lg text-neutral-600 dark:text-neutral-400 max-w-md mx-auto">
-              See how MealEase turns a photo of your ingredients into personalized meal suggestions in seconds.
+              Check what we find, then adjust your dinner and portions.
             </p>
+            <Link href="/start" className="inline-flex min-h-11 items-center font-semibold underline">Type ingredients instead</Link>
           </div>
 
           <AnimatePresence mode="wait">
@@ -323,7 +335,7 @@ export function ScanDemoClient() {
                         href="/signup"
                         className="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-[#D97757] to-[#E8895A] text-white font-semibold rounded-full px-6 py-2.5 hover:from-[#C86646] hover:to-[#D97757] transition-all shadow-md shadow-orange-200/50 dark:shadow-none mt-2"
                       >
-                        Sign up for unlimited scans
+                        Create an account
                         <ArrowRight className="h-4 w-4" />
                       </Link>
                     )}
@@ -342,6 +354,7 @@ export function ScanDemoClient() {
                 transition={{ duration: 0.3 }}
                 className="space-y-6"
               >
+                <InstantMeal compact initial={result.ingredients.map(i=>i.name)} />
                 {/* Detected ingredients — fully visible */}
                 <div className="rounded-2xl border border-emerald-200 dark:border-emerald-800/50 bg-white dark:bg-neutral-900 p-5">
                   <div className="flex items-center gap-2 mb-3">
@@ -375,7 +388,7 @@ export function ScanDemoClient() {
                     <div className="flex items-center gap-2 mb-4">
                       <Sparkles className="h-5 w-5 text-[#D97757]" />
                       <h2 className="text-lg font-bold text-neutral-800 dark:text-neutral-200">
-                        Meals you can make tonight
+                        Other photo ideas · preferences and quantities unchecked
                       </h2>
                     </div>
                     <div className="space-y-3">

@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { Nav } from '@/components/landing/Nav'
 import { Footer } from '@/components/landing/Footer'
 import { Container } from '@/components/landing/shared/Container'
-import { ScrollReveal, StaggerGroup, HoverCard } from '@/components/motion'
+import { ScrollReveal, HoverCard } from '@/components/motion'
 import { Section } from '@/components/ui/Section'
 import { SectionHeader } from '@/components/ui/SectionHeader'
 

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Image from 'next/image'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { X, Clock, Sparkles, Recycle, DollarSign } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { PlanDay, SwapCandidate } from '@/lib/plan/types'

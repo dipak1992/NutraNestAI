@@ -6,7 +6,6 @@ import { motion, AnimatePresence } from 'framer-motion'
 import {
   ArrowLeft,
   Crown,
-  Sparkles,
   RefreshCw,
   Clock,
   ChefHat,
@@ -31,72 +30,6 @@ import { SaveReminderCard } from '@/components/shared/SaveReminderCard'
 import { cn } from '@/lib/utils'
 import type { TonightMode } from '@/lib/pillars/config'
 import type { SmartMealResult } from '@/lib/engine/types'
-
-// ── Loading shimmer ───────────────────────────────────────────────────────────
-
-const LOADING_MESSAGES = [
-  'Finding something great for tonight…',
-  'Personalizing for your household…',
-  'Adding the finishing touches…',
-  'Your dinner idea is ready! ✨',
-]
-
-function LoadingPhase({ onComplete }: { onComplete: () => void }) {
-  const [step, setStep] = useState(0)
-
-  useEffect(() => {
-    const timers = LOADING_MESSAGES.map((_, i) =>
-      setTimeout(() => {
-        setStep(i)
-        if (i === LOADING_MESSAGES.length - 1) setTimeout(onComplete, 400)
-      }, i * 450)
-    )
-    return () => timers.forEach(clearTimeout)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0, y: -20 }}
-      className="flex flex-col items-center justify-center py-20"
-    >
-      <motion.div
-        animate={{ rotate: 360 }}
-        transition={{ duration: 2, repeat: Infinity, ease: 'linear' }}
-        className="mb-6"
-      >
-        <Sparkles className="h-10 w-10 text-primary" />
-      </motion.div>
-      <div className="space-y-2 text-center">
-        {LOADING_MESSAGES.map((text, i) => (
-          <motion.p
-            key={text}
-            initial={{ opacity: 0, x: -8 }}
-            animate={{ opacity: i <= step ? 1 : 0.2, x: 0 }}
-            transition={{ duration: 0.25 }}
-            className={cn(
-              'text-sm transition-colors',
-              i <= step ? 'text-foreground font-medium' : 'text-muted-foreground',
-              i === step && 'text-primary',
-            )}
-          >
-            {i < step ? '✓ ' : i === step ? '● ' : '○ '}{text}
-          </motion.p>
-        ))}
-      </div>
-      <div className="mt-6 w-40 h-1.5 rounded-full bg-muted overflow-hidden">
-        <motion.div
-          className="h-full bg-primary rounded-full"
-          initial={{ width: '0%' }}
-          animate={{ width: `${((step + 1) / LOADING_MESSAGES.length) * 100}%` }}
-          transition={{ duration: 0.3 }}
-        />
-      </div>
-    </motion.div>
-  )
-}
 
 // ── Variation Card ────────────────────────────────────────────────────────────
 

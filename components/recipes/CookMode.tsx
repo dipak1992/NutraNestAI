@@ -27,18 +27,17 @@ function useTimer(initialSeconds: number) {
 
   useEffect(() => {
     if (!running) return
-    if (seconds <= 0) {
-      setRunning(false)
-      if (typeof navigator !== 'undefined' && navigator.vibrate) {
-        navigator.vibrate([200, 100, 200])
+    const id = setTimeout(() => {
+      setSeconds(seconds - 1)
+      if (seconds === 1) {
+        setRunning(false)
+        navigator.vibrate?.([200, 100, 200])
       }
-      return
-    }
-    const id = setInterval(() => setSeconds((s) => s - 1), 1000)
-    return () => clearInterval(id)
+    }, 1000)
+    return () => clearTimeout(id)
   }, [running, seconds])
 
-  const toggle = useCallback(() => setRunning((r) => !r), [])
+  const toggle = useCallback(() => { if (seconds > 0) setRunning((r) => !r) }, [seconds])
   const reset  = useCallback(() => { setSeconds(initialSeconds); setRunning(false) }, [initialSeconds])
 
   const mm = String(Math.floor(seconds / 60)).padStart(2, '0')
@@ -132,7 +131,11 @@ function IngredientCheckStep({ ingredients }: { ingredients: Recipe['ingredients
 
 // ─── CookMode ─────────────────────────────────────────────────────────────────
 
-export function CookMode({ recipe, recipeId }: Props) {
+export function CookMode(props: Props) {
+  return <CookingSession key={recipeSignature(props.recipe)} {...props} />
+}
+
+function CookingSession({ recipe, recipeId }: Props) {
   // -1 = ingredient check step, 0..n-1 = cooking steps
   const [current, setCurrent] = useState(-1)
   const [completed, setCompleted] = useState<Set<number>>(new Set())
@@ -140,19 +143,12 @@ export function CookMode({ recipe, recipeId }: Props) {
   const [keepAwake, setKeepAwake] = useState(true)
   const [wakeLockSupported, setWakeLockSupported] = useState(true)
   const wakeLockRef = useRef<WakeLockSentinel | null>(null)
-  const signature = recipeSignature(recipe)
 
   const steps = recipe.steps
   const isIngredientStep = current === -1
   const isFirst = current === -1
   const isLast  = current === steps.length - 1
   const step    = steps[current] ?? null
-
-  useEffect(() => {
-    setCurrent(-1)
-    setCompleted(new Set())
-    setShowComplete(false)
-  }, [signature])
 
   // ── Wake lock ──────────────────────────────────────────────────────────────
   useEffect(() => {

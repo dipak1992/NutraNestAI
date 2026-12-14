@@ -17,10 +17,10 @@ begin
   end if;
 end $$;
 
--- Normalize legacy family entries to pro before tightening the constraint.
+-- Normalize legacy family and plus entries to pro before tightening the constraint.
 update public.profiles
   set subscription_tier = 'pro'
-  where subscription_tier = 'family';
+  where subscription_tier in ('family', 'plus');
 
 -- Add current constraint
 alter table public.profiles
@@ -35,8 +35,3 @@ alter table public.profiles
 create index if not exists idx_profiles_billing_interval
   on public.profiles (billing_interval)
   where subscription_tier = 'pro';
-
--- Update any legacy 'plus' entries to 'pro' (backward compatibility)
-update public.profiles
-  set subscription_tier = 'pro'
-  where subscription_tier = 'plus';

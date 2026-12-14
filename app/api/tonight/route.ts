@@ -1,3 +1,4 @@
+import { excludesIngredient } from '@/lib/engine/engine'
 import { NextRequest, NextResponse } from 'next/server'
 import { getRandomTonightMeal, TONIGHT_MEALS } from '@/lib/tonight-meals'
 import { createClient } from '@/lib/supabase/server'
@@ -14,22 +15,22 @@ function pickPreferenceMeal(
   avoidFoods: string[],
   allergies: string[],
   eatingStyle: string,
-): TonightMeal {
+): TonightMeal | null {
   const pool = TONIGHT_MEALS[mode]
   const lowerExcludes = [...avoidFoods, ...allergies].map((f) => f.toLowerCase())
+  if(eatingStyle==='vegan') lowerExcludes.push('milk','eggs','honey')
   const needsVegetarian = VEGETARIAN_STYLES.has(eatingStyle)
 
   const filtered = pool.filter((meal) => {
     const mealText = [meal.title, ...meal.tags, ...meal.ingredients.map((i) => i.name)]
       .join(' ')
       .toLowerCase()
-    if (lowerExcludes.some((excl) => mealText.includes(excl))) return false
+    if (excludesIngredient([mealText],lowerExcludes)) return false
     if (needsVegetarian && !meal.tags.includes('vegetarian') && !meal.tags.includes('vegan')) return false
     return true
   })
 
-  const candidates = filtered.length > 0 ? filtered : pool
-  return candidates[Math.floor(Math.random() * candidates.length)]
+  return filtered.length ? filtered[Math.floor(Math.random() * filtered.length)] : null
 }
 
 export async function GET(req: NextRequest) {
@@ -53,6 +54,7 @@ export async function GET(req: NextRequest) {
       const prefs = await getUserDietaryPrefs(user.id)
       if (prefs && (prefs.allergies.length > 0 || prefs.avoid_foods.length > 0 || prefs.eating_style !== 'omnivore')) {
         const meal = pickPreferenceMeal(mode, prefs.avoid_foods, prefs.allergies, prefs.eating_style)
+        if (!meal) return NextResponse.json({error:'No meal matches your preferences.'},{status:422})
         return NextResponse.json({ meal })
       }
     }

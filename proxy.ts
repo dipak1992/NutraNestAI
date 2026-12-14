@@ -1,4 +1,4 @@
-import { updateSession } from '@/lib/supabase/middleware'
+import { updateSession, requiresAccount } from '@/lib/supabase/middleware'
 import { NextResponse, type NextRequest } from 'next/server'
 import { isSuspiciousPath, isTrustedOrigin, logSecurityEvent, requestIp } from '@/lib/security'
 import { rateLimit } from '@/lib/rate-limit'
@@ -120,6 +120,15 @@ export async function proxy(request: NextRequest) {
   if (isApi) {
     const abuseResponse = await enforceAbuseLimits(request, requestId)
     if (abuseResponse) return abuseResponse
+  }
+
+  if ((requiresAccount(pathname) || pathname === '/upgrade') && (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)) {
+    console.error('[account] Supabase configuration unavailable', {pathname,requestId})
+    const response=new NextResponse(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Account unavailable · MealEase</title></head><body style="margin:0;background:#faf8f1;color:#153f33;font:18px/1.6 system-ui"><main style="max-width:32rem;margin:10vh auto;padding:2rem"><strong>MealEase</strong><h1>Account services are unavailable</h1><p>We can’t load your saved information right now. Please try again later.</p><a style="color:inherit" href="/start">Find dinner as a guest</a></main></body></html>`,{
+      status:503,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Retry-After':'60'}
+    })
+    setCommonHeaders(response,requestId,request)
+    return response
   }
 
   try {

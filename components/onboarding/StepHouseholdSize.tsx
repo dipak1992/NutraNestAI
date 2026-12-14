@@ -70,9 +70,9 @@ export default function StepHouseholdSize() {
           <Users className="h-8 w-8 text-[#D97757]" />
         </div>
         <div>
-          <h2 className="text-2xl font-bold text-slate-950">Who's eating?</h2>
+          <h2 className="text-2xl font-bold text-slate-950">Who’s eating?</h2>
           <p className="mt-1 text-sm text-slate-500">
-            We'll personalise portions and meal ideas for your household.
+            We’ll personalise portions and meal ideas for your household.
           </p>
         </div>
       </div>

@@ -1,8 +1,22 @@
 # MealEase AI 2.0 pre-merge assessment
 
-**NO-GO for merging to main. NO-GO for production.** External verification attempted December 14, 2026 for `feature/mealease-v2-web-transformation` at `3d23e276`. This report supersedes the earlier local assessment. No feature code or production settings changed during this check.
+**NO-GO for merging to main. NO-GO for production.** External verification attempted December 14, 2026 for `feature/mealease-v2-web-transformation` at `3d23e276` and rechecked at `d6fd82d5`. This report supersedes the earlier local assessment. No feature code or production settings changed during this check.
 
-## External release gates
+## Final release decision for d6fd82d5
+
+**NO-GO for merge and deployment.** The December 14 recheck fetched origin. Local main and origin/main both resolve to `4727e6f4ad69dc2e29340afa116e3d35a62b0f24`. The source contains all of main, 31 commits ahead and zero behind, with 260 changed paths and a clean whitespace check. Only this assessment changed since 3d23e276. The prior application validation remains local. No PR, remote feature branch, feature CI run, preview, merge, production SQL or post-release smoke test occurred. No current Vercel CLI credentials were available.
+
+### Production baseline and deployment risk
+
+The [main push workflow](https://github.com/dipak1992/NutraNestAI/actions/runs/49216972097) failed at account billing before any step ran. About 70 seconds after the push workflow was created, Vercel created [deployment 8526098279](https://api.github.com/repos/dipak1992/NutraNestAI/deployments/8526098279) for that same SHA. Its [status](https://api.github.com/repos/dipak1992/NutraNestAI/deployments/8526098279/statuses) reports success at [the deployment URL](https://nutrinest-qluqo2xof-dipak1992s-projects.vercel.app). GitHub labels the environment Production but also returns `production_environment=false`. This does not establish current domain routing. Check the [Vercel deployment](https://vercel.com/dipak1992s-projects/nutrinest-ai/BwZKhY1ds3Gogxu3nu1ZCS4tD6JJ), active domains and production branch in the authenticated dashboard. Treat main as potentially auto-publishing independently of Actions. Do not rely on a failed workflow to prevent release.
+
+### Required recovery evidence
+
+Before merging, record the actual live deployment ID, SHA, domains, environment revision and rollback operator. Confirm the previous application can read the upgraded schema. If main triggers deployment, complete approved database preparation and all gates before merge. Otherwise promote only the verified artifact. If release checks regress, pause affected writes and jobs and use [Vercel rollback](https://vercel.com/docs/instant-rollback) to restore the confirmed prior deployment. Verify domains, auth, household boundaries and subscription state with synthetic accounts. Application rollback does not revert database changes.
+
+Database recovery remains unverified. Obtain a redacted [Supabase backup](https://supabase.com/docs/guides/platform/backups) status with last successful backup time, retention, recovery window, restore operator, separate storage-object recovery plan and dated restore rehearsal result. Do not supply backup contents or customer rows. Do not roll back schema changes in place or replay the reconstructed historical migrations on a hosted project.
+
+## External release gates at 3d23e276
 
 | Deliverable | Actual evidence | Decision |
 |---|---|---|

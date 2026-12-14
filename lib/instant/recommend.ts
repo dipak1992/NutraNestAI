@@ -127,6 +127,7 @@ export type Dinner = {
   picture: number
   favorite: boolean
   extraEgg: boolean
+  toppingMinutes: number
   tip: string
 }
 const grams: Record<string, number> = { g: 1, kg: 1000, oz: 28.35, lb: 453.59 }
@@ -321,7 +322,9 @@ export function recommend(entries: string[], options: Options) {
         picture: recipe.picture,
         favorite,
         tip: recipe.tip,
+        toppingMinutes: 5,
         extraEgg:
+          (!minutes || time + 5 <= minutes) &&
           options.equipment === 'stove' &&
           !banned.has('egg') &&
           available(entries, 'egg', (recipe.needs.egg ?? 0) * people + 1).status === 'have',

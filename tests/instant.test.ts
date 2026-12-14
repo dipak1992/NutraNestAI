@@ -145,3 +145,19 @@ test('a recent pass breaks ties without hiding the only valid dinner', () => {
   assert.notEqual(recommend(pantry, { ...options, recent: first }).choices[0].meal.id, first)
   assert.equal(recommend(sample, { ...opts, recent: 'fold' }).choices[0].meal.id, 'fold')
 })
+test('optional topping time and unsupported legacy restrictions remain hard constraints', async () => {
+  const food = ['7 eggs', '90g spinach', '75g cheddar']
+  assert.equal(recommend(food, { ...opts, minutes: 15 }).choices[0].extraEgg, false)
+  assert.equal(recommend(food, { ...opts, minutes: 17 }).choices[0].extraEgg, true)
+  const response = await POST(
+    new NextRequest('http://localhost/api/start-plan', {
+      method: 'POST',
+      body: JSON.stringify({
+        householdSize: 3,
+        pantryItems: food,
+        dietary: ['milk', 'eggs'],
+      }),
+    }),
+  )
+  assert.equal(response.status, 422)
+})

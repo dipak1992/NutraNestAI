@@ -84,6 +84,11 @@ export async function POST(req: NextRequest) {
     avoid: input.dietary,
   })
   if (input.instant) return NextResponse.json(ranked)
+  // Only the original dietary options are understood by both catalogs.
+  const legacyFilters = ['vegetarian', 'gluten_free', 'dairy_free', 'nut_free']
+  if (!ranked.choices.length && input.dietary.some((filter) => !legacyFilters.includes(filter))) {
+    return NextResponse.json({ error: 'No verified dinner fits these exclusions.' }, { status: 422 })
+  }
   let meal = ranked.choices[0]?.meal
   try {
     meal ??= generateSmartMeal(buildRequest(input))

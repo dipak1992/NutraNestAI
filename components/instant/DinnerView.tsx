@@ -57,6 +57,8 @@ export function DinnerView({ dinner, options, choose, back, pass, memory, rememb
         ? ' Keep the base mild. Offer chili flakes separately if you have them and they fit everyone’s restrictions.'
         : ''),
   ]
+  const addedMinutes = extra ? dinner.toppingMinutes : 0
+  const totalTime = meal.totalTime + addedMinutes
   const portions = plates.reduce((sum, f) => sum + 1 - f, 0)
   const completed = step === steps.length
   const alignment = ['center', 'left top', 'right top', 'left bottom', 'right bottom'][picture]
@@ -86,7 +88,25 @@ export function DinnerView({ dinner, options, choose, back, pass, memory, rememb
           String(d.getMonth() + 1).padStart(2, '0'),
           String(d.getDate()).padStart(2, '0'),
         ].join('-')
-        return { dayIndex, date, meal: dayIndex === offset ? { ...meal, steps } : null }
+        return {
+          dayIndex,
+          date,
+          meal:
+            dayIndex === offset
+              ? {
+                  ...meal,
+                  steps,
+                  totalTime,
+                  cookTime: meal.cookTime + addedMinutes,
+                  ingredients: extra
+                    ? [
+                        ...meal.ingredients,
+                        { name: 'egg', quantity: '1', unit: '', category: 'protein', fromPantry: true },
+                      ]
+                    : meal.ingredients,
+                }
+              : null,
+        }
       })
       const weekStart = days[0].date
       const groceryList = buildGroceryList([meal], [], 'standard', weekStart)
@@ -159,7 +179,7 @@ export function DinnerView({ dinner, options, choose, back, pass, memory, rememb
           <h2 className={s.title}>{meal.title}</h2>
           <div className={s.row}>
             <Clock3 size={17} />
-            {meal.totalTime} min · {meal.prepTime} prep <UsersRound size={17} />
+            {totalTime} min · {meal.prepTime} prep <UsersRound size={17} />
             {meal.servings} · Easy
           </div>
           {step < 0 ? (
@@ -247,6 +267,7 @@ export function DinnerView({ dinner, options, choose, back, pass, memory, rememb
               </div>
               <details>
                 <summary>Ingredients</summary>
+                {extra && <p>1 extra egg for plate 1</p>}
                 {needs.map((n) => (
                   <p key={n.name}>
                     {n.amount} {n.unit} {n.name}
@@ -301,7 +322,7 @@ export function DinnerView({ dinner, options, choose, back, pass, memory, rememb
                 {dinner.extraEgg && (
                   <label>
                     <input type="checkbox" checked={extra} onChange={(e) => setExtra(e.target.checked)} />{' '}
-                    Extra egg for plate 1 (+72 kcal, +6.3 g protein)
+                    Extra egg for plate 1 (+{dinner.toppingMinutes} min, +72 kcal, +6.3 g protein)
                   </label>
                 )}
               </>

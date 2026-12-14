@@ -124,7 +124,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.88,
   }))
 
-  const publicMeals = await getPublicMeals(200)
+  const publicMeals = (await getPublicMeals(200)) ?? []
   const mealRoutes: MetadataRoute.Sitemap = publicMeals.map((meal) => ({
     url: absoluteUrl(`/meals/${meal.slug}`),
     lastModified: new Date(meal.published_at ?? meal.created_at),

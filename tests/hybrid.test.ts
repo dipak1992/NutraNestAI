@@ -156,3 +156,11 @@ test('household cooking history writes the account signal and reads its snapshot
   assert.equal(snapshot?.user_id, 'synthetic')
   assert.notEqual(JSON.stringify(snapshot?.snapshot), first)
 })
+
+import { requiresAccount } from '@/lib/supabase/middleware'
+test('public meals, meal prep and upgrade remain accessible separately from account pages', () => {
+  for (const path of ['/meals', '/meals/pasta', '/meal-prep-app', '/upgrade', '/login'])
+    assert.equal(requiresAccount(path), false, path)
+  for (const path of ['/dashboard', '/meal/123', '/planner', '/settings', '/dashboard/cook', '/family'])
+    assert.equal(requiresAccount(path), true, path)
+})

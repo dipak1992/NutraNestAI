@@ -1,5 +1,6 @@
 'use client'
 
+import { InstantMeal } from '@/components/instant/InstantMeal'
 import { Suspense, useEffect, useState, useRef, useCallback } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
@@ -503,7 +504,9 @@ function TonightPageInner() {
 
       <main className="mx-auto max-w-3xl px-4 py-8 sm:py-12">
         <AnimatePresence mode="sync">
-          {needsInput && !inputSubmitted ? (
+          {mode === 'pantry' && !paywallLoading && !status.isAuthenticated ? (
+            <InstantMeal key="guest-pantry" compact />
+          ) : needsInput && !inputSubmitted ? (
             <motion.div
               key="input"
               initial={{ opacity: 0, y: 20 }}

@@ -19,7 +19,7 @@ export default async function AppLayout({
   return (
     <div className="flex min-h-screen flex-col">
       <Navbar userEmail={user?.email} subscriptionTier={subscriptionTier} />
-      <main className="flex-1">{children}</main>
+      <main className="flex-1 pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0">{children}</main>
       <MobileTabBar />
       <PWAInstallPrompt />
     </div>

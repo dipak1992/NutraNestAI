@@ -1,15 +1,11 @@
-import { Nav } from '@/components/landing/Nav'
-import { Hero } from '@/components/landing/Hero'
-import { SocialProofStrip } from '@/components/landing/SocialProofStrip'
-import { DeferredLandingSections } from '@/components/landing/DeferredLandingSections'
-import { DeferredMobileStickyCTA } from '@/components/landing/DeferredMobileStickyCTA'
 import { ExitIntentCaptureClient } from '@/components/landing/ExitIntentCaptureClient'
+import { InstantMeal } from '@/components/instant/InstantMeal'
+import { Nav } from '@/components/landing/Nav'
+import { DeferredLandingSections } from '@/components/landing/DeferredLandingSections'
 import { productSchema, softwareAppSchema, faqSchema } from '@/lib/schema'
 import { WebAppJsonLd } from '@/components/seo'
 import { productStory } from '@/lib/marketing/stats'
 
-// Revalidate every 30 minutes so the "Tonight's meal" rotates at 7am CT
-// ISR ensures the page is regenerated after the meal day boundary
 export const revalidate = 1800
 
 export const metadata = {
@@ -48,9 +44,7 @@ export default async function LandingPage() {
       <Nav />
 
       <main id="main-content">
-        <Hero />
-        <DeferredMobileStickyCTA />
-        <SocialProofStrip />
+        <InstantMeal />
         <DeferredLandingSections />
       </main>
       <ExitIntentCaptureClient />

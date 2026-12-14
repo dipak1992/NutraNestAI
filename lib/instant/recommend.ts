@@ -2,7 +2,19 @@ import { parseItem, sameFood } from './ingredients'
 import type { SmartMealResult } from '@/lib/engine/types'
 
 // Approximate kcal and protein (g) per named unit, not dietary targets.
-const foods = {
+import { catalogDinners } from './catalog'
+import { combinations, type Composition } from './combinations'
+export const foods = {
+  tofu: ['tofu', 'g', 0.85, 0.09],
+  beans: ['canned black beans', 'cup', 220, 14],
+  lentils: ['canned lentils', 'cup', 230, 18],
+  broccoli: ['broccoli', 'g', 0.34, 0.028],
+  carrot: ['carrot', '', 25, 0.6],
+  zucchini: ['zucchini', 'g', 0.17, 0.012],
+  mushroom: ['mushroom', 'g', 0.22, 0.031],
+  quinoa: ['cooked quinoa', 'cup', 222, 8],
+  avocado: ['avocado', '', 240, 3],
+  corn: ['canned corn', 'cup', 130, 4],
   egg: ['egg', '', 72, 6.3],
   spinach: ['fresh spinach', 'g', 0.23, 0.029],
   cheese: ['cheddar', 'g', 4.03, 0.249],
@@ -17,8 +29,10 @@ const foods = {
   chicken: ['chicken breast', 'g', 1.2, 0.225],
   pepper: ['bell pepper', '', 31, 1],
 } as const
-type Food = keyof typeof foods
-type Recipe = {
+export type Food = keyof typeof foods
+export type Recipe = {
+  source?: 'pantry' | 'ai'
+  method?: Composition['method']
   id: string
   title: string
   picture: number
@@ -106,7 +120,9 @@ export type Options = {
   only: boolean
   avoid: string[]
   separate: boolean
-  equipment: 'stove' | 'none'
+  equipment: 'stove' | 'none' | 'oven'
+  cuisine?: string
+  ai?: boolean
   recent?: string
   favorite?: string
   priority?: string[]
@@ -122,8 +138,9 @@ export type Need = {
 export type Dinner = {
   meal: SmartMealResult
   needs: Need[]
-  kcal: number
-  protein: number
+  source: 'pantry' | 'ai' | 'library' | 'curated'
+  kcal: number | null
+  protein: number | null
   picture: number
   favorite: boolean
   extraEgg: boolean
@@ -132,21 +149,25 @@ export type Dinner = {
 }
 const grams: Record<string, number> = { g: 1, kg: 1000, oz: 28.35, lb: 453.59 }
 function available(entries: string[], food: Food, required: number): Need {
-  const [name, unit] = foods[food]
+  return measure(entries, foods[food][0], foods[food][1], required)
+}
+function measure(entries: string[], name: string, unit: string, required: number): Need {
   let total = 0,
     uncertain = false
   for (const raw of entries) {
     const item = parseItem(raw)
-    if (!sameFood(raw, name)) continue
-    if (food === 'chickpeas' && /\b(?:raw|dry|dried|uncooked)\b/i.test(raw)) continue
-    if (item.state === 'frozen' && food !== 'peas') continue
+    if (!sameFood(raw, name) || item.amount === 0 || !Number.isFinite(item.amount ?? 0)) continue
+    if (name === 'canned chickpeas' && /\b(?:raw|dry|dried|uncooked)\b/i.test(raw)) continue
+    if (item.state === 'frozen' && name !== 'peas') continue
     if (item.amount === null || (name === 'canned chickpeas' && !raw.toLowerCase().includes('canned'))) {
       uncertain = true
       continue
     }
     if (item.unit === unit) total += item.amount
-    else if (unit === 'g' && Object.hasOwn(grams, item.unit)) total += item.amount * grams[item.unit]
+    else if (Object.hasOwn(grams, unit) && Object.hasOwn(grams, item.unit))
+      total += (item.amount * grams[item.unit]) / grams[unit]
     else if (unit === 'tsp' && item.unit === 'tbsp') total += item.amount * 3
+    else if (unit === 'tbsp' && item.unit === 'tsp') total += item.amount / 3
     else uncertain = true
   }
   const short = Math.ceil(Math.max(0, required - total) * 100) / 100
@@ -171,7 +192,7 @@ const excluded = new Map<string, Food[]>([
   ['gluten', ['pasta']],
   ['wheat', ['pasta']],
   ['omnivore', []],
-  ['soy', []],
+  ['soy', ['tofu']],
   ['peanut', []],
   ['nut', []],
   ['tree nut', []],
@@ -182,10 +203,11 @@ const excluded = new Map<string, Food[]>([
   ['beef', []],
   ['chicken', ['chicken']],
   ['meat', ['chicken']],
-  ['legumes', ['peas', 'chickpeas']],
+  ['legumes', ['peas', 'chickpeas', 'beans', 'lentils', 'tofu']],
   ['tomatoes', ['tomato']],
 ])
-export function recommend(entries: string[], options: Options) {
+export function recommend(entries: string[], options: Options, proposal?: Composition) {
+  entries = Array.from(new Set(entries.map((x) => x.trim().toLowerCase())))
   const { people, minutes, avoid, separate, only } = options
   const banned = new Set<Food>()
   const unresolved: string[] = []
@@ -208,7 +230,8 @@ export function recommend(entries: string[], options: Options) {
   let nextTime: number | undefined
   let nextShopping: string[] | undefined
   if (!unresolved.length)
-    for (const base of recipes) {
+    for (const base of [...recipes, ...combinations(entries, foods, proposal)]) {
+      if (base.method === 'tray' && options.equipment !== 'oven') continue
       let recipe = base
       const oil = base.needs.oil
       if (
@@ -236,7 +259,7 @@ export function recommend(entries: string[], options: Options) {
       const present = needs.filter((n) => n.status !== 'missing')
       if (!present.some((n) => !n.name.endsWith(' oil'))) continue
       const time =
-        recipe.prep + recipe.heat + (recipe.heat ? Math.max(0, Math.ceil(people / 3) - 1) * recipe.heat : 0)
+        recipe.prep + recipe.heat * Math.ceil(people / 3) + (recipe.source ? Math.max(0, people - 3) * 2 : 0)
       if (minutes && time > minutes) {
         if (!only || !missing.length) nextTime = Math.min(nextTime ?? Infinity, time)
         continue
@@ -251,10 +274,23 @@ export function recommend(entries: string[], options: Options) {
       const favorite = options.favorite === recipe.id
       const urgent = present.filter((n) => options.priority?.some((v) => sameFood(v, n.name))).length
       const checks = needs.filter((n) => n.status === 'check').length
+      const cuisine =
+        (
+          {
+            fold: 'american',
+            fried: 'asian',
+            penne: 'italian',
+            salad: 'mediterranean',
+            bowl: 'global',
+          } as Record<string, string>
+        )[base.id] ?? 'global'
       const score =
         -missing.length * 10000 -
         (checks ? 1000 : 0) +
         (favorite ? 400 : 0) +
+        (options.cuisine === cuisine ? 80 : 0) +
+        (recipe.source === 'ai' ? 45 : 0) +
+        (recipe.source ? 0 : 8) +
         urgent * (options.goal === 'leftovers' ? 60 : 35) +
         (options.goal === 'protein' ? protein * 2 : 0) +
         (options.goal === 'picky' && recipe.id === 'fold' ? 30 : 0) +
@@ -278,9 +314,9 @@ export function recommend(entries: string[], options: Options) {
         title: recipe.title,
         description: reason,
         tagline: recipe.side,
-        cuisineType: 'home',
-        prepTime: recipe.prep,
-        cookTime: time - recipe.prep,
+        cuisineType: cuisine,
+        prepTime: time - recipe.heat * Math.ceil(people / 3),
+        cookTime: recipe.heat * Math.ceil(people / 3),
         totalTime: time,
         estimatedCost: 0,
         servings: people,
@@ -320,18 +356,34 @@ export function recommend(entries: string[], options: Options) {
         kcal,
         protein,
         picture: recipe.picture,
+        source: recipe.source ?? 'curated',
         favorite,
         tip: recipe.tip,
         toppingMinutes: 5,
         extraEgg:
           (!minutes || time + 5 <= minutes) &&
-          options.equipment === 'stove' &&
+          options.equipment !== 'none' &&
           !banned.has('egg') &&
           available(entries, 'egg', (recipe.needs.egg ?? 0) * people + 1).status === 'have',
       })
     }
+  if (!unresolved.length)
+    choices.push(
+      ...catalogDinners(entries, options, (name, unit, amount) => measure(entries, name, unit, amount)),
+    )
+  const ranked = choices.sort((a, b) => b.meal.meta.score - a.meal.meta.score)
+  const distinct = new Set<string>()
+  const selected = ranked
+    .filter((d) => {
+      const family =
+        d.source === 'pantry' || d.source === 'ai' ? d.meal.id.split('-').slice(0, 2).join('-') : d.meal.id
+      if (distinct.has(family)) return false
+      distinct.add(family)
+      return true
+    })
+    .slice(0, 3)
   return {
-    choices: choices.sort((a, b) => b.meal.meta.score - a.meal.meta.score).slice(0, 3),
+    choices: selected,
     nextTime,
     nextShopping,
     unresolved,

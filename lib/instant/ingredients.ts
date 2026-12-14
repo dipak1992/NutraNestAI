@@ -1,6 +1,15 @@
 const aliases = new Map(
   Object.entries({
     eggs: 'egg',
+    'penne pasta': 'pasta',
+    'pasta penne': 'pasta',
+    'firm tofu': 'tofu',
+    'extra firm tofu': 'tofu',
+    avocados: 'avocado',
+    zucchinis: 'zucchini',
+    'broccoli florets': 'broccoli',
+    'canned garbanzo beans': 'chickpeas',
+    'canned black bean': 'canned black beans',
     'large eggs': 'egg',
     'large egg': 'egg',
     'cheddar cheese': 'cheddar',

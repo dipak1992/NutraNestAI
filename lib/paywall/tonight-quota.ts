@@ -12,9 +12,7 @@ export async function isTonightSwapUnlimited(supabase: SupabaseClient, userId: s
     .eq('id', userId)
     .maybeSingle()
 
-  const tier = normalizeTier(profile?.subscription_tier) === 'pro'
-    ? 'pro'
-    : normalizeTier(profile?.plan)
+  const tier = normalizeTier(profile?.subscription_tier) === 'pro' ? 'pro' : normalizeTier(profile?.plan)
   const isTempPro = !!profile?.temp_pro_until && new Date(profile.temp_pro_until) > new Date()
 
   return tier === 'pro' || isTempPro
@@ -61,7 +59,8 @@ export async function enforceTonightSwapQuota(supabase: SupabaseClient, userId: 
 }
 
 export async function incrementTonightSwapQuota(supabase: SupabaseClient) {
-  await supabase.rpc('increment_feature_usage', {
+  const { error } = await supabase.rpc('increment_feature_usage', {
     p_feature_key: TONIGHT_SWAP_FEATURE_KEY,
   })
+  return !error
 }

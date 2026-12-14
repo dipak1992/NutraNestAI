@@ -1,0 +1,101 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { recommend, type Options } from '@/lib/instant/recommend'
+import { hybrid } from '@/lib/instant/hybrid'
+import { MEAL_DATABASE } from '@/lib/engine/meals'
+import { enforceTonightSwapQuota } from '@/lib/paywall/tonight-quota'
+const opts: Options = { people: 2, minutes: 30, avoid: [], equipment: 'stove', only: true, separate: true }
+const bowl = ['300g tofu', '200g broccoli', '2 carrots', '1.5 cups cooked quinoa']
+test('vegetarian dinner scales and never assumes uncooked grains or available oil', () => {
+  const [d] = recommend(bowl, { ...opts, avoid: ['vegetarian'] }).choices
+  assert.equal(d.source, 'pantry')
+  assert.ok(d.needs.every((n) => n.status === 'have'))
+  assert.equal(d.meal.prepTime + d.meal.cookTime, d.meal.totalTime)
+  assert.equal(d.needs.find((i) => i.name === 'tofu')?.amount, 300)
+  assert.equal(d.needs.find((i) => i.name === 'cooked quinoa')?.amount, 1.5)
+  assert.equal(recommend(bowl, { ...opts, avoid: ['soy'] }).choices.length, 0)
+  assert.equal(recommend(bowl, { ...opts, people: 6 }).choices.length, 0)
+  assert.equal(
+    recommend([...bowl.slice(0, 3), 'quinoa'], opts).choices.some((d) => d.meal.id.includes('quinoa')),
+    false,
+  )
+})
+test('no stove, unknown stock, forbidden allergens and time limits', () => {
+  const items = ['canned black beans', 'avocado', 'tomato']
+  const onlyCold = { ...opts, equipment: 'none' as const, minutes: 10, avoid: ['vegan', 'gluten-free'] }
+  const [d] = recommend(items, onlyCold).choices
+  assert.equal(d.meal.cookTime, 0)
+  assert.ok(d.needs.every((n) => n.status === 'check'))
+  assert.equal(recommend(items, { ...onlyCold, minutes: 4 }).choices.length, 0)
+  assert.equal(recommend(items, { ...onlyCold, avoid: ['legumes'] }).choices.length, 0)
+  assert.equal(recommend(['dry lentils', 'tomato'], opts).choices.length, 0)
+})
+test('existing family catalog matches, keeps missing staples explicit, and respects equipment', () => {
+  for (const id of ['beef-taco-bowl', 'sheet-pan-sausage-veg', 'baked-mac-cheese']) {
+    const meal = MEAL_DATABASE.find((m) => m.id === id)!
+    const ingredients = meal.ingredients.map((i) => i.name)
+    const options = { ...opts, people: meal.servings, minutes: 0, equipment: 'oven' as const }
+    const match = recommend(ingredients, options).choices.find((d) => d.meal.id === id)
+    assert.ok(match, id)
+    assert.equal(match.kcal, null)
+    assert.ok(!recommend(ingredients.slice(1), options).choices.some((d) => d.meal.id === id))
+    assert.ok(
+      !recommend(ingredients, { ...options, equipment: 'none' }).choices.some((d) => d.meal.id === id),
+    )
+  }
+})
+test('cuisine breaks ties without overriding time or dietary needs', () => {
+  const items = ['eggs', 'cheddar', 'spinach', 'tomatoes', 'pasta', 'olive oil']
+  const options = { ...opts, cuisine: 'italian' }
+  assert.equal(recommend(items, options).choices[0].meal.id, 'penne')
+  assert.equal(recommend(items, { ...options, minutes: 15 }).choices[0].meal.id, 'fold')
+  assert.equal(recommend(items, { ...options, avoid: ['wheat'] }).choices[0].meal.id, 'fold')
+})
+test('AI must pass stock, diet, quantity, structured output and quota checks', async () => {
+  const ai = { ...opts, ai: true }
+  const generate = async () => ({
+    provider: 'openai' as const,
+    model: 'fixture',
+    text: JSON.stringify({ base: 'tofu', vegetables: ['carrot'], method: 'skillet', grain: 'quinoa' }),
+  })
+  const allow = async () => true
+  assert.equal((await hybrid(bowl, ai, allow, generate)).choices[0].source, 'ai')
+  for (const input of [bowl.slice(0, 2), ['100 g tofu', '2 carrots', '2 cups cooked quinoa']]) {
+    assert.ok(!(await hybrid(input, ai, allow, generate)).choices.some((d) => d.source === 'ai'))
+  }
+  assert.equal((await hybrid(bowl, { ...ai, avoid: ['soy'] }, allow, generate)).choices.length, 0)
+  let calls = 0
+  const failed = async () => {
+    calls++
+    throw Error('offline')
+  }
+  const expected = recommend(bowl, ai).choices
+  assert.deepEqual((await hybrid(bowl, ai, async () => false, failed)).choices, expected)
+  assert.equal(calls, 0)
+  assert.deepEqual((await hybrid(bowl, ai, allow, failed)).choices, expected)
+  assert.equal(calls, 1)
+  assert.deepEqual(
+    (await hybrid(bowl, ai, allow, async () => ({ ...(await generate()), text: '{}' }))).choices,
+    expected,
+  )
+})
+test('free account swap limit and paid entitlement retain existing behavior', async () => {
+  for (const tier of ['free', 'pro']) {
+    const query = {
+      select() {
+        return this
+      },
+      eq() {
+        return this
+      },
+      async maybeSingle() {
+        return { data: { subscription_tier: tier, usage_count: 100 } }
+      },
+    }
+    const response = await enforceTonightSwapQuota(
+      { from: () => query } as unknown as Parameters<typeof enforceTonightSwapQuota>[0],
+      'fixture',
+    )
+    assert.equal(response?.status ?? 200, tier === 'free' ? 402 : 200)
+  }
+})

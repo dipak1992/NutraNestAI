@@ -1,3 +1,4 @@
+import { hybrid } from '@/lib/instant/hybrid'
 import { recommend } from '@/lib/instant/recommend'
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
@@ -21,7 +22,21 @@ const startPlanSchema = z
         minutes: z.number().int().min(0).max(999),
         only: z.boolean(),
         separate: z.boolean(),
-        equipment: z.enum(['stove', 'none']),
+        equipment: z.enum(['stove', 'none', 'oven']),
+        ai: z.boolean().optional(),
+        cuisine: z
+          .enum([
+            'american',
+            'mexican',
+            'asian',
+            'mediterranean',
+            'indian',
+            'italian',
+            'nepali',
+            'comfort',
+            'global',
+          ])
+          .optional(),
         recent: z.string().max(60).optional(),
         favorite: z.string().max(60).optional(),
         priority: stringArraySchema(40, 80).optional(),
@@ -78,12 +93,13 @@ export async function POST(req: NextRequest) {
     equipment: 'stove' as const,
     goal: input.goal,
   }
-  const ranked = recommend(input.pantryItems, {
+  const constraints = {
     ...options,
     people: input.householdSize,
     avoid: input.dietary,
-  })
-  if (input.instant) return NextResponse.json(ranked)
+  }
+  if (input.instant) return NextResponse.json(await hybrid(input.pantryItems, constraints))
+  const ranked = recommend(input.pantryItems, constraints)
   // Only the original dietary options are understood by both catalogs.
   const legacyFilters = ['vegetarian', 'gluten_free', 'dairy_free', 'nut_free']
   if (!ranked.choices.length && input.dietary.some((filter) => !legacyFilters.includes(filter))) {

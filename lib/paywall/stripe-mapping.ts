@@ -21,23 +21,23 @@ export function mapPriceIdToTier(priceId: string | undefined): PriceMapping | nu
 
   // Environment-based price ID mapping
   // These MUST match exactly with Stripe dashboard
-  const PRICE_MAPPINGS: Record<string, PriceMapping> = {
-    // Pro tier
-    [process.env.STRIPE_PRICE_PRO_MONTHLY || '']: {
-      tier: 'pro',
-      interval: 'monthly',
-      displayName: 'Plus Monthly',
-      monthlyEquivalent: 9.99,
-    },
-    [process.env.STRIPE_PRICE_PRO_YEARLY || '']: {
-      tier: 'pro',
-      interval: 'yearly',
-      displayName: 'Plus Yearly',
-      monthlyEquivalent: 6.58, // $79/12 ≈ $6.58/month equivalent
-    },
+  const prices = new Map<string | undefined, PriceMapping>()
+  const monthly: PriceMapping = {
+    tier: 'pro',
+    interval: 'monthly',
+    displayName: 'Plus Monthly',
+    monthlyEquivalent: 9.99,
   }
+  prices.set(process.env.STRIPE_PLUS_PRICE_ID, monthly)
+  prices.set(process.env.STRIPE_PRICE_PRO_MONTHLY, monthly)
+  prices.set(process.env.STRIPE_PRICE_PRO_YEARLY, {
+    tier: 'pro',
+    interval: 'yearly',
+    displayName: 'Plus Yearly',
+    monthlyEquivalent: 6.58, // $79/12 ≈ $6.58/month equivalent
+  })
 
-  const mapping = PRICE_MAPPINGS[priceId]
+  const mapping = prices.get(priceId)
   if (!mapping) {
     console.warn(`[stripe-mapping] Unknown price ID: ${priceId}`)
     return null

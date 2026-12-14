@@ -64,10 +64,22 @@ test('existing Plus alias and free default remain stable', () => {
   assert.deepEqual(['plus', 'pro', 'free', null, 'unknown'].map(isProTier), [true, true, false, false, false])
 })
 
-test('configured Stripe price IDs distinguish billing intervals', () => {
+test('configured Stripe price IDs distinguish billing intervals', t => {
+  const keys = ['STRIPE_PRICE_PRO_MONTHLY', 'STRIPE_PRICE_PRO_YEARLY', 'STRIPE_PLUS_PRICE_ID']
+  for (const key of keys) {
+    const previous = process.env[key]
+    t.after(() => {
+      if (previous === undefined) delete process.env[key]
+      else process.env[key] = previous
+    })
+  }
   process.env.STRIPE_PRICE_PRO_MONTHLY = 'fixture-month'
   process.env.STRIPE_PRICE_PRO_YEARLY = 'fixture-year'
   assert.equal(mapPriceIdToTier('fixture-month')?.interval, 'monthly')
   assert.equal(mapPriceIdToTier('fixture-year')?.interval, 'yearly')
+  process.env.STRIPE_PLUS_PRICE_ID = 'fixture-plus'
+  delete process.env.STRIPE_PRICE_PRO_MONTHLY
+  delete process.env.STRIPE_PRICE_PRO_YEARLY
+  assert.equal(mapPriceIdToTier('fixture-plus')?.interval, 'monthly')
   assert.equal(mapPriceIdToTier(undefined), null)
 })

@@ -12,6 +12,7 @@ const foods = {
   tomato: ['tomato', '', 22, 1.1],
   cucumber: ['cucumber', '', 30, 1.3],
   chickpeas: ['canned chickpeas', 'cup', 210, 11],
+  canola: ['canola oil', 'tsp', 40, 0],
   oil: ['olive oil', 'tsp', 40, 0],
   chicken: ['chicken breast', 'g', 1.2, 0.225],
   pepper: ['bell pepper', '', 31, 1],
@@ -135,6 +136,7 @@ function available(entries: string[], food: Food, required: number): Need {
   for (const raw of entries) {
     const item = parseItem(raw)
     if (!sameFood(raw, name)) continue
+    if (food === 'chickpeas' && /\b(?:raw|dry|dried|uncooked)\b/i.test(raw)) continue
     if (item.state === 'frozen' && food !== 'peas') continue
     if (item.amount === null || (name === 'canned chickpeas' && !raw.toLowerCase().includes('canned'))) {
       uncertain = true
@@ -156,6 +158,7 @@ function available(entries: string[], food: Food, required: number): Need {
 }
 
 const excluded = new Map<string, Food[]>([
+  ['oil', ['oil', 'canola']],
   ['vegetarian', ['chicken']],
   ['pescatarian', ['chicken']],
   ['vegan', ['chicken', 'egg', 'cheese', 'pasta']],
@@ -203,13 +206,33 @@ export function recommend(entries: string[], options: Options) {
   let nextTime: number | undefined
   let nextShopping: string[] | undefined
   if (!unresolved.length)
-    for (const recipe of recipes) {
+    for (const base of recipes) {
+      let recipe = base
+      const oil = base.needs.oil
+      if (
+        oil &&
+        (banned.has('oil') || available(entries, 'oil', oil * people).status === 'missing') &&
+        !banned.has('canola') &&
+        available(entries, 'canola', oil * people).status !== 'missing'
+      ) {
+        const needs = { ...base.needs, canola: oil }
+        delete needs.oil
+        const swap = (line: string) => line.replaceAll('olive oil', 'canola oil')
+        recipe = {
+          ...base,
+          id: base.id + '-canola',
+          needs,
+          first: swap(base.first),
+          finish: swap(base.finish),
+          tip: swap(base.tip),
+        }
+      }
       const keys = Object.keys(recipe.needs) as Food[]
       if (keys.some((f) => banned.has(f)) || (recipe.heat > 0 && options.equipment === 'none')) continue
       const needs = keys.map((f) => available(entries, f, recipe.needs[f]! * people))
       const missing = needs.filter((n) => n.status === 'missing')
       const present = needs.filter((n) => n.status !== 'missing')
-      if (!present.some((n) => n.name !== 'olive oil')) continue
+      if (!present.some((n) => !n.name.endsWith(' oil'))) continue
       const time =
         recipe.prep + recipe.heat + (recipe.heat ? Math.max(0, Math.ceil(people / 3) - 1) * recipe.heat : 0)
       if (minutes && time > minutes) {
@@ -230,17 +253,20 @@ export function recommend(entries: string[], options: Options) {
         -missing.length * 10000 -
         (checks ? 1000 : 0) +
         (favorite ? 400 : 0) +
-        urgent * 35 +
+        urgent * (options.goal === 'leftovers' ? 60 : 35) +
         (options.goal === 'protein' ? protein * 2 : 0) +
         (options.goal === 'picky' && recipe.id === 'fold' ? 30 : 0) +
         (options.goal === 'budget' && !keys.includes('chicken') ? 20 : 0) +
         present.length * 5 -
         time
-      const reason = missing.length
+      const availability = missing.length
         ? 'You need ' + missing.map((n) => n.name).join(', ') + '.'
         : checks
           ? 'You listed all the ingredients. Check the quantities before cooking.'
           : 'Your list covers all required quantities.'
+      const reason = recipe.needs.canola
+        ? availability + ' Use your canola oil in place of olive oil.'
+        : availability
       const steps = [recipe.first, ...(separate ? [recipe.side] : []), recipe.finish]
       if (people > 3 && recipe.heat)
         steps.unshift('Divide into batches of up to three portions. Repeat the cooking steps for each batch.')

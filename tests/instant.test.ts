@@ -99,3 +99,35 @@ test('family pasta reserves a plain portion before adding spinach', () => {
   assert.match(first.meal.steps[1], /Reserve/)
   assert.equal(first.needs[0].amount, 240)
 })
+test('substitutes only available compatible oil in quantities and instructions', () => {
+  const pantry = ['2 cups cooked rice', '2 eggs', '1 cup peas', '1 tbsp canola oil']
+  const options = { ...opts, people: 2 }
+  const [meal] = recommend(pantry, options).choices
+  assert.ok(meal.needs.every((n) => n.status === 'have'))
+  assert.match(meal.meal.description, /canola oil/)
+  assert.doesNotMatch(meal.meal.steps.join(' '), /olive oil/)
+  assert.equal(recommend(pantry, { ...options, avoid: ['canola oil'] }).choices.length, 0)
+  assert.equal(recommend(pantry, { ...options, avoid: ['oil'] }).choices.length, 0)
+  assert.equal(
+    recommend(['3 cups dry chickpeas', 'cucumber', 'tomatoes', 'olive oil'], opts).choices.length,
+    0,
+  )
+})
+test('instant API respects constraints and rejects invalid input', async () => {
+  const post = (minutes: number) =>
+    POST(
+      new NextRequest('http://localhost/api/start-plan', {
+        method: 'POST',
+        body: JSON.stringify({
+          householdSize: 3,
+          pantryItems: sample,
+          dietary: ['egg'],
+          instant: { minutes, equipment: 'stove', only: true, separate: true, goal: 'picky' },
+        }),
+      }),
+    )
+  assert.equal((await post(-1)).status, 400)
+  const response = await post(20)
+  assert.equal(response.status, 200)
+  assert.deepEqual((await response.json()).choices, [])
+})

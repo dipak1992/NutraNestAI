@@ -4,6 +4,16 @@ import { recommend, type Options } from '@/lib/instant/recommend'
 import { hybrid } from '@/lib/instant/hybrid'
 import { MEAL_DATABASE } from '@/lib/engine/meals'
 import { enforceTonightSwapQuota } from '@/lib/paywall/tonight-quota'
+import { detectionSchema } from '@/lib/scan/vision-schemas'
+import { validateScanImageStrict } from '@/lib/scan/upload-validation'
+import { onSignal } from '@/lib/learning/learn'
+import { requiresAccount } from '@/lib/supabase/middleware'
+import { accountProfile } from '@/lib/paywall/profile'
+import { portionPlan } from '@/lib/instant/portions'
+import { dinnerMemory } from '@/lib/instant/memory'
+import { getFeatures } from '@/lib/pillars/config'
+import { addGroceryItem } from '@/lib/planner/custom-item'
+
 const opts: Options = { people: 2, minutes: 30, avoid: [], equipment: 'stove', only: true, separate: true }
 const bowl = ['300g tofu', '200g broccoli', '2 carrots', '1.5 cups cooked quinoa']
 test('vegetarian dinner scales and never assumes uncooked grains or available oil', () => {
@@ -100,9 +110,6 @@ test('free account swap limit and paid entitlement retain existing behavior', as
   }
 })
 
-import { detectionSchema } from '@/lib/scan/vision-schemas'
-import { validateScanImageStrict } from '@/lib/scan/upload-validation'
-import { onSignal } from '@/lib/learning/learn'
 test('photo estimates stay separate from confirmed amounts and invalid files are rejected', async () => {
   const raw = { name: 'tofu', confidence: 0.52, estimate: '500g' }
   assert.equal(detectionSchema.parse({ ingredients: [raw] }).ingredients[0].name, 'tofu')
@@ -157,7 +164,6 @@ test('household cooking history writes the account signal and reads its snapshot
   assert.notEqual(JSON.stringify(snapshot?.snapshot), first)
 })
 
-import { requiresAccount } from '@/lib/supabase/middleware'
 test('public meals, meal prep and upgrade remain accessible separately from account pages', () => {
   for (const path of ['/meals', '/meals/pasta', '/meal-prep-app', '/upgrade', '/login'])
     assert.equal(requiresAccount(path), false, path)
@@ -165,7 +171,6 @@ test('public meals, meal prep and upgrade remain accessible separately from acco
     assert.equal(requiresAccount(path), true, path)
 })
 
-import { accountProfile } from '@/lib/paywall/profile'
 test('profile variants distinguish Plus, temporary access, old onboarding fields and read failures', async () => {
   const read = (data: Record<string, unknown> | null, error = false) => {
     const query = {
@@ -189,7 +194,6 @@ test('profile variants distinguish Plus, temporary access, old onboarding fields
   await assert.rejects(read(null, true), /account preferences/)
 })
 
-import { portionPlan } from '@/lib/instant/portions'
 test('portions, nutrition and reserved shares account for the entire batch plus one topping', () => {
   const d = recommend(['5 eggs', '60g spinach', '50g cheddar'], opts).choices[0]
   const { plates, remaining } = portionPlan(d, [0.75, 1], true)
@@ -213,4 +217,39 @@ test('leftover chicken is distinct from raw, respects exclusions and needs rehea
   assert.equal(recommend(items, { ...opts, avoid: ['vegetarian'] }).choices.length, 0)
   assert.equal(recommend(items, { ...opts, avoid: ['chicken breast'] }).choices.length, 0)
   assert.equal(recommend(items, { ...opts, equipment: 'none' }).choices.length, 0)
+})
+test('memory accepts supported plate choices and respects account features', () => {
+  const entry = {
+    id: 'a',
+    title: 'Dinner',
+    plates: [1, 0.75],
+    extra: false,
+    spicy: false,
+    soft: false,
+    separate: true,
+  }
+  assert.deepEqual(dinnerMemory.parse(entry), entry)
+  assert.equal(dinnerMemory.safeParse({ ...entry, plates: [0] }).success, false)
+  for (const feature of ['householdMemory', 'pantryMeals', 'smartLeftovers'] as const) {
+    assert.equal(getFeatures('free')[feature], false)
+    assert.equal(getFeatures('pro')[feature], true)
+  }
+})
+test('merge only matching outstanding grocery amounts and preserve existing checked lines', () => {
+  const week = '2026-12-07'
+  const item = { name: 'Carrots', unit: 'g', quantity: 50, category: 'other' }
+  const original = addGroceryItem(null, week, 'standard', item)
+  const merged = addGroceryItem(original, week, 'standard', { ...item, name: ' carrots ' })
+  assert.equal(merged.items[0].quantity, 100)
+  assert.equal(original.items[0].quantity, 50)
+  merged.items[0].isChecked = true
+  const result = addGroceryItem(merged, week, 'standard', item)
+  assert.deepEqual(
+    result.items.map((i) => [i.isChecked, i.quantity]),
+    [
+      [true, 100],
+      [false, 50],
+    ],
+  )
+  assert.equal(addGroceryItem(original, week, 'standard', { ...item, unit: 'lb' }).items.length, 2)
 })

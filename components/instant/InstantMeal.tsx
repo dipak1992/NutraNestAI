@@ -15,6 +15,8 @@ import {
   LoaderCircle,
   ChefHat,
 } from 'lucide-react'
+import { getFeatures } from '@/lib/pillars/config'
+import { dinnerMemory } from '@/lib/instant/memory'
 import { parseEntry, parseItem } from '@/lib/instant/ingredients'
 import type { recommend, Options } from '@/lib/instant/recommend'
 import { trackEvent } from '@/lib/analytics'
@@ -23,6 +25,8 @@ import s from './meal.module.css'
 
 type Result = ReturnType<typeof recommend> & { notice?: string }
 type Props = {
+  paid?: boolean
+  favorite?: Memory
   user?: string
   defaultCuisine?: string
   highProtein?: boolean
@@ -53,6 +57,8 @@ function unique(values: string[]) {
 
 export function InstantMeal({
   user,
+  paid = false,
+  favorite,
   servings = 3,
   defaultCuisine = '',
   highProtein = false,
@@ -62,8 +68,9 @@ export function InstantMeal({
   compact = false,
   picky = false,
 }: Props) {
+  const features = getFeatures(paid ? 'pro' : 'free')
   const key = 'mealease:dinner:v1:' + (user ?? 'guest')
-  const [memory, setMemory] = useState<Memory | null>(null)
+  const [memory, setMemory] = useState<Memory | null>(favorite ?? null)
   const [text, setText] = useState('')
   const [items, updateItems] = useState(() => unique(initial))
   const [avoid, setAvoid] = useState('')
@@ -95,22 +102,30 @@ export function InstantMeal({
   useEffect(() => {
     try {
       const stored = JSON.parse(localStorage.getItem(key) ?? 'null')
-      if (
-        stored &&
-        typeof stored.id === 'string' &&
-        typeof stored.title === 'string' &&
-        Array.isArray(stored.plates)
-      )
-        setMemory(stored)
+      const parsed = dinnerMemory.safeParse(stored)
+      if (!paid && parsed.success) setMemory(parsed.data)
     } catch {
       /* Private browsing may disable storage. */
     }
     return () => pending.current?.abort()
-  }, [key])
+  }, [key, paid])
   function announce(message: string) {
     setNote(message)
   }
-  function remember(next: Memory | null) {
+  async function remember(next: Memory | null) {
+    if (features.householdMemory) {
+      const saved = await request(
+        '/api/household/dinner',
+        { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(next) },
+        'Updating Household Memory…',
+      )
+      if (saved?.ok) {
+        setMemory(next)
+        announce(next ? 'Saved in Household Memory.' : 'Removed from Household Memory.')
+      }
+      return
+    }
+
     try {
       if (next) localStorage.setItem(key, JSON.stringify(next))
       else localStorage.removeItem(key)
@@ -364,6 +379,7 @@ export function InstantMeal({
             reset()
           }}
           memory={memory}
+          paid={paid}
           remember={remember}
           user={user}
           separate={separate}
@@ -420,7 +436,7 @@ export function InstantMeal({
               )}
               <input {...fileProps} ref={camera} capture="environment" aria-label="Camera" />
               <input {...fileProps} ref={upload} aria-label="Upload ingredients" />
-              {user && (
+              {user && features.pantryMeals && features.smartLeftovers && (
                 <div className={s.row}>
                   <button className={s.link} onClick={() => loadStock('pantry')}>
                     From pantry

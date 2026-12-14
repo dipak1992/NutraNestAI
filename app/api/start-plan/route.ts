@@ -37,8 +37,8 @@ const startPlanSchema = z
             'global',
           ])
           .optional(),
-        recent: z.string().max(60).optional(),
-        favorite: z.string().max(60).optional(),
+        recent: z.string().max(120).optional(),
+        favorite: z.string().max(120).optional(),
         priority: stringArraySchema(40, 80).optional(),
         goal: z.enum(['quick', 'protein', 'budget', 'picky', 'healthy', 'leftovers']),
       })

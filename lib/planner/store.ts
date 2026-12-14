@@ -3,6 +3,7 @@
 // Persists the week plan and grocery list to localStorage
 // ============================================================
 
+import { addGroceryItem } from './custom-item'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { WeekDay, WeeklyPlan, GroceryList, GroceryLine, StoreFormat } from './types'
@@ -151,76 +152,7 @@ export const useWeeklyPlanStore = create<WeeklyPlanStore>()(
         }),
       clearGrocery: () => set({ groceryList: null }),
       addCustomItem: (item) =>
-        set((s) => {
-          const normalizedName = item.name.trim().toLowerCase().replace(/\s+/g, ' ')
-          const normalizedUnit = item.unit.trim().toLowerCase()
-          const list = s.groceryList
-          if (!list) {
-            // Create a new list if none exists
-            const newList: GroceryList = {
-              weekStart: s.plan.weekStart,
-              items: [{
-                id: `custom-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-                name: item.name,
-                quantity: item.quantity,
-                unit: item.unit,
-                category: item.category,
-                estimatedCost: 0,
-                fromMeals: [],
-                isInPantry: false,
-                isChecked: false,
-                isCustom: true,
-                note: item.note,
-              }],
-              totalEstimatedCost: 0,
-              generatedAt: new Date().toISOString(),
-              storeFormat: s.storeFormat,
-            }
-            return { groceryList: newList }
-          }
-          const existing = list.items.find((line) =>
-            line.name.trim().toLowerCase().replace(/\s+/g, ' ') === normalizedName &&
-            line.unit.trim().toLowerCase() === normalizedUnit &&
-            line.category === item.category
-          )
-          if (existing) {
-            return {
-              groceryList: {
-                ...list,
-                items: list.items.map((line) =>
-                  line.id === existing.id
-                    ? {
-                        ...line,
-                        quantity: Math.round((line.quantity + item.quantity) * 100) / 100,
-                        note: line.note ?? item.note,
-                      }
-                    : line
-                ),
-              },
-            }
-          }
-          return {
-            groceryList: {
-              ...list,
-              items: [
-                ...list.items,
-                {
-                  id: `custom-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-                  name: item.name,
-                  quantity: item.quantity,
-                  unit: item.unit,
-                  category: item.category,
-                  estimatedCost: 0,
-                  fromMeals: [],
-                  isInPantry: false,
-                  isChecked: false,
-                  isCustom: true,
-                  note: item.note,
-                },
-              ],
-            },
-          }
-        }),
+        set((s) => ({ groceryList: addGroceryItem(s.groceryList, s.plan.weekStart, s.storeFormat, item) })),
       deleteItem: (id) =>
         set((s) => {
           if (!s.groceryList) return s

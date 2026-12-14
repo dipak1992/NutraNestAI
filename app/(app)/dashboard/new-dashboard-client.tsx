@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 
+import type { DinnerMemory } from '@/lib/instant/memory'
 import { useOnboardingStore } from '@/stores/onboardingStore'
 import { InstantMeal } from '@/components/instant/InstantMeal'
 import { useDashboardStore } from '@/stores/dashboardStore'
@@ -28,6 +29,7 @@ const REFRESH_INTERVAL_MS = 300_000 // 5 minutes
 
 export function NewDashboardClient({
   initial,
+  favorite,
   defaultCuisine,
   highProtein,
   size,
@@ -38,6 +40,7 @@ export function NewDashboardClient({
   defaultCuisine?: string
   highProtein?: boolean
   size?: number
+  favorite?: DinnerMemory
   initial: DashboardPayload
   limits?: string[]
   picky?: boolean
@@ -175,6 +178,8 @@ export function NewDashboardClient({
           key={displayUser.id}
           compact
           user={displayUser.id}
+          paid={initial.user.plan === 'plus'}
+          favorite={favorite}
           servings={Math.max(session?.householdSize ?? 1, size || initial.household.memberCount || 1)}
           defaultCuisine={session?.dietary.includes('mediterranean') ? 'mediterranean' : defaultCuisine}
           highProtein={highProtein || session?.dietary.includes('high_protein')}

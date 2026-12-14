@@ -1,3 +1,5 @@
+import { dinnerMemory, memorySubject, type DinnerMemory } from '@/lib/instant/memory'
+import { normalizeMemorySubject } from '@/lib/ai/stateful-memory'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getHouseholdForUser } from '@/lib/family/service'
@@ -29,6 +31,7 @@ export default async function DashboardPage() {
   let size = payload.household.memberCount || 1
   let cuisines: string[] = prefs?.cuisine_love ?? []
   let highProtein = Boolean(prefs?.goals?.includes('high_protein'))
+  let favorite: DinnerMemory | undefined
   let picky = false
   let incomplete = Boolean(preferences.error)
   if (payload.user.plan === 'plus') {
@@ -69,11 +72,27 @@ export default async function DashboardPage() {
     } catch {
       incomplete = true
     }
+    try {
+      const { data, error } = await supabase
+        .from('household_memory_items')
+        .select('details')
+        .eq('user_id', user.id)
+        .eq('source', 'instant')
+        .eq('memory_type', 'like')
+        .eq('normalized_subject', normalizeMemorySubject(memorySubject))
+        .or('expires_at.is.null,expires_at.gt.' + new Date().toISOString())
+        .maybeSingle()
+      if (error) incomplete = true
+      favorite = dinnerMemory.safeParse(data?.details).data
+    } catch {
+      incomplete = true
+    }
   }
 
   return (
     <NewDashboardClient
       initial={payload}
+      favorite={favorite}
       defaultCuisine={cuisines
         .filter((v) => typeof v === 'string')
         .map((v) => v.toLowerCase())

@@ -74,7 +74,7 @@ export async function saveHouseholdMemory(
   const normalizedSubject = normalizeMemorySubject(subject)
   if (!normalizedSubject) return
 
-  await supabase
+  const { error } = await supabase
     .from('household_memory_items')
     .upsert({
       user_id: userId,
@@ -87,6 +87,7 @@ export async function saveHouseholdMemory(
       last_seen_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     }, { onConflict: 'user_id,memory_type,normalized_subject' })
+  if (error && input.source === 'instant') throw error
 }
 
 export async function loadHouseholdMemory(

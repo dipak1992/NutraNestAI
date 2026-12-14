@@ -8,16 +8,8 @@ import { portionPlan } from '@/lib/instant/portions'
 import { trackEvent } from '@/lib/analytics'
 import s from './meal.module.css'
 
-export type Memory = {
-  id: string
-  title: string
-  separate: boolean
-  ingredients?: string[]
-  plates: number[]
-  extra: boolean
-  soft: boolean
-  spicy: boolean
-}
+import type { DinnerMemory as Memory } from '@/lib/instant/memory'
+export type { Memory }
 type Props = {
   dinner: Dinner
   options: Dinner[]
@@ -26,10 +18,22 @@ type Props = {
   pass: () => void
   memory: Memory | null
   remember: (m: Memory | null) => void
+  paid: boolean
   user?: string
   separate: boolean
 }
-export function DinnerView({ dinner, options, choose, back, pass, memory, remember, user, separate }: Props) {
+export function DinnerView({
+  dinner,
+  options,
+  choose,
+  back,
+  pass,
+  memory,
+  remember,
+  user,
+  paid,
+  separate,
+}: Props) {
   const { meal, needs, kcal, protein, picture } = dinner
   const saved = memory?.id === meal.id ? memory : null
   const [plates, setPlates] = useState<number[]>(() =>
@@ -43,6 +47,7 @@ export function DinnerView({ dinner, options, choose, back, pass, memory, rememb
   const [savedList, setSavedList] = useState('')
   const [saving, setSaving] = useState(false)
   const [stored, setStored] = useState('')
+  const [adding, setAdding] = useState(false)
   const [added, setAdded] = useState(false)
   const cookPanel = useRef<HTMLDivElement>(null)
   function advance(next: number) {
@@ -108,20 +113,31 @@ export function DinnerView({ dinner, options, choose, back, pass, memory, rememb
     }
   }
   async function groceries() {
+    setAdding(true)
     try {
       const { useWeeklyPlanStore } = await import('@/lib/planner/store')
-      for (const n of missing)
-        useWeeklyPlanStore.getState().addCustomItem({
-          name: n.name,
-          quantity: n.short,
-          unit: n.unit || 'unit',
-          category: 'other',
-          note: meal.title,
-        })
+      const weekStart = useWeeklyPlanStore.getState().plan.weekStart
+      const response = await fetch('/api/grocery-list', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          weekStart,
+          dinnerItems: missing.map((n) => ({
+            name: n.name,
+            quantity: n.short,
+            unit: n.unit || 'unit',
+            note: meal.title,
+          })),
+        }),
+      })
+      const result = await response.json()
+      if (!response.ok || !result.ok || result.schemaWarning) throw Error()
       setAdded(true)
-      setSavedList('Added the missing amounts to your grocery list on this device.')
+      setSavedList('Added missing amounts to groceries for the week of ' + weekStart + '.')
     } catch {
-      setSavedList('Could not update groceries. Copy the missing items instead.')
+      setSavedList('Could not confirm the update. Check your list before retrying or copy the missing items.')
+    } finally {
+      setAdding(false)
     }
   }
   function feedback() {
@@ -130,7 +146,7 @@ export function DinnerView({ dinner, options, choose, back, pass, memory, rememb
       id: meal.id,
       title: meal.title,
       separate: side,
-      plates,
+      plates: plates.map((p) => (p === 0.75 ? 0.75 : 1)),
       extra,
       soft,
       spicy,
@@ -311,8 +327,9 @@ export function DinnerView({ dinner, options, choose, back, pass, memory, rememb
                 <Heart size={18} /> Remember this version
               </button>
               <small>
-                Stores the recipe, ingredient names and plate choices on this device only. You can forget them
-                in the ingredient editor.
+                Stores the recipe, ingredient names and plate choices{' '}
+                {paid ? 'in your Household Memory' : 'on this device only'}. You can forget them in the
+                ingredient editor.
               </small>
               <button
                 className={s.link}
@@ -447,9 +464,9 @@ export function DinnerView({ dinner, options, choose, back, pass, memory, rememb
                   {saving ? 'Saving…' : 'Save to Favorites'}
                 </button>
               )}
-              {!!missing.length && !added && (
-                <button className={s.link} onClick={groceries}>
-                  Add missing items to groceries
+              {paid && !!missing.length && !added && (
+                <button className={s.link} disabled={adding} onClick={groceries}>
+                  {adding ? 'Updating groceries…' : 'Add missing items to groceries'}
                 </button>
               )}
             </div>

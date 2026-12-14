@@ -24,6 +24,8 @@ import s from './meal.module.css'
 type Result = ReturnType<typeof recommend> & { notice?: string }
 type Props = {
   user?: string
+  defaultCuisine?: string
+  highProtein?: boolean
   servings?: number
   initial?: string[]
   limits?: string[]
@@ -51,6 +53,8 @@ function unique(values: string[]) {
 export function InstantMeal({
   user,
   servings = 3,
+  defaultCuisine = '',
+  highProtein = false,
   initial = [],
   limits = [],
   compact = false,
@@ -66,10 +70,10 @@ export function InstantMeal({
   const [only, setOnly] = useState(true)
   const [separate, setSeparate] = useState(picky)
   const [equipment, setEquipment] = useState<Options['equipment']>('stove')
-  const [cuisine, setCuisine] = useState('')
+  const [cuisine, setCuisine] = useState(defaultCuisine)
   const [ai, setAi] = useState(false)
   const [estimates, setEstimates] = useState<Record<string, string>>({})
-  const [goal, setGoal] = useState(picky ? 'picky' : 'quick')
+  const [goal, setGoal] = useState(highProtein ? 'protein' : picky ? 'picky' : 'quick')
   const [showOptions, setShowOptions] = useState(false)
   const [stock, setStock] = useState<Stock[]>([])
   const [priority, setPriority] = useState<string[]>([])
@@ -632,6 +636,7 @@ export function InstantMeal({
                   )}
                 </div>
               )}
+              {servings > 12 && <small>Recipes serve up to 12. Confirm the size of this batch.</small>}
               {(limits.length > 0 || avoid) && (
                 <small>Excluding or filtering for {unique([...limits, avoid]).join(', ')}</small>
               )}

@@ -21,17 +21,22 @@ import { AutonomousActionsCard } from '@/components/dashboard/AutonomousActionsC
 
 import { FoodOsSetupCard } from '@/components/dashboard/FoodOsSetupCard'
 import { WeeklyReminderNudge } from '@/components/shared/SaveReminderCard'
-import { StaggerGroup } from '@/components/motion'
 import type { DashboardPayload } from '@/lib/dashboard/types'
 
 const REFRESH_INTERVAL_MS = 300_000 // 5 minutes
 
 export function NewDashboardClient({
   initial,
+  defaultCuisine,
+  highProtein,
+  size,
   limits,
   picky,
   incomplete,
 }: {
+  defaultCuisine?: string
+  highProtein?: boolean
+  size?: number
   initial: DashboardPayload
   limits?: string[]
   picky?: boolean
@@ -154,13 +159,15 @@ export function NewDashboardClient({
           key={displayUser.id}
           compact
           user={displayUser.id}
-          servings={initial.household.memberCount || 1}
+          servings={size || initial.household.memberCount || 1}
+          defaultCuisine={defaultCuisine}
+          highProtein={highProtein}
         />
         {(displayTonight.recipe || hasLeftovers) && (
-          <StaggerGroup className="grid gap-5 lg:grid-cols-2" staggerDelay={0.1}>
+          <div className={displayTonight.recipe && hasLeftovers ? 'grid gap-5 lg:grid-cols-2' : 'grid gap-5'}>
             {displayTonight.recipe && <TonightCard state={displayTonight} />}
             {hasLeftovers && <LeftoversCard state={displayLeftovers} />}
-          </StaggerGroup>
+          </div>
         )}
         <WeekPlanStrip />
         <QuickActions />

@@ -126,11 +126,12 @@ export function OnboardingPromptPopup() {
     if (selected.size < 3 || saving) return
     setSaving(true)
     try {
-      await fetch('/api/onboarding', {
+      const response=await fetch('/api/onboarding', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(chipsToPayload(selected)),
       })
+      if(!response.ok)throw new Error('Setup incomplete')
       setVisible(false)
       toast.success('Perfect ✨ Your next meal plan just got smarter.')
     } catch {

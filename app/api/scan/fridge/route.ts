@@ -1,3 +1,4 @@
+import { accountProfile } from '@/lib/paywall/profile'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { checkAndIncrementScanUsage } from '@/lib/scan/gating'
@@ -20,14 +21,7 @@ export async function POST(req: NextRequest) {
     const imageError = await validateScanImageStrict(image)
     if (imageError) return imageError
 
-    // Check plan for gating
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('subscription_tier')
-      .eq('id', user.id)
-      .single()
-
-    const isPlusMember = profile?.subscription_tier === 'plus' || profile?.subscription_tier === 'pro'
+    const isPlusMember = (await accountProfile(supabase, user.id)).paid
 
     // Gate check (3 fridge scans/week for free users)
     const gateReason = await checkAndIncrementScanUsage(user.id, 'fridge', isPlusMember)

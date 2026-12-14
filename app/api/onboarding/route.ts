@@ -1,3 +1,4 @@
+import {accountProfile} from '@/lib/paywall/profile'
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { stringArraySchema, validationError } from '@/lib/validation/input'
@@ -28,14 +29,8 @@ export async function POST(req: Request) {
     if (!parsed.success) return NextResponse.json({ error: validationError(parsed.error) }, { status: 400 })
     const body = parsed.data
 
-    // Check subscription tier to decide whether to persist preferences
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('subscription_tier')
-      .eq('id', user.id)
-      .single()
-
-    const isPaid = profile?.subscription_tier === 'pro' || profile?.subscription_tier === 'plus'
+    const profile=await accountProfile(supabase,user.id)
+    const isPaid=profile.paid
 
     // Only save preferences for paid users
     if (isPaid) {
@@ -60,7 +55,7 @@ export async function POST(req: Request) {
 
       if (prefError) {
         console.error('[onboarding] preference save error:', prefError.message)
-        // Non-fatal for onboarding completion
+        return NextResponse.json({error:'Could not save preferences'},{status:503})
       }
     }
 
@@ -68,21 +63,20 @@ export async function POST(req: Request) {
     const { error: profileError } = await supabase
       .from('profiles')
       .update({
-        has_completed_onboarding: true,
+        [profile.onboardingField]: true,
         updated_at: new Date().toISOString(),
       })
-      .eq('id', user.id)
+      .eq('id', user.id).select('id').single()
 
     if (profileError) {
       console.error('[onboarding] profile update error:', profileError.message)
-      // If profile update fails, still return ok so user isn't stuck
+      return NextResponse.json({error:'Could not complete setup'},{status:503})
     }
 
     return NextResponse.json({ ok: true })
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Unknown error'
     console.error('[onboarding] unexpected error:', message)
-    // Return ok anyway to prevent user from being stuck in onboarding loop
-    return NextResponse.json({ ok: true })
+    return NextResponse.json({error:'Setup temporarily unavailable'},{status:503})
   }
 }

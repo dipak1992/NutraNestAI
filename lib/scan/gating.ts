@@ -2,13 +2,13 @@ import { createSupabaseServiceClient } from '@/lib/supabase/service'
 import type { ScanType, ScanGateReason } from './types'
 
 // Free tier limits
-const LIMITS = {
+export const SCAN_LIMITS = {
   fridge: { count: 3, period: 'week' as const },
   menu: { count: 3, period: 'month' as const },
   food: null, // unlimited
 }
 
-function getWindowStart(period: 'week' | 'month'): string {
+export function getWindowStart(period: 'week' | 'month'): string {
   const now = new Date()
   if (period === 'week') {
     const day = now.getDay() // 0 = Sunday
@@ -42,7 +42,7 @@ export async function checkAndIncrementScanUsage(
   // Plus members have no limits
   if (isPlusMember) return null
 
-  const limit = LIMITS[type]
+  const limit = SCAN_LIMITS[type]
   // Food scans are unlimited for everyone
   if (!limit) return null
 

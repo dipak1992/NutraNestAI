@@ -164,3 +164,27 @@ test('public meals, meal prep and upgrade remain accessible separately from acco
   for (const path of ['/dashboard', '/meal/123', '/planner', '/settings', '/dashboard/cook', '/family'])
     assert.equal(requiresAccount(path), true, path)
 })
+
+import { accountProfile } from '@/lib/paywall/profile'
+test('profile variants distinguish Plus, temporary access, old onboarding fields and read failures', async () => {
+  const read = (data: Record<string, unknown> | null, error = false) => {
+    const query = {
+      select() {
+        return this
+      },
+      eq() {
+        return this
+      },
+      maybeSingle() {
+        return { data, error }
+      },
+    }
+    return accountProfile({ from: () => query } as unknown as Parameters<typeof accountProfile>[0], 'fixture')
+  }
+  assert.equal((await read({ plan: 'plus', onboarding_completed: true })).paid, true)
+  assert.equal((await read({ subscription_tier: 'free', temp_pro_until: '2099-04-01' })).paid, true)
+  assert.equal((await read({ subscription_tier: 'free', temp_pro_until: '2001-04-01' })).paid, false)
+  assert.equal((await read({ onboarding_completed: true })).onboarded, true)
+  assert.equal((await read({ has_completed_onboarding: false })).onboardingField, 'has_completed_onboarding')
+  await assert.rejects(read(null, true), /account preferences/)
+})

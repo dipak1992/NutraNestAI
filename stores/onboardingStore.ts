@@ -81,17 +81,12 @@ export const useOnboardingStore = create<OnboardingStore>((set, get) => ({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(get().data),
       })
-      // Even if the response isn't ok, we don't block the user
-      if (!res.ok) {
-        console.warn('[onboarding] submit response not ok:', res.status)
-      }
-      set({ isSubmitting: false })
+      if (!res.ok)throw new Error('Setup incomplete')
+      set({isSubmitting:false})
       return true
-    } catch (e: unknown) {
-      console.warn('[onboarding] submit error:', e)
-      // Don't block the user — return true so they can proceed
-      set({ isSubmitting: false, error: null })
-      return true
+    }catch{
+      set({isSubmitting:false,error:'We couldn’t save setup. Try again or continue and check your preferences before cooking.'})
+      return false
     }
   },
 }))

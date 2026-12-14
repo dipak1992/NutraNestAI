@@ -26,6 +26,7 @@ export function OnboardingShell({
   const router = useRouter()
   // Read step only — actions via getState() to avoid re-render subscriptions
   const step = useOnboardingStore((s) => s.step)
+  const error=useOnboardingStore(s=>s.error)
   const isSubmitting = useOnboardingStore((s) => s.isSubmitting)
 
   const stepIndex = STEPS.findIndex((s) => s.id === step)
@@ -54,13 +55,7 @@ export function OnboardingShell({
   async function handleNext() {
     if (onNext) await onNext()
     if (isLast) {
-      // Last step — submit and redirect to dashboard
-      try {
-        await useOnboardingStore.getState().submit()
-      } catch {
-        // Even if submit fails, redirect so user isn't stuck
-      }
-      router.push('/dashboard')
+      if(await useOnboardingStore.getState().submit())router.push('/dashboard')
     } else {
       useOnboardingStore.getState().next()
     }
@@ -166,6 +161,7 @@ export function OnboardingShell({
         className="sticky bottom-0 border-t border-orange-100/80 bg-white/88 px-4 py-4 backdrop-blur-xl"
         style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}
       >
+        {error&&<div role="alert" className="mx-auto mb-3 max-w-lg text-sm">{error} <button type="button" className="underline" onClick={()=>router.push('/dashboard')}>Continue without saving</button></div>}
         <div className="mx-auto max-w-lg flex items-center gap-3">
           {!isFirst && (
             <button
@@ -181,7 +177,7 @@ export function OnboardingShell({
             type="button"
             onClick={handleNext}
             disabled={!canProceed || isSubmitting}
-            className="flex-1 flex items-center justify-center gap-2 bg-[#D97757] hover:bg-[#C86646] disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium rounded-full px-5 py-3 min-h-[48px] transition-colors"
+            className="flex-1 flex items-center justify-center gap-2 bg-emerald-800 hover:bg-emerald-900 disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium rounded-full px-5 py-3 min-h-[48px] transition-colors"
           >
             {isSubmitting ? 'Saving…' : isLast ? 'Finish' : ctaLabel}
             {!isSubmitting && <ArrowRight className="w-4 h-4" />}

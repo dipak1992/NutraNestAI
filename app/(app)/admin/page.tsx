@@ -12,19 +12,9 @@ export default async function AdminPage() {
     redirect('/dashboard')
   }
 
-  const [{ data: profile }, { data: assurance }] = await Promise.all([
-    supabase
-      .from('profiles')
-      .select('role')
-      .eq('id', user.id)
-      .maybeSingle(),
-    supabase.auth.mfa.getAuthenticatorAssuranceLevel(),
-  ])
-
-  if (profile?.role !== 'admin') {
-    redirect('/dashboard')
-  }
-
+  const {data:profile}=await supabase.from('profiles').select('role').eq('id',user.id).maybeSingle()
+  if(profile?.role!=='admin')redirect('/dashboard')
+  const {data:assurance}=await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
   if (assurance?.currentLevel !== 'aal2') {
     redirect('/settings?mfa=required')
   }

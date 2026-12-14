@@ -18,7 +18,7 @@ export default async function DashboardPage() {
     getDashboardPayload(user.id, user),
     supabase
       .from('user_dietary_preferences')
-      .select('allergies, avoid_foods, eating_style')
+      .select('allergies, avoid_foods, eating_style, cuisine_love, goals')
       .eq('user_id', user.id)
       .maybeSingle(),
   ])
@@ -26,10 +26,31 @@ export default async function DashboardPage() {
   const limits: string[] = [...(prefs?.allergies ?? []), ...(prefs?.avoid_foods ?? [])]
   if (prefs?.eating_style && !['omnivore', 'custom'].includes(prefs.eating_style))
     limits.push(prefs.eating_style)
+  let size = payload.household.memberCount || 1
+  let cuisines: string[] = prefs?.cuisine_love ?? []
+  let highProtein = Boolean(prefs?.goals?.includes('high_protein'))
   let picky = false
   let incomplete = Boolean(preferences.error)
   if (payload.user.plan === 'plus') {
     try {
+      const { data: defaults, error } = await supabase
+        .from('household_preferences')
+        .select('household_size,dietary_restrictions,cuisine_preferences,family_mode_enabled')
+        .eq('user_id', user.id)
+        .maybeSingle()
+      if (error) incomplete = true
+      if (defaults) {
+        if (Number.isInteger(defaults.household_size)) size = Math.max(size, defaults.household_size)
+        picky = Boolean(defaults.family_mode_enabled)
+        if (Array.isArray(defaults.cuisine_preferences))
+          cuisines = [...cuisines, ...defaults.cuisine_preferences]
+        if (Array.isArray(defaults.dietary_restrictions))
+          for (const diet of defaults.dietary_restrictions) {
+            if (diet === 'high_protein') highProtein = true
+            else if (diet === 'mediterranean') cuisines.push(diet)
+            else if (typeof diet === 'string') limits.push(diet)
+          }
+      }
       const household = await getHouseholdForUser(supabase, user.id)
       if (household) {
         const members = await supabase
@@ -53,6 +74,14 @@ export default async function DashboardPage() {
   return (
     <NewDashboardClient
       initial={payload}
+      defaultCuisine={cuisines
+        .filter((v) => typeof v === 'string')
+        .map((v) => v.toLowerCase())
+        .find((v) =>
+          ['asian', 'italian', 'mexican', 'mediterranean', 'indian', 'american', 'nepali'].includes(v),
+        )}
+      highProtein={highProtein}
+      size={size}
       limits={Array.from(new Set(limits))}
       picky={picky}
       incomplete={incomplete}

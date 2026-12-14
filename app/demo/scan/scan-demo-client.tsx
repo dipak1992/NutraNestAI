@@ -354,7 +354,7 @@ export function ScanDemoClient() {
                 transition={{ duration: 0.3 }}
                 className="space-y-6"
               >
-                <InstantMeal compact initial={result.ingredients.map(i=>[i.quantity,i.unit,i.name].filter(Boolean).join(' '))} />
+                <InstantMeal compact initial={result.ingredients.map(i=>i.name)} />
                 {/* Detected ingredients — fully visible */}
                 <div className="rounded-2xl border border-emerald-200 dark:border-emerald-800/50 bg-white dark:bg-neutral-900 p-5">
                   <div className="flex items-center gap-2 mb-3">

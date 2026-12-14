@@ -1,21 +1,13 @@
+import { accountProfile } from '@/lib/paywall/profile'
 import type { createClient } from '@/lib/supabase/server'
-import { FREE_TONIGHT_SWIPE_LIMIT, normalizeTier } from '@/lib/paywall/config'
+import { FREE_TONIGHT_SWIPE_LIMIT } from '@/lib/paywall/config'
 
 type SupabaseClient = Awaited<ReturnType<typeof createClient>>
 
 const TONIGHT_SWAP_FEATURE_KEY = 'tonight_meal_swap'
 
 export async function isTonightSwapUnlimited(supabase: SupabaseClient, userId: string): Promise<boolean> {
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('subscription_tier, plan, temp_pro_until')
-    .eq('id', userId)
-    .maybeSingle()
-
-  const tier = normalizeTier(profile?.subscription_tier) === 'pro' ? 'pro' : normalizeTier(profile?.plan)
-  const isTempPro = !!profile?.temp_pro_until && new Date(profile.temp_pro_until) > new Date()
-
-  return tier === 'pro' || isTempPro
+  return (await accountProfile(supabase, userId)).paid
 }
 
 export async function enforceTonightSwapQuota(supabase: SupabaseClient, userId: string) {

@@ -120,7 +120,8 @@ mock.listen(3252, '127.0.0.1', async () => {
     await p.getByText('Check your email').waitFor()
     if (!inbox || inbox.origin !== base) throw Error('no local email')
     await open(inbox.pathname + inbox.search)
-    for (const width of [1280, 390, 768]) {
+    const focused = process.argv.includes('--dinner')
+    for (const width of focused ? [] : [1280, 390, 768]) {
       await p.setViewportSize({ width, height: 870 })
       for (const page of width === 1280
         ? [
@@ -200,7 +201,13 @@ mock.listen(3252, '127.0.0.1', async () => {
     for (let i = 0; i < 10 && (await widget.getByRole('button', { name: 'Next step' }).count()); i++)
       await widget.getByRole('button', { name: 'Next step' }).click()
     await widget.getByRole('button', { name: 'Finished cooking' }).click()
+    const feedback = focused ? p.waitForResponse(r => r.url() === base + '/api/signal') : null
     await widget.getByRole('button', { name: 'Remember this version' }).click()
+    if (feedback) {
+      assert.equal((await feedback).status(), 200)
+      assert.equal(data.meal_signals[0].signal, 'cooked')
+      assert.equal(data.user_preference_snapshot[0].user_id, account.id)
+    }
     await p.getByText('Saved in Household Memory.').waitFor()
     await open('/dashboard')
     await widget.getByText(/Last favorite/).waitFor()

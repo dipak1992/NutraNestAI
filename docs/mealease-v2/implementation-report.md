@@ -1,5 +1,7 @@
 # MealEase AI 2.0 · Web implementation review
 
+> Historical snapshot. See the [current pre-merge assessment](PRE_MERGE.md) for the full migration rehearsal and release decision.
+
 **GO for local product review. NO-GO for production.** The dinner journey works locally. The strongest signed-in evidence uses an in-memory service on loopback. Real account recovery, household persistence, billing, provider behavior and distributed quotas still require isolated integration tests.
 
 Reviewed the eight Phase 1 commits from 4727e6f4 through 5f97fb2b, the [product audit](product-audit.md) and [original verification](verification.md). This report covers the continuation on `feature/mealease-v2-web-transformation` through application commit 8bac78e1 and focused test 7d0ad61a. Local main remains at 4727e6f4. No publication, production data access, migration execution, pricing, license or mobile application changes.

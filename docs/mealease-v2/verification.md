@@ -1,5 +1,7 @@
 # MealEase 2.0 local verification · Phase 1
 
+> Historical snapshot. See the [current pre-merge assessment](PRE_MERGE.md) for the full migration rehearsal and release decision.
+
 For the latest results, read the [continuation report](implementation-report.md).
 
 Reviewed against main at 4727e6f4 on the local branch feature/mealease-v2-web-transformation. The application code tested ends at 46a4950d. No publication, deployment, production migrations, billing, visibility or licensing changes.

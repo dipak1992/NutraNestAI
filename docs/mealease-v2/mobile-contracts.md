@@ -46,7 +46,7 @@ Read up to three choices and handle empty results, unresolved exclusions, nextTi
 | Groceries | GET /api/grocery-list?weekStart=YYYY-MM-DD. PATCH with weekStart and dinnerItems containing name, unit, quantity and note for Plus. Legacy whole-list writes still use groceryList. Reconcile a conflict or unknown outcome before retrying. A schemaWarning means persistence is unconfirmed. |
 | Entitlements | GET /api/paywall/status. Render current access and preview days. Handle 401, 402, 429 and service failures distinctly. Checkout and portal are web flows. |
 
-## Before Expo
+## Native iOS release gate
 
 The website uses Supabase cookie sessions, an email sign-in request and a callback code exchange. A browser cookie cannot be assumed to exist in Expo. Define native redirect URLs, PKCE return handling, session refresh, secure device storage, logout and account switching in a dedicated test project. Verify how the existing routes will accept a native session while retaining web origin checks. Scope cached plans to the signed-in account and week. Test interrupted uploads, network retries, sign-out and reauthentication.
 
@@ -54,7 +54,9 @@ Keep model keys, Supabase service access, Stripe secrets, recipe generation and 
 
 ## Launch rehearsal evidence
 
-The local test project ran Supabase Auth, Postgres, PostgREST and Mailpit with a **partial** migration set. Verify the entire schema again before treating these endpoints as stable. Here is what was observed in this pass.
+**Native integration remains unverified.** The web server client in `lib/supabase/server.ts` reads Next cookies. A native client needs a supported transport, documented refresh and error contracts, and device tests before relying on these endpoints. See the [current pre-merge assessment](PRE_MERGE.md).
+
+The local rehearsal used Auth, Postgres, PostgREST and Mailpit. These are web and SDK observations.
 
 | Client operation | Result and remaining work |
 |---|---|
@@ -63,7 +65,7 @@ The local test project ran Supabase Auth, Postgres, PostgREST and Mailpit with a
 | Favorites | POST /api/content/meals returned 201 with a private meal and GET returned 200 with a meals array. The older schema stores the source inside meal_data. The list omits meal_data. Fetch a single record for cooking. |
 | First week | POST /api/start-plan/save returned 200, then 409 for the same week. GET /api/grocery-list returned the saved quantities. Check the canonical weekly JSON and normalized tables separately before enabling offline conflict resolution. |
 | Meal matching | Tested locally through the Next request and domain tests. A mock provider covered fallback. The guest browser suite substitutes the local matcher. Distributed limits, live vision and live generation are pending. The current ingredient scan can return 429 for allowance exhaustion or 502 for provider failure. |
-| Household | Direct SDK writes and reads confirmed member profiles, dietary choices and Memory on a new local database. Plus Memory and grocery actions have separate simulated tier coverage. Invites, multi-user editing and the full household preferences schema need staging verification. |
-| Billing | ClientPaywallStatus now shares the server PaywallStatus type. Free and Plus are the current customer plans. Plus maps to pro internally. Verify actual checkout and webhook changes in a Stripe sandbox before relying on updates. |
+| Household | Direct SDK writes and reads confirmed member profiles, dietary choices and Memory on a new local database. Plus Memory and grocery actions have separate simulated tier coverage. Two owners each saw only their own nine collections, including both preference tables. Invites and multi-user editing need staging verification. |
+| Billing | ClientPaywallStatus now shares the server PaywallStatus type. Free and Plus are the current customer plans. Plus maps to pro internally. Synthetic webhook events changed the local tier. Real checkout and webhook transitions still need a Stripe sandbox. |
 
 Treat store receipts, Stripe customers and future RevenueCat identities as provider-specific records. Link them to one Supabase user and resolve effective access on the backend. Define cancellation, overlapping purchases, restoration, offline expiration and refresh behavior before exposing a native entitlement API. The web plan read and preview limits are reusable. No native billing support has been implemented.

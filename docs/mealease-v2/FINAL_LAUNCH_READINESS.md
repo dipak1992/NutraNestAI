@@ -1,5 +1,7 @@
 # MealEase AI 2.0 · Launch readiness
 
+> Historical snapshot. See the [current pre-merge assessment](PRE_MERGE.md) for the full migration rehearsal and release decision.
+
 **NO-GO for production. GO for continued local review.** A real local database exposed migration and compatibility failures that simulated requests had missed. The core account and dinner flows now work against a subset of the schema. A new project still cannot be provisioned from the complete migration history.
 
 Reviewed on December 14, 2026 on `feature/mealease-v2-web-transformation`, starting at `dedf82ed`. Main stayed at `4727e6f4`. All work was local. No hosted deployment, live customer access, production migration, paid model request, Stripe operation, pricing change or license change occurred.

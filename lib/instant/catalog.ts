@@ -58,23 +58,34 @@ export function catalogDinners(
     )
     for (const item of required) {
       const qty = parseItem(item.quantity + ' amount')
-      const unit = item.unit.toLowerCase().trim()
+      // Some imports put a preparation note after a count or unit.
+      // Keep non-numeric measures visible instead of assuming a weight.
+      const unit = item.unit
+        .toLowerCase()
+        .trim()
+        .replace(/^(tbs|tbls|tblsp)\b/, 'tbsp')
+        .replace(
+          /(?:^| )(?:(?:peeled |finely )?(?:chopped|diced|sliced|crushed|minced|beaten)(?: thinly)?)$/,
+          '',
+        )
+        .replace(/^clove$/, 'cloves')
+        .trim()
       if (
         !qty.amount ||
         !/^((?:\d+ )?\d+(?:[./]\d+)?|[½¼¾])$/.test(item.quantity.trim()) ||
-        !/^(?:g|kg|oz|lbs?|cups?|tablespoons?|tbsp|teaspoons?|tsp|ml|cloves?|pieces?|large|medium|small|cans?|stalks?|pieces \([\d.]+ oz each\)|cans? \([\d.]+ oz(?: each)?\)|)$/.test(
+        !/^(?:g|kg|oz|ounces?|lbs?|cups?|pinch|handful|bunch|dash|sprigs?|slices?|leaves|whole|l|small bunch|packet|inch piece|tablespoons?|tbsp|teaspoons?|tsp|ml|cloves?|pieces?|large|medium|small|cans?|stalks?|pieces \([\d.]+ oz each\)|cans? \([\d.]+ oz(?: each)?\)|)$/.test(
           unit,
         )
       )
         break
       const normalized = parseItem('1 ' + unit + ' placeholder')
       const amount = (qty.amount * people) / m.servings
-      if (Math.abs(amount * 100 - Math.round(amount * 100)) > 0.00001) break
+      if (Math.abs(amount * 1000 - Math.round(amount * 1000)) > 0.00001) break
       needs.push(
         measure(
           item.name,
           normalized.name === 'placeholder' ? normalized.unit : unit,
-          Math.round(amount * 100) / 100,
+          Math.round(amount * 1000) / 1000,
         ),
       )
     }
@@ -107,6 +118,10 @@ export function catalogDinners(
         ? 'Check amounts against the scaled recipe.'
         : 'Your list covers all required quantities.'
     const steps = [...m.steps]
+    if (people !== m.servings)
+      steps.unshift(
+        'Use the ingredient list scaled for your table. Divide ingredients evenly across any batches.',
+      )
     if (required.length !== m.ingredients.length)
       steps.unshift('Seasoning to taste is optional. Skip any unlisted seasoning.')
     if (batches > 1)

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 
+import { useOnboardingStore } from '@/stores/onboardingStore'
 import { InstantMeal } from '@/components/instant/InstantMeal'
 import { useDashboardStore } from '@/stores/dashboardStore'
 import { useBudgetStore } from '@/stores/budgetStore'
@@ -42,6 +43,9 @@ export function NewDashboardClient({
   picky?: boolean
   incomplete?: boolean
 }) {
+  const setup = useOnboardingStore((s) => s.sessionDefaults)
+  const session = setup?.userId === initial.user.id ? setup?.data : undefined
+  const exclusions = session?.dietary.filter((v) => !['high_protein', 'mediterranean'].includes(v)) ?? []
   const hydrate = useDashboardStore((s) => s.hydrate)
   const refresh = useDashboardStore((s) => s.refresh)
   const hydrateBudget = useBudgetStore((s) => s.hydrate)
@@ -153,15 +157,27 @@ export function NewDashboardClient({
             Some preferences could not load. Check allergies and exclusions before choosing a dinner.
           </p>
         )}
+        {session && initial.user.plan === 'free' && (
+          <p className="text-sm">
+            Your setup choices apply during this visit. Review your exclusions each time you return.
+          </p>
+        )}
         <InstantMeal
-          limits={limits}
-          picky={picky}
+          limits={[...(limits ?? []), ...exclusions]}
+          picky={picky || session?.cookingGoal === 'feed_picky'}
+          startingGoal={
+            session?.cookingGoal === 'save_money'
+              ? 'budget'
+              : session?.cookingGoal === 'reduce_waste'
+                ? 'leftovers'
+                : undefined
+          }
           key={displayUser.id}
           compact
           user={displayUser.id}
-          servings={size || initial.household.memberCount || 1}
-          defaultCuisine={defaultCuisine}
-          highProtein={highProtein}
+          servings={Math.max(session?.householdSize ?? 1, size || initial.household.memberCount || 1)}
+          defaultCuisine={session?.dietary.includes('mediterranean') ? 'mediterranean' : defaultCuisine}
+          highProtein={highProtein || session?.dietary.includes('high_protein')}
         />
         {(displayTonight.recipe || hasLeftovers) && (
           <div className={displayTonight.recipe && hasLeftovers ? 'grid gap-5 lg:grid-cols-2' : 'grid gap-5'}>

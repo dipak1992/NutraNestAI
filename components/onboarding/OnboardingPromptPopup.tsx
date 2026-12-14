@@ -132,8 +132,9 @@ export function OnboardingPromptPopup() {
         body: JSON.stringify(chipsToPayload(selected)),
       })
       if(!response.ok)throw new Error('Setup incomplete')
+      const result=await response.json()
       setVisible(false)
-      toast.success('Perfect ✨ Your next meal plan just got smarter.')
+      toast.success(result.preferencesSaved?'Household preferences saved.':'Setup complete. Check preferences before choosing dinner.')
     } catch {
       toast.error('Could not save preferences. Please try again.')
     } finally {

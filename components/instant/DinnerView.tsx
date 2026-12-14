@@ -4,6 +4,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { Salad, ArrowLeft, Clock3, UsersRound, Heart, Check, ChefHat } from 'lucide-react'
 import type { Dinner } from '@/lib/instant/recommend'
+import { portionPlan } from '@/lib/instant/portions'
 import { trackEvent } from '@/lib/analytics'
 import s from './meal.module.css'
 
@@ -41,7 +42,7 @@ export function DinnerView({ dinner, options, choose, back, pass, memory, rememb
   const [step, setStep] = useState(-1)
   const [savedList, setSavedList] = useState('')
   const [saving, setSaving] = useState(false)
-  const [stored, setStored] = useState(false)
+  const [stored, setStored] = useState('')
   const [added, setAdded] = useState(false)
   const cookPanel = useRef<HTMLDivElement>(null)
   function advance(next: number) {
@@ -70,11 +71,15 @@ export function DinnerView({ dinner, options, choose, back, pass, memory, rememb
   ]
   const addedMinutes = extra ? dinner.toppingMinutes : 0
   const totalTime = meal.totalTime + addedMinutes
-  const portions = plates.reduce((sum, f) => sum + 1 - f, 0)
+  const split = portionPlan(dinner, plates, extra)
+  const portions = split.remaining.factor
   const completed = step === steps.length
   const alignment = ['center', 'left top', 'right top', 'left bottom', 'right bottom'][picture]
   const adjusted = {
     ...meal,
+    portions: plates,
+    estimatedNutrition: { kcal, protein },
+    extraEgg: extra,
     steps,
     totalTime,
     cookTime: meal.cookTime + addedMinutes,
@@ -90,11 +95,11 @@ export function DinnerView({ dinner, options, choose, back, pass, memory, rememb
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           source: 'tonight',
-          meal: { ...adjusted, portions: plates, estimatedNutrition: { kcal, protein }, extraEgg: extra },
+          meal: adjusted,
         }),
       })
       if (!response.ok) throw new Error()
-      setStored(true)
+      setStored(JSON.stringify(adjusted))
       setSavedList('Saved privately. Open Favorites to add this version to your week.')
     } catch {
       setSavedList('We couldn’t save this dinner. Check your connection and sign-in, then try again.')
@@ -106,15 +111,13 @@ export function DinnerView({ dinner, options, choose, back, pass, memory, rememb
     try {
       const { useWeeklyPlanStore } = await import('@/lib/planner/store')
       for (const n of missing)
-        useWeeklyPlanStore
-          .getState()
-          .addCustomItem({
-            name: n.name,
-            quantity: n.short,
-            unit: n.unit || 'unit',
-            category: 'other',
-            note: meal.title,
-          })
+        useWeeklyPlanStore.getState().addCustomItem({
+          name: n.name,
+          quantity: n.short,
+          unit: n.unit || 'unit',
+          category: 'other',
+          note: meal.title,
+        })
       setAdded(true)
       setSavedList('Added the missing amounts to your grocery list on this device.')
     } catch {
@@ -139,7 +142,7 @@ export function DinnerView({ dinner, options, choose, back, pass, memory, rememb
         body: JSON.stringify({
           signal: 'cooked',
           mealId: meal.id,
-          context: { cuisineType: meal.cuisineType,totalTime, separate: side, servings: meal.servings },
+          context: { cuisineType: meal.cuisineType, totalTime, separate: side, servings: meal.servings },
         }),
       })
         .then((r) => {
@@ -360,7 +363,7 @@ export function DinnerView({ dinner, options, choose, back, pass, memory, rememb
                 </>
               )}
             </small>
-            {plates.map((factor, i) => (
+            {split.plates.map(({ factor, kcal: plateKcal, protein: plateProtein }, i) => (
               <label key={i} className={s.plate}>
                 Plate {i + 1}
                 <select
@@ -373,10 +376,9 @@ export function DinnerView({ dinner, options, choose, back, pass, memory, rememb
                   <option value={0.75}>Three quarters (¾)</option>
                 </select>
                 <span>
-                  {kcal !== null && protein !== null ? (
+                  {plateKcal !== null && plateProtein !== null ? (
                     <>
-                      ~{Math.round(kcal * factor + (i === 0 && extra ? 72 : 0))} kcal ·{' '}
-                      {Math.round((protein * factor + (i === 0 && extra ? 6.3 : 0)) * 10) / 10} g protein
+                      ~{Math.round(plateKcal)} kcal · {Math.round(plateProtein * 10) / 10} g protein
                     </>
                   ) : (
                     factor + ' serving'
@@ -384,6 +386,18 @@ export function DinnerView({ dinner, options, choose, back, pass, memory, rememb
                 </span>
               </label>
             ))}
+            <details>
+              <summary>Ingredient shares by plate</summary>
+              <small>Approximate shares of the original ingredients, before cooking.</small>
+              {split.plates.map((plate, i) => (
+                <p key={i}>
+                  <strong>Plate {i + 1}</strong> ·{' '}
+                  {plate.ingredients
+                    .map((n) => [Number(n.amount.toFixed(3)), n.unit, n.name].filter(Boolean).join(' '))
+                    .join(', ')}
+                </p>
+              ))}
+            </details>
             {plates.some((f) => f < 1) && (
               <small>
                 Set aside {portions} {portions === 1 ? 'serving' : 'servings'} for later.
@@ -424,7 +438,7 @@ export function DinnerView({ dinner, options, choose, back, pass, memory, rememb
           )}
           {user && (
             <div className={s.row}>
-              {stored ? (
+              {stored === JSON.stringify(adjusted) ? (
                 <Link href="/saved" className={s.link}>
                   Open Favorites
                 </Link>

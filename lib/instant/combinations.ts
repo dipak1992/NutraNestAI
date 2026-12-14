@@ -4,7 +4,16 @@ import type { Recipe, Food } from './recommend'
 
 // The model composes a recipe using known food IDs. Quantities, timings,
 // nutrition and cooking instructions are compiled locally for every source.
-const bases = ['beans', 'lentils', 'tofu', 'chickpeas'] as const
+const bases = [
+  'chickenLeftover',
+  'lentilsCooked',
+  'beansCooked',
+  'chickpeasCooked',
+  'beans',
+  'lentils',
+  'tofu',
+  'chickpeas',
+] as const
 const vegetables = [
   'carrot',
   'pepper',
@@ -28,6 +37,10 @@ export const composition = z
 export type Composition = z.infer<typeof composition>
 type FoodTable = Record<Food, readonly [string, string, number, number]>
 const portions = {
+  chickenLeftover: 120,
+  lentilsCooked: 1,
+  beansCooked: 1,
+  chickpeasCooked: 1,
   beans: 1,
   lentils: 1,
   tofu: 150,
@@ -64,6 +77,8 @@ export function combinations(entries: string[], foods: FoodTable, proposal?: Com
       return
     const cold = method === 'salad',
       tray = method === 'tray'
+    const leftovers = foods[base][0].startsWith('cooked ')
+    if (leftovers && method !== 'skillet') return
     if (
       cold &&
       (base === 'tofu' ||
@@ -98,7 +113,11 @@ export function combinations(entries: string[], foods: FoodTable, proposal?: Com
       heat: cold ? 0 : tray ? 35 : 12,
       first:
         (tray ? 'Preheat the oven to 425°F (220°C). ' : '') +
-        (base === 'tofu' ? 'Drain and cube the tofu. ' : 'Drain and rinse the ' + protein + '. ') +
+        (leftovers
+          ? 'Use only properly refrigerated leftovers. Break apart large pieces. '
+          : base === 'tofu'
+            ? 'Drain and cube the tofu. '
+            : 'Drain and rinse the ' + protein + '. ') +
         'Wash fresh produce, drain canned vegetables and finely slice the ' +
         produce +
         '.',

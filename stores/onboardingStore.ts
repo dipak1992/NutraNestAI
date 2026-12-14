@@ -23,6 +23,7 @@ type OnboardingData = {
 }
 
 type OnboardingStore = {
+  sessionDefaults?: { userId: string; data: OnboardingData }
   step: StepId
   data: OnboardingData
   isSubmitting: boolean
@@ -81,11 +82,18 @@ export const useOnboardingStore = create<OnboardingStore>((set, get) => ({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(get().data),
       })
-      if (!res.ok)throw new Error('Setup incomplete')
-      set({isSubmitting:false})
+      if (!res.ok) throw new Error('Setup incomplete')
+      const result = await res.json()
+      set({
+        isSubmitting: false,
+        sessionDefaults: result.userId ? { userId: result.userId, data: get().data } : undefined,
+      })
       return true
-    }catch{
-      set({isSubmitting:false,error:'We couldn’t save setup. Try again or continue and check your preferences before cooking.'})
+    } catch {
+      set({
+        isSubmitting: false,
+        error: 'We couldn’t save setup. Try again or continue and check your preferences before cooking.',
+      })
       return false
     }
   },

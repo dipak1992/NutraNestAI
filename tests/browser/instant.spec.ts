@@ -111,3 +111,54 @@ test('guest pantry mode filters the sample and keeps corrections', async ({ page
   await page.getByRole('button', { name: 'Find my dinner' }).click()
   await expect(page.getByRole('heading', { name: 'Spinach & cheddar omelette' })).toBeVisible()
 })
+
+test('uncertain photo counts do not turn into confirmed stock', async ({ page }) => {
+  await page.route('**/api/scan/demo', (r) =>
+    r.fulfill({
+      json: {
+        ingredients: [
+          { name: 'tofu', confidence: 0.4, estimate: '500 g' },
+          { name: 'broccoli', confidence: 0.9, estimate: '500 g' },
+        ],
+      },
+    }),
+  )
+  await page.goto('/start')
+  await page.getByRole('button', { name: 'Scan ingredients' }).click()
+  await page
+    .getByLabel('Upload ingredients')
+    .setInputFiles({ name: 'fixture.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('fixture') })
+  await expect(page.getByText('Check name · about 500 g')).toBeVisible()
+  await page.getByLabel('Maximum time').selectOption('30')
+  await page.getByRole('button', { name: 'Find my dinner' }).click()
+  await expect(page.getByText('Check available quantity')).toBeVisible()
+  await expect(page.getByRole('heading', { name: /Tofu .*broccoli skillet/ })).toBeVisible()
+  await expect(page.getByText('Check amount', { exact: true })).toHaveCount(2)
+})
+
+test('ingredient portions remain visible through a no-cook family dinner', async ({ page }) => {
+  await page.goto('/start')
+  await page
+    .getByLabel('What’s in your kitchen?')
+    .fill('2 cups canned black beans, 1 avocado, 2 tomatoes. For 2 people.')
+  await page.getByRole('button', { name: 'Review ingredients' }).click()
+  await page.getByRole('button', { name: 'Preferences' }).click()
+  await page.getByLabel('Kitchen equipment').selectOption('none')
+  await page.getByRole('button', { name: 'Find my dinner' }).click()
+  await expect(page.getByText('Ready to cook', { exact: true })).toBeVisible()
+  await page.getByLabel('Portion for plate 1').selectOption('0.75')
+  await page.getByText('Ingredient shares by plate').click()
+  await expect(page.getByText(/0.75 cup canned black beans/)).toBeVisible()
+  await page.getByRole('button', { name: 'Cook this' }).click()
+  await expect(page.getByText(/Step 1 of/)).toBeVisible()
+})
+
+test('failed sign-in request can retry without a false success', async ({ page }) => {
+  await page.route('**/api/auth/otp', (r) => r.fulfill({ status: 503, json: {} }))
+  await page.goto('/login')
+  await page.getByLabel('Email address').fill('test@example.invalid')
+  await page.getByRole('button', { name: 'Send magic link' }).click()
+  await expect(page.getByText(/couldn’t request a link/)).toBeVisible()
+  await expect(page.getByText('Check your email', { exact: true })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Send magic link' })).toBeEnabled()
+})

@@ -26,6 +26,7 @@ type Props = {
   user?: string
   defaultCuisine?: string
   highProtein?: boolean
+  startingGoal?: string
   servings?: number
   initial?: string[]
   limits?: string[]
@@ -55,6 +56,7 @@ export function InstantMeal({
   servings = 3,
   defaultCuisine = '',
   highProtein = false,
+  startingGoal,
   initial = [],
   limits = [],
   compact = false,
@@ -73,7 +75,7 @@ export function InstantMeal({
   const [cuisine, setCuisine] = useState(defaultCuisine)
   const [ai, setAi] = useState(false)
   const [estimates, setEstimates] = useState<Record<string, string>>({})
-  const [goal, setGoal] = useState(highProtein ? 'protein' : picky ? 'picky' : 'quick')
+  const [goal, setGoal] = useState(startingGoal ?? (highProtein ? 'protein' : picky ? 'picky' : 'quick'))
   const [showOptions, setShowOptions] = useState(false)
   const [stock, setStock] = useState<Stock[]>([])
   const [priority, setPriority] = useState<string[]>([])
@@ -307,6 +309,7 @@ export function InstantMeal({
       'Matching your ingredients…',
     )
     if (!res) return
+    if (ai) setAi(false)
     if (res.notice) announce(res.notice)
     setResult(res)
     setIndex(0)

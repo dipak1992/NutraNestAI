@@ -188,3 +188,29 @@ test('profile variants distinguish Plus, temporary access, old onboarding fields
   assert.equal((await read({ has_completed_onboarding: false })).onboardingField, 'has_completed_onboarding')
   await assert.rejects(read(null, true), /account preferences/)
 })
+
+import { portionPlan } from '@/lib/instant/portions'
+test('portions, nutrition and reserved shares account for the entire batch plus one topping', () => {
+  const d = recommend(['5 eggs', '60g spinach', '50g cheddar'], opts).choices[0]
+  const { plates, remaining } = portionPlan(d, [0.75, 1], true)
+  const all = [...plates, remaining]
+  assert.equal(remaining.factor, 0.25)
+  assert.equal(
+    all.reduce((total, p) => total + p.kcal!, 0),
+    d.kcal! * 2 + 72,
+  )
+  assert.equal(
+    all.reduce((total, p) => total + p.ingredients.find((i) => i.name === 'fresh spinach')!.amount, 0),
+    60,
+  )
+  assert.throws(() => portionPlan(d, [1, 1.5], true))
+})
+test('leftover chicken is distinct from raw, respects exclusions and needs reheating', () => {
+  const items = ['240g cooked chicken breast', '2 carrots', '2 cups cooked rice']
+  const [d] = recommend(items, opts).choices
+  assert.ok(d.meal.steps.some((s) => s.includes('165°F')))
+  assert.ok(d.needs.every((n) => n.status === 'have'))
+  assert.equal(recommend(items, { ...opts, avoid: ['vegetarian'] }).choices.length, 0)
+  assert.equal(recommend(items, { ...opts, avoid: ['chicken breast'] }).choices.length, 0)
+  assert.equal(recommend(items, { ...opts, equipment: 'none' }).choices.length, 0)
+})

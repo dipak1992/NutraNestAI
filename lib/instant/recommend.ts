@@ -5,6 +5,10 @@ import type { SmartMealResult } from '@/lib/engine/types'
 import { catalogDinners } from './catalog'
 import { combinations, type Composition } from './combinations'
 export const foods = {
+  chickenLeftover: ['cooked chicken breast', 'g', 1.65, 0.31],
+  lentilsCooked: ['cooked lentils', 'cup', 230, 18],
+  beansCooked: ['cooked black beans', 'cup', 220, 14],
+  chickpeasCooked: ['cooked chickpeas', 'cup', 260, 14],
   tofu: ['tofu', 'g', 0.85, 0.09],
   beans: ['canned black beans', 'cup', 220, 14],
   lentils: ['canned lentils', 'cup', 230, 18],
@@ -158,6 +162,7 @@ function measure(entries: string[], name: string, unit: string, required: number
     const item = parseItem(raw)
     if (!sameFood(raw, name) || item.amount === 0 || !Number.isFinite(item.amount ?? 0)) continue
     if (name === 'canned chickpeas' && /\b(?:raw|dry|dried|uncooked)\b/i.test(raw)) continue
+    if (name.startsWith('canned ') && ['raw', 'dry'].includes(item.state)) continue
     if (item.state === 'frozen' && name !== 'peas') continue
     if (item.amount === null || (name === 'canned chickpeas' && !raw.toLowerCase().includes('canned'))) {
       uncertain = true
@@ -170,7 +175,7 @@ function measure(entries: string[], name: string, unit: string, required: number
     else if (unit === 'tbsp' && item.unit === 'tsp') total += item.amount / 3
     else uncertain = true
   }
-  const short = Math.ceil(Math.max(0, required - total) * 100) / 100
+  const short = Math.ceil(Math.max(0, required - total - 1e-9) * 100) / 100
   return {
     name,
     unit,
@@ -182,6 +187,8 @@ function measure(entries: string[], name: string, unit: string, required: number
 
 const excluded = new Map<string, Food[]>([
   ['oil', ['oil', 'canola']],
+  ['black beans', ['beans', 'beansCooked']],
+  ['lentils', ['lentils', 'lentilsCooked']],
   ['vegetarian', ['chicken']],
   ['pescatarian', ['chicken']],
   ['vegan', ['chicken', 'egg', 'cheese', 'pasta']],
@@ -226,6 +233,10 @@ export function recommend(entries: string[], options: Options, proposal?: Compos
     if (!matches.length && !excluded.has(key)) unresolved.push(raw)
     for (const f of matches) banned.add(f)
   }
+  if (banned.has('chicken')) banned.add('chickenLeftover')
+  if (banned.has('lentils')) banned.add('lentilsCooked')
+  if (banned.has('beans')) banned.add('beansCooked')
+  if (banned.has('chickpeas')) banned.add('chickpeasCooked')
   const choices: Dinner[] = []
   let nextTime: number | undefined
   let nextShopping: string[] | undefined

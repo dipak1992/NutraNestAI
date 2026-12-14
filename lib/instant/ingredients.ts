@@ -1,6 +1,15 @@
 const aliases = new Map(
   Object.entries({
     eggs: 'egg',
+    aubergine: 'eggplant',
+    aubergines: 'eggplant',
+    eggplants: 'eggplant',
+    'sweet potatoes': 'sweet potato',
+    'spring onions': 'green onion',
+    'green onions': 'green onion',
+    lemons: 'lemon',
+    limes: 'lime',
+    'minced beef': 'ground beef',
     'penne pasta': 'pasta',
     'pasta penne': 'pasta',
     'firm tofu': 'tofu',
@@ -47,6 +56,10 @@ const aliases = new Map(
 const units = new Map(
   Object.entries({
     cups: 'cup',
+    clove: 'cloves',
+    tbs: 'tbsp',
+    tbls: 'tbsp',
+    tblsp: 'tbsp',
     tablespoons: 'tbsp',
     tablespoon: 'tbsp',
     teaspoons: 'tsp',
@@ -86,13 +99,14 @@ export function parseItem(input: string) {
     amount = d ? Number(match[1] ?? 0) + n / d : null
     value = value.slice(match[0].length).trim()
     const measure = value.match(
-      /^(cups?|tbsp|tablespoons?|tsp|teaspoons?|g|grams?|kg|kilograms?|oz|ounces?|lbs?|pounds?|ml|pieces?|whole|each)\b\s*(?:of )?/,
+      /^(cups?|cloves?|pinch|handful|sprigs?|bunch|slices?|dash|stalks?|tbs|tbls|tblsp|tbsp|tablespoons?|tsp|teaspoons?|g|grams?|kg|kilograms?|oz|ounces?|lbs?|pounds?|ml|pieces?|whole|each)\b\s*(?:of )?/,
     )
     if (measure) {
       unit = units.get(measure[1]) ?? measure[1]
       value = value.slice(measure[0].length)
     }
   }
+  value = value.replace(/^leftover cooked /, 'cooked ')
   const state = value.match(/\b(cooked|uncooked|dry|raw|frozen|fresh)\b/)?.[1] ?? ''
   const plain = value
     .replace(/\b(cooked|uncooked|dry|raw|frozen|fresh|chopped|diced|sliced|shredded|grated)\b/g, ' ')

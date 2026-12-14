@@ -24,7 +24,7 @@ type Props = {
   isPlusMember: boolean
 }
 
-export function LeftoversClient({ initialLeftovers, initialInsights, isPlusMember }: Props) {
+export function LeftoversClient({ initialLeftovers, initialInsights }: Props) {
   const hydrate = useLeftoversStore((s) => s.hydrate)
   const hydrated = useLeftoversStore((s) => s.hydrated)
   const filter = useLeftoversStore((s) => s.filter)
@@ -135,7 +135,7 @@ export function LeftoversClient({ initialLeftovers, initialInsights, isPlusMembe
       </div>
 
       {/* Detail modal */}
-      <LeftoverModal isPlusMember={isPlusMember} />
+      <LeftoverModal />
     </div>
   )
 }

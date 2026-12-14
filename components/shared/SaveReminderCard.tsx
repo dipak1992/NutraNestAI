@@ -1,6 +1,8 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useStoredFlag } from '@/lib/hooks/use-stored-flag'
+
+import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Bookmark, Bell, X } from 'lucide-react'
 import { toast } from 'sonner'
@@ -27,22 +29,11 @@ export function SaveReminderCard({
   onSave,
   onRemind,
 }: SaveReminderCardProps) {
-  const [dismissed, setDismissed] = useState(true) // start hidden, reveal after check
+
   const [saved, setSaved] = useState(false)
   const [reminded, setReminded] = useState(false)
 
-  const storageKey = `saveReminderDismissed_${mealId}`
-
-  useEffect(() => {
-    // Check sessionStorage to see if already dismissed for this meal
-    const wasDismissed = sessionStorage.getItem(storageKey)
-    setDismissed(!!wasDismissed)
-  }, [storageKey])
-
-  const handleDismiss = () => {
-    sessionStorage.setItem(storageKey, '1')
-    setDismissed(true)
-  }
+  const [dismissed, handleDismiss] = useStoredFlag('sessionStorage', `saveReminderDismissed_${mealId}`)
 
   const handleSave = async () => {
     try {
@@ -179,20 +170,10 @@ export function SaveReminderCard({
 // ── Weekly Reminder Nudge (simpler variant for dashboard) ─────────────────────
 
 export function WeeklyReminderNudge() {
-  const [dismissed, setDismissed] = useState(true)
+
   const [reminded, setReminded] = useState(false)
 
-  const storageKey = 'weeklyReminderNudgeDismissed'
-
-  useEffect(() => {
-    const wasDismissed = sessionStorage.getItem(storageKey)
-    setDismissed(!!wasDismissed)
-  }, [])
-
-  const handleDismiss = () => {
-    sessionStorage.setItem(storageKey, '1')
-    setDismissed(true)
-  }
+  const [dismissed, handleDismiss] = useStoredFlag('sessionStorage', 'weeklyReminderNudgeDismissed')
 
   const handleRemind = () => {
     const reminders = JSON.parse(localStorage.getItem('weeklyReminders') || '[]')

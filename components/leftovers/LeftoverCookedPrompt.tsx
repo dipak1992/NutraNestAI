@@ -1,5 +1,7 @@
 'use client'
 
+import Image from 'next/image'
+
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { X, Minus, Plus, Check } from 'lucide-react'
@@ -108,7 +110,7 @@ export function LeftoverCookedPrompt() {
 
                   <div className="flex items-center gap-3">
                     {data.recipeImage ? (
-                      <img
+                      <Image unoptimized width={56} height={56}
                         src={data.recipeImage}
                         alt={data.recipeName}
                         className="h-14 w-14 rounded-xl object-cover"

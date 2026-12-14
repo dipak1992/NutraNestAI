@@ -279,7 +279,7 @@ export function applyCrossFeatureFilter<T extends { name: string; tags?: string[
 
   const filtered = pool.filter((meal) => {
     const nameLower = meal.name.toLowerCase()
-    const fullText = [meal.name, ...(meal.tags || []), ...(meal.keyIngredients || [])].join(' ').toLowerCase()
+
 
     // Hard filter: don't repeat exact meals from this week
     if (avoidLower.some((avoid) => nameLower.includes(avoid) || avoid.includes(nameLower))) {

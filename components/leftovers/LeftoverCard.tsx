@@ -1,5 +1,7 @@
 'use client'
 
+import Image from 'next/image'
+
 import { motion } from 'framer-motion'
 import { Clock, ChevronRight } from 'lucide-react'
 import type { Leftover, Urgency } from '@/lib/leftovers/types'
@@ -51,7 +53,7 @@ function CompactCard({ leftover }: { leftover: Leftover }) {
       {/* Image / placeholder */}
       <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-orange-50">
         {leftover.image ? (
-          <img src={leftover.image} alt={leftover.name} className="h-full w-full object-cover" />
+          <Image unoptimized fill src={leftover.image} alt={leftover.name} className="h-full w-full object-cover" />
         ) : (
           <div className="flex h-full w-full items-center justify-center text-xl">🍱</div>
         )}
@@ -116,7 +118,7 @@ function GridCard({ leftover }: { leftover: Leftover }) {
       {/* Image */}
       <div className="relative h-28 w-full overflow-hidden bg-orange-50">
         {leftover.image ? (
-          <img
+          <Image unoptimized fill
             src={leftover.image}
             alt={leftover.name}
             className="h-full w-full object-cover transition-all duration-500"

@@ -68,7 +68,7 @@ export function BudgetClient({ initial }: { initial: BudgetPayload }) {
     if (tab === 'swaps' && swaps.length === 0) {
       fetchSwaps()
     }
-  }, [tab])
+  }, [tab, swaps.length])
 
   if (!hydrated) return null
 

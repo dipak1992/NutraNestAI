@@ -1,6 +1,8 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import Image from 'next/image'
+
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { useRouter } from 'next/navigation'
 import { ArrowLeft, Clock, ChefHat, Users, ShieldCheck, ShoppingCart } from 'lucide-react'
 import { toast } from 'sonner'
@@ -58,34 +60,33 @@ function MemberVariation({ variation }: { variation: SmartVariation }) {
   )
 }
 
+const subscribe = () => () => {}
+
 export default function TonightRecipePage() {
+  const hydrated = useSyncExternalStore(subscribe, () => true, () => false)
+  return hydrated ? <StoredRecipe /> : <div role="status">Loading recipe…</div>
+}
+
+function StoredRecipe() {
   const router = useRouter()
-  const [meal, setMeal] = useState<SmartMealResult | null>(null)
+  const [meal] = useState<SmartMealResult | null>(() => {
+    try {
+      return JSON.parse(sessionStorage.getItem('tonight-meal') ?? 'null')
+    } catch {
+      return null
+    }
+  })
   const [imgFailed, setImgFailed] = useState(false)
-  const [source, setSource] = useState<MealPillar>('tonight')
-  const [showCookMode, setShowCookMode] = useState(false)
+  const [source] = useState(() => (meal && sessionStorage.getItem('recipe-source') || 'tonight') as MealPillar)
+  const [showCookMode, setShowCookMode] = useState(() => !!meal && sessionStorage.getItem('recipe-open-cook') === 'true')
   const [paywallOpen, setPaywallOpen] = useState(false)
   const { status } = usePaywallStatus()
   const addCustomItem = useWeeklyPlanStore((s) => s.addCustomItem)
 
   useEffect(() => {
-    const raw = sessionStorage.getItem('tonight-meal')
-    if (raw) {
-      try {
-        setMeal(JSON.parse(raw) as SmartMealResult)
-        const storedSource = sessionStorage.getItem('recipe-source') as MealPillar | null
-        if (storedSource) setSource(storedSource)
-        if (sessionStorage.getItem('recipe-open-cook') === 'true') {
-          sessionStorage.removeItem('recipe-open-cook')
-          setShowCookMode(true)
-        }
-      } catch {
-        router.replace('/tonight')
-      }
-    } else {
-      router.replace('/tonight')
-    }
-  }, [router])
+    if (!meal) router.replace('/tonight')
+    else if (showCookMode) sessionStorage.removeItem('recipe-open-cook')
+  }, [meal, router, showCookMode])
 
   if (!meal) {
     return (
@@ -209,7 +210,7 @@ export default function TonightRecipePage() {
         {/* Meal image */}
         <div className="relative w-full h-64 rounded-2xl overflow-hidden mb-8">
           {meal.imageUrl && !imgFailed ? (
-            <img
+            <Image unoptimized fill
               src={meal.imageUrl}
               alt={meal.title}
               className="w-full h-full object-cover"

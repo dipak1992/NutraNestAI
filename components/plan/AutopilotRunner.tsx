@@ -368,7 +368,6 @@ export function AutopilotRunner() {
 
 function SummaryStat({
   icon: Icon,
-  label,
   value,
   detail,
 }: {

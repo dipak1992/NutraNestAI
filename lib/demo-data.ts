@@ -10,7 +10,6 @@ import type { AIGeneratedPlan } from '@/types';
 // ─────────────────────────────────────────────────────────────
 
 // Demo data uses legacy member_variation fields — cast to satisfy strict type check
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const DEMO_WEEKLY_PLAN: AIGeneratedPlan = ({
   week_start: '2025-01-20',
   week_end: '2025-01-26',

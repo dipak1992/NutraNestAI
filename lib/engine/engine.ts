@@ -440,17 +440,6 @@ function assembleMeal(
     effectiveTagline = `${meal.tagline} — simplified for you`
   }
 
-  // ── Apply simplified swaps to ingredients for low energy ──
-
-  let effectiveIngredients = meal.ingredients
-  if (request.lowEnergy && meal.simplifiedSwaps?.length) {
-    effectiveIngredients = meal.ingredients.filter(i => {
-      return !meal.simplifiedSwaps!.some(swap =>
-        swap.from.toLowerCase().includes(i.name.toLowerCase())
-      )
-    })
-  }
-
   // ── Variations ────────────────────────────────────────────
 
   const variations = buildVariations(meal, request)

@@ -162,3 +162,20 @@ test('failed sign-in request can retry without a false success', async ({ page }
   await expect(page.getByText('Check your email', { exact: true })).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Send magic link' })).toBeEnabled()
 })
+
+test('sample ingredients are keyboard editable and fit narrow screens and tablets', async ({ page }) => {
+  await page.goto('/')
+  const sample = page.getByRole('button', { name: /Try with sample ingredients/ })
+  await sample.focus()
+  await page.keyboard.press('Enter')
+  const edit = page.locator('button[aria-describedby*="-edit-"]').first()
+  await expect(edit).toHaveAccessibleDescription(/Edit ingredient/)
+  for (const width of [320, 768, 1280]) {
+    await page.setViewportSize({ width, height: 820 })
+    await expect(edit).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+  }
+  await edit.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('input:focus')).toHaveCount(1)
+})

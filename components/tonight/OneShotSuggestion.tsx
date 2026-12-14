@@ -1,5 +1,7 @@
 'use client'
 
+import Image from 'next/image'
+
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -271,7 +273,7 @@ export function OneShotSuggestion({ mode = 'tonight', title }: Props) {
               {/* Meal image */}
               <div className="relative w-full h-48 overflow-hidden">
                 {meal.imageUrl ? (
-                  <img
+                  <Image unoptimized fill
                     src={meal.imageUrl}
                     alt={meal.title}
                     className="w-full h-full object-cover"

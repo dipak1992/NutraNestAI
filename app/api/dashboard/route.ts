@@ -332,7 +332,7 @@ async function loadPersistedAutonomousActions(
 
     if (error) return []
 
-    return (data ?? []).map((row: any) => ({
+    return (data ?? []).map((row: Record<string, unknown>) => ({
       id: String(row.id),
       actionType: row.action_type as AutonomousAction['actionType'],
       title: String(row.title ?? 'Review autonomous action'),
@@ -499,7 +499,7 @@ async function loadPantrySignals(userId: string): Promise<PantrySignal[]> {
       .limit(30)
 
     if (error) return []
-    return (data ?? []).map((item: any) => ({
+    return (data ?? []).map((item: Record<string, unknown>) => ({
       id: String(item.id),
       name: String(item.name ?? 'pantry item'),
       quantity: Number(item.quantity ?? 1) || 0,

@@ -338,8 +338,8 @@ function TonightPageInner() {
   const [userInput, setUserInput] = useState('')
   const [inputSubmitted, setInputSubmitted] = useState(false)
   const { status, loading: paywallLoading } = usePaywallStatus()
-  const [swipesUsed, setSwipesUsed] = useState(0)
-  const [guestSwipesUsed, setGuestSwipesUsed] = useState(0)
+  const [swipesUsed, setSwipesUsed] = useState(readSwipeCount)
+  const [guestSwipesUsed, setGuestSwipesUsed] = useState(readGuestSwipeCount)
   const [paywallOpen, setPaywallOpen] = useState(false)
   const [meal, setMeal] = useState<SmartMealResult | null>(null)
   const seenIdsRef = useRef<string[]>([])
@@ -354,50 +354,52 @@ function TonightPageInner() {
       const stored = sessionStorage.getItem('tonight-seen-ids')
       if (stored) seenIdsRef.current = JSON.parse(stored)
     } catch {}
-    setSwipesUsed(readSwipeCount())
-    setGuestSwipesUsed(readGuestSwipeCount())
   }, [])
 
-  const fetchMeal = useCallback(async (ingredientText?: string, countsAsTonightSwap = false) => {
-    setLoading(true)
-    setAuthRequired(false)
+  const loadMeal = useCallback(async (ingredientText?: string, countsAsTonightSwap = false, signal?: AbortSignal) => {
+    const isGuest = !status.isAuthenticated
+
+    if (isGuest) {
+      return fetch('/api/guest-meal', {
+        signal,
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ excludeIds: seenIdsRef.current }),
+      })
+    } else {
+      const boosts = getBoosts()
+      const body: Record<string, unknown> = {
+        household: { adultsCount: 2, kidsCount: 1, toddlersCount: 0, babiesCount: 0 },
+        lowEnergy: mode === 'tired',
+        maxCookTime: mode === 'quick' ? 30 : mode === 'tired' ? 20 : undefined,
+        excludeIds: seenIdsRef.current,
+        mode: countsAsTonightSwap ? 'tonight-swap' : 'tonight',
+        ...(boosts ? { learnedBoosts: boosts } : {}),
+      }
+      if (mode === 'pantry' && ingredientText) {
+        body.pantryItems = ingredientText.split(',').map((s: string) => s.trim()).filter(Boolean)
+      }
+      if (mode === 'inspiration' && ingredientText) {
+        body.inspirationMeal = ingredientText
+      }
+      return fetch('/api/smart-meal', {
+        signal,
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      })
+    }
+
+  }, [mode, getBoosts, status.isAuthenticated])
+
+  const requestMeal = useCallback((ingredientText?: string, countsAsTonightSwap = false, signal?: AbortSignal) => {
     animationDoneRef.current = false
     fetchPendingRef.current = true
-    try {
-      const isGuest = !status.isAuthenticated
-
-      let res: Response
-      if (isGuest) {
-        res = await fetch('/api/guest-meal', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ excludeIds: seenIdsRef.current }),
-        })
-      } else {
-        const boosts = getBoosts()
-        const body: Record<string, unknown> = {
-          household: { adultsCount: 2, kidsCount: 1, toddlersCount: 0, babiesCount: 0 },
-          lowEnergy: mode === 'tired',
-          maxCookTime: mode === 'quick' ? 30 : mode === 'tired' ? 20 : undefined,
-          excludeIds: seenIdsRef.current,
-          mode: countsAsTonightSwap ? 'tonight-swap' : 'tonight',
-          ...(boosts ? { learnedBoosts: boosts } : {}),
-        }
-        if (mode === 'pantry' && ingredientText) {
-          body.pantryItems = ingredientText.split(',').map((s: string) => s.trim()).filter(Boolean)
-        }
-        if (mode === 'inspiration' && ingredientText) {
-          body.inspirationMeal = ingredientText
-        }
-        res = await fetch('/api/smart-meal', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-        })
-      }
-
+    return loadMeal(ingredientText, countsAsTonightSwap, signal).then(async res => {
+      if (signal?.aborted) return
       if (res.ok) {
         const data = await res.json() as SmartMealResult
+        if (signal?.aborted) return
         setMeal(data)
         seenIdsRef.current = [...seenIdsRef.current, data.id]
         try { sessionStorage.setItem('tonight-seen-ids', JSON.stringify(seenIdsRef.current)) } catch {}
@@ -410,18 +412,26 @@ function TonightPageInner() {
           setPaywallOpen(true)
         }
       }
-    } catch {
+    }).catch(() => {
+      if (signal?.aborted) return
       fetchPendingRef.current = false
       setLoading(false)
-    }
-  }, [mode, getBoosts, status.isAuthenticated])
+    })
+  }, [loadMeal])
+
+  const fetchMeal = useCallback((ingredientText?: string, countsAsTonightSwap = false) => {
+    setLoading(true)
+    setAuthRequired(false)
+    return requestMeal(ingredientText, countsAsTonightSwap)
+  }, [requestMeal])
 
   // Fetch once auth state is known and mode doesn't need text input
   useEffect(() => {
-    if (!needsInput && !paywallLoading) {
-      fetchMeal()
-    }
-  }, [mode, needsInput, paywallLoading, status.isAuthenticated]) // eslint-disable-line react-hooks/exhaustive-deps
+    if (needsInput || paywallLoading) return
+    const controller = new AbortController()
+    void requestMeal(undefined, false, controller.signal)
+    return () => controller.abort()
+  }, [needsInput, paywallLoading, requestMeal])
 
   const handleInputSubmit = useCallback((value: string) => {
     setUserInput(value)

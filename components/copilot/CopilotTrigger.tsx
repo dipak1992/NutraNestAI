@@ -1,31 +1,17 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useStoredFlag } from '@/lib/hooks/use-stored-flag'
+
 import { motion, AnimatePresence } from 'framer-motion'
 import { Sparkles } from 'lucide-react'
 import { useCopilotStore } from '@/stores/copilotStore'
 
 export function CopilotTrigger() {
   const { state, open, peek, close } = useCopilotStore()
-  const [hasSeenPulse, setHasSeenPulse] = useState(false)
-
-  // Show pulse animation on first visit
-  useEffect(() => {
-    const seen = localStorage.getItem('copilot-pulse-seen')
-    if (!seen) {
-      setHasSeenPulse(false)
-    } else {
-      setHasSeenPulse(true)
-    }
-  }, [])
+  const [hasSeenPulse, markSeen] = useStoredFlag('localStorage', 'copilot-pulse-seen')
 
   const handleTap = () => {
-    // Mark pulse as seen
-    if (!hasSeenPulse) {
-      localStorage.setItem('copilot-pulse-seen', '1')
-      setHasSeenPulse(true)
-    }
-
+    if (!hasSeenPulse) markSeen()
     if (state === 'collapsed') {
       peek()
     } else if (state === 'peek') {

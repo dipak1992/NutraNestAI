@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import Image from 'next/image'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import {
   ArrowRight,
   Camera,
@@ -70,6 +70,7 @@ export function InstantMeal({
 }: Props) {
   const features = getFeatures(paid ? 'pro' : 'free')
   const key = 'mealease:dinner:v1:' + (user ?? 'guest')
+  const ingredientId = useId()
   const [memory, setMemory] = useState<Memory | null>(favorite ?? null)
   const [text, setText] = useState('')
   const [items, updateItems] = useState(() => unique(initial))
@@ -543,11 +544,14 @@ export function InstantMeal({
                         <span className={s.chip} key={i}>
                           <button
                             aria-label={item}
-                            aria-description={estimates[item] || 'Edit ingredient'}
+                            aria-describedby={`${ingredientId}-edit-${i}`}
                             onClick={() => setEdit(i)}
                           >
                             {item}
-                            {estimates[item] && <small>{estimates[item]}</small>}
+                            <span id={`${ingredientId}-edit-${i}`}>
+                              <span className="sr-only">Edit ingredient </span>
+                              {estimates[item] && <small>{estimates[item]}</small>}
+                            </span>
                           </button>
                           <button
                             aria-label={'Remove ' + item}

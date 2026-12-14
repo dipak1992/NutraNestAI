@@ -101,7 +101,7 @@ export const POST = withErrorHandler('pantry/vision/v2', async (req: Request) =>
     const parsed = JSON.parse(cleaned)
     
     // Validate and normalize
-    const sanitize = (arr: any[]): string[] =>
+    const sanitize = (arr: unknown[]): string[] =>
       (Array.isArray(arr) ? arr : [])
         .filter((i): i is string => typeof i === 'string' && i.length > 0)
         .map(i => cleanText(i.toLowerCase(), 100))

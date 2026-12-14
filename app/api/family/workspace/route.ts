@@ -60,8 +60,8 @@ export async function GET(req: Request) {
     events,
     handoffs,
     coordination: {
-      approvalCount: votes.filter((vote: any) => vote.vote === 'approve').length,
-      changeRequestCount: votes.filter((vote: any) => vote.vote === 'reject' || vote.vote === 'request_swap').length,
+      approvalCount: votes.filter((vote: { vote: string }) => vote.vote === 'approve').length,
+      changeRequestCount: votes.filter((vote: { vote: string }) => vote.vote === 'reject' || vote.vote === 'request_swap').length,
       lastActivityAt: events[0]?.created_at ?? handoffs[0]?.created_at ?? null,
     },
   })

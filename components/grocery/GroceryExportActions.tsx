@@ -15,7 +15,6 @@ type Props = {
 }
 
 export function GroceryExportActions({
-  region,
   hasProviders,
   onCopy,
   onDownloadPDF,

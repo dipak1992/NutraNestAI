@@ -24,7 +24,6 @@ function getGreeting(): string {
 function PillarCardUI({
   card,
   index,
-  isPro,
   userTier,
 }: {
   card: PillarCard

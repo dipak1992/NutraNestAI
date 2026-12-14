@@ -471,10 +471,7 @@ export function CopilotSheet({ isPlus }: { isPlus: boolean }) {
   }, [currentScreen, isPlus, setActiveNudge])
 
   const refreshInstructions = useCallback(() => {
-    if (!isPlus) {
-      setActiveInstructions([])
-      return
-    }
+    if (!isPlus) return
     fetch('/api/copilot/instructions')
       .then((res) => res.ok ? res.json() : { instructions: [] })
       .then((data: { instructions?: ActiveInstruction[] }) => {
@@ -666,7 +663,7 @@ export function CopilotSheet({ isPlus }: { isPlus: boolean }) {
                   <p className="text-xs text-neutral-500">
                     {isPlus ? 'Food operating layer active' : `${getGreeting(hour)} Basic meal assists`}
                   </p>
-                  {activeInstructions.length > 0 && (
+                  {isPlus && activeInstructions.length > 0 && (
                     <div className="mt-2 flex max-w-[210px] flex-wrap gap-1.5">
                       {activeInstructions.slice(0, 2).map((instruction) => (
                         <span

@@ -238,7 +238,7 @@ export function HomeHub({ userName }: Props) {
     if (id === 'quick')    void fetchQuick()
     if (id === 'surprise') void fetchSurprise()
     if (id === 'pantry')   setPantryPhase('capture')
-  }, [fetchQuick, fetchSurprise, fetchPantry])
+  }, [fetchQuick, fetchSurprise])
 
   const handleBack = useCallback(() => {
     if (activeTile === 'pantry' && pantryPhase === 'results') {
@@ -318,7 +318,6 @@ export function HomeHub({ userName }: Props) {
     <div className="rounded-3xl border border-border/60 bg-white p-6 h-40 animate-pulse" />
   )
 
-  const initial = firstName.charAt(0).toUpperCase()
 
   return (
     <>

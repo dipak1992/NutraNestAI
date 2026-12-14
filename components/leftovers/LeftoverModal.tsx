@@ -1,5 +1,7 @@
 'use client'
 
+import Image from 'next/image'
+
 import { motion, AnimatePresence } from 'framer-motion'
 import { X, Trash2, CheckCircle } from 'lucide-react'
 import { useLeftoversStore } from '@/stores/leftoversStore'
@@ -20,11 +22,7 @@ const URGENCY_LABEL: Record<Urgency, string> = {
   expired: 'Expired',
 }
 
-type Props = {
-  isPlusMember: boolean
-}
-
-export function LeftoverModal({ isPlusMember }: Props) {
+export function LeftoverModal() {
   const isModalOpen = useLeftoversStore((s) => s.isModalOpen)
   const selectedId = useLeftoversStore((s) => s.selectedId)
   const closeModal = useLeftoversStore((s) => s.closeModal)
@@ -76,8 +74,8 @@ export function LeftoverModal({ isPlusMember }: Props) {
             <div className="px-5 pb-10 space-y-5">
               {/* Image */}
               {leftover.image && (
-                <div className="overflow-hidden rounded-2xl h-40 w-full">
-                  <img
+                <div className="relative overflow-hidden rounded-2xl h-40 w-full">
+                  <Image unoptimized fill
                     src={leftover.image}
                     alt={leftover.name}
                     className="h-full w-full object-cover"

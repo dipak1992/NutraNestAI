@@ -1,5 +1,6 @@
 'use client'
-import { motion, useReducedMotion } from 'framer-motion'
+import { motion } from 'framer-motion'
+import styles from './reveal.module.css'
 import { staggerContainer, staggerItem } from '@/lib/motion/variants'
 import { ReactNode, Children } from 'react'
 
@@ -11,12 +12,6 @@ interface StaggerGroupProps {
 }
 
 export function StaggerGroup({ children, className, staggerDelay, once = true }: StaggerGroupProps) {
-  const shouldReduceMotion = useReducedMotion()
-  
-  if (shouldReduceMotion) {
-    return <div className={className}>{children}</div>
-  }
-
   const container = staggerDelay ? {
     ...staggerContainer,
     visible: {
@@ -31,10 +26,10 @@ export function StaggerGroup({ children, className, staggerDelay, once = true }:
       initial="hidden"
       whileInView="visible"
       viewport={{ once, margin: '-40px' }}
-      className={className}
+      className={[styles.reveal, className].filter(Boolean).join(' ')}
     >
       {Children.map(children, (child) => (
-        <motion.div variants={staggerItem}>
+        <motion.div className={styles.reveal} variants={staggerItem}>
           {child}
         </motion.div>
       ))}

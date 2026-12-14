@@ -1,5 +1,6 @@
 'use client'
-import { motion, useReducedMotion } from 'framer-motion'
+import { motion } from 'framer-motion'
+import styles from './reveal.module.css'
 import { fadeUp, fadeIn, slideInLeft, slideInRight } from '@/lib/motion/variants'
 import { ReactNode } from 'react'
 
@@ -27,12 +28,6 @@ export function ScrollReveal({
   className,
   once = true 
 }: ScrollRevealProps) {
-  const shouldReduceMotion = useReducedMotion()
-  
-  if (shouldReduceMotion) {
-    return <div className={className}>{children}</div>
-  }
-
   return (
     <motion.div
       variants={variantMap[direction]}
@@ -40,7 +35,7 @@ export function ScrollReveal({
       whileInView="visible"
       viewport={{ once, margin: '-60px' }}
       transition={{ delay }}
-      className={className}
+      className={[styles.reveal, className].filter(Boolean).join(' ')}
     >
       {children}
     </motion.div>

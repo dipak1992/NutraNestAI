@@ -81,3 +81,18 @@ test('guest Tonight recovers from a failed suggestion on retry', async ({ page }
   await expect(page.getByRole('heading', { name: 'Fixture rice bowl' })).toBeVisible({ timeout: 10000 })
   expect(attempts).toBe(2)
 })
+
+test('pricing hydrates with reduced motion and keeps billing controls interactive', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/pricing')
+  const monthly = page.getByRole('button', { name: 'Monthly', exact: true })
+  const annual = page.getByRole('button', { name: /^Annual/ })
+  await monthly.click()
+  await expect(monthly).toHaveAttribute('aria-pressed', 'true')
+  await annual.click()
+  await expect(annual).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  expect(errors).toEqual([])
+})

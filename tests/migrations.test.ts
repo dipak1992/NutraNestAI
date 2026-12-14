@@ -10,5 +10,5 @@ test('Supabase migration versions are numeric, unique and sequential through lau
     return match[1]
   })
   assert.equal(new Set(versions).size, files.length)
-  assert.deepEqual(versions.slice(0, 37), Array.from({ length: 37 }, (_, i) => String(i + 1).padStart(3, '0')))
+  assert.deepEqual(versions.slice(0, 38), Array.from({ length: 38 }, (_, i) => String(i + 1).padStart(3, '0')))
 })

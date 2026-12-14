@@ -49,35 +49,12 @@ export async function checkAndIncrementScanUsage(
   const supabase = createSupabaseServiceClient()
   const windowStart = getWindowStart(limit.period)
 
-  // Count existing scans in the current window
-  const { count, error: countError } = await supabase
-    .from('scan_usage')
-    .select('*', { count: 'exact', head: true })
-    .eq('user_id', userId)
-    .eq('scan_type', type)
-    .gte('created_at', windowStart)
-
-  if (countError) {
-    console.error('[scan/gating] count error:', countError)
-    return gateReasonFor(type)
-  }
-
-  const used = count ?? 0
-
-  if (used >= limit.count) {
-    return gateReasonFor(type)
-  }
-
-  // Increment usage
-  const { error: insertError } = await supabase.from('scan_usage').insert({
-    user_id: userId,
-    scan_type: type,
+  const { data, error } = await supabase.rpc('reserve_scan', {
+    p_user_id: userId,
+    p_type: type,
+    p_start: windowStart,
+    p_limit: limit.count,
   })
-
-  if (insertError) {
-    console.error('[scan/gating] insert error:', insertError)
-    return gateReasonFor(type)
-  }
-
-  return null
+  if (error) console.error('[scan/gating] reservation failed', error.code)
+  return !error && data === true ? null : gateReasonFor(type)
 }

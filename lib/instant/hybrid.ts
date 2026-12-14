@@ -2,7 +2,9 @@ import { composition, kitchen } from './combinations'
 import { foods, recommend, type Options } from './recommend'
 import { generateText, stripJsonFences } from '@/lib/ai/service'
 import { createClient } from '@/lib/supabase/server'
-import { enforceTonightSwapQuota, incrementTonightSwapQuota } from '@/lib/paywall/tonight-quota'
+import { createSupabaseServiceClient } from '@/lib/supabase/service'
+import { FREE_TONIGHT_SWIPE_LIMIT } from '@/lib/paywall/config'
+import { isTonightSwapUnlimited, incrementTonightSwapQuota } from '@/lib/paywall/tonight-quota'
 
 async function reserveSwap() {
   const client = await createClient()
@@ -10,8 +12,12 @@ async function reserveSwap() {
     data: { user },
   } = await client.auth.getUser()
   if (!user) return false
-  if (await enforceTonightSwapQuota(client, user.id)) return false
-  return incrementTonightSwapQuota(client)
+  if (await isTonightSwapUnlimited(client, user.id)) return incrementTonightSwapQuota(client)
+  const { data, error } = await createSupabaseServiceClient().rpc('reserve_tonight_swap', {
+    p_user_id: user.id,
+    p_limit: FREE_TONIGHT_SWIPE_LIMIT,
+  })
+  return !error && data === true
 }
 
 export async function hybrid(

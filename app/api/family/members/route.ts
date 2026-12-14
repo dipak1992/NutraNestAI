@@ -45,10 +45,10 @@ export async function GET() {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  const tier = await getUserTier(supabase as any, user.id)
+  const tier = await getUserTier(supabase, user.id)
   const maxMembers = getMaxMembersForTier(tier)
-  const household = await ensureHousehold(supabase as any, user.id)
-  const members = await getFamilyMembers(supabase as any, user.id)
+  const household = await ensureHousehold(supabase, user.id)
+  const members = await getFamilyMembers(supabase, user.id)
   const summary = summarizeHousehold(members)
 
   return NextResponse.json({
@@ -67,11 +67,11 @@ export async function POST(req: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  const tier = await getUserTier(supabase as any, user.id)
+  const tier = await getUserTier(supabase, user.id)
   const maxMembers = getMaxMembersForTier(tier)
 
-  const household = await ensureHousehold(supabase as any, user.id)
-  const existing = await getFamilyMembers(supabase as any, user.id)
+  const household = await ensureHousehold(supabase, user.id)
+  const existing = await getFamilyMembers(supabase, user.id)
 
   if (existing.length >= maxMembers) {
     const upgradeMsg = getTierUpgradeMessage(tier)

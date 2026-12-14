@@ -56,7 +56,7 @@ function isSchemaError(error: { code?: string; message?: string } | null | undef
   )
 }
 
-async function getHouseholdSafely(supabase: any, userId: string) {
+async function getHouseholdSafely(supabase: Awaited<ReturnType<typeof createClient>>, userId: string) {
   try {
     return (await getHouseholdForUser(supabase, userId)) ?? (await ensureHousehold(supabase, userId))
   } catch (error) {
@@ -75,7 +75,7 @@ export async function GET(req: Request) {
 
   const url = new URL(req.url)
   const weekStart = url.searchParams.get('weekStart') ?? getWeekStart()
-  const household = await getHouseholdSafely(supabase as any, user.id)
+  const household = await getHouseholdSafely(supabase, user.id)
   const baseQuery = supabase
     .from('weekly_plans')
     .select(
@@ -164,7 +164,7 @@ export async function PATCH(req: Request) {
     if (!profile) return NextResponse.json({ error: 'Cannot verify plan' }, { status: 503 })
     if (!profile.paid) return NextResponse.json({ error: 'Requires Plus' }, { status: 402 })
   } else if (!groceryList) return NextResponse.json({ error: 'Missing list' }, { status: 400 })
-  const household = await getHouseholdSafely(supabase as any, user.id)
+  const household = await getHouseholdSafely(supabase, user.id)
   const existingQuery = supabase
     .from('weekly_plans')
     .select('id,updated_at,grocery_list')
@@ -263,7 +263,9 @@ export async function PATCH(req: Request) {
         subject_id: weekStart,
         payload: {
           weekStart,
-          itemCount: Array.isArray((groceryList as any)?.items) ? (groceryList as any).items.length : null,
+          itemCount: groceryList && typeof groceryList === 'object' && 'items' in groceryList && Array.isArray(groceryList.items)
+            ? groceryList.items.length
+            : null,
         },
       })
       .then(({ error: eventError }) => {

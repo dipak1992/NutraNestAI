@@ -98,9 +98,9 @@ export async function POST(req: NextRequest) {
     if (user) {
       supabaseForQuota = supabase
       userIdForQuota = user.id
-      const tier = await getUserTier(supabase as any, user.id)
+      const tier = await getUserTier(supabase, user.id)
       if (tier === 'pro') {
-        const members = await getFamilyMembers(supabase as any, user.id)
+        const members = await getFamilyMembers(supabase, user.id)
         if (members.length > 0) {
           familyOverrides = buildFamilyEngineOverrides(members)
         }

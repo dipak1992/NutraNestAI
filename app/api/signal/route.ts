@@ -8,7 +8,6 @@ import { cleanString, validationError } from '@/lib/validation/input'
 import { z } from 'zod'
 
 const VALID_SIGNALS = ['accepted', 'rejected', 'swapped', 'cooked', 'skipped', 'saved'] as const
-type Signal = typeof VALID_SIGNALS[number]
 
 const signalSchema = z.object({
   mealId: cleanString(120),

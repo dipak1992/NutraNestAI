@@ -23,7 +23,7 @@ export async function POST(req: NextRequest) {
   const parsed = inviteSchema.safeParse(await req.json().catch(() => ({})))
   if (!parsed.success) return NextResponse.json({ error: validationError(parsed.error) }, { status: 400 })
 
-  const household = await ensureHousehold(supabase as any, user.id)
+  const household = await ensureHousehold(supabase, user.id)
   const token = randomBytes(24).toString('base64url')
   const email = parsed.data.email?.toLowerCase() || null
   const role = parsed.data.role
@@ -111,7 +111,7 @@ export async function GET() {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  const household = await ensureHousehold(supabase as any, user.id)
+  const household = await ensureHousehold(supabase, user.id)
 
   const { data: invites } = await supabase
     .from('co_chef_invites')

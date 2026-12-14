@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { X, ChefHat, Minus, Plus, Check } from 'lucide-react'
+import { X, Minus, Plus, Check } from 'lucide-react'
 import { useLeftoversStore } from '@/stores/leftoversStore'
 import { calculateExpirationDate } from '@/lib/leftovers/expiration-calculator'
 
@@ -125,7 +125,7 @@ export function LeftoverCookedPrompt() {
                   </div>
 
                   <p className="text-sm text-zinc-300">
-                    Did you have any leftovers? We'll track them and remind you before they expire.
+                    Did you have any leftovers? We’ll track them and remind you before they expire.
                   </p>
 
                   <div className="flex gap-3">
@@ -164,7 +164,7 @@ export function LeftoverCookedPrompt() {
                   </div>
 
                   <p className="text-sm text-zinc-400">
-                    We'll track <span className="font-semibold text-white">{data.recipeName}</span> and
+                    We’ll track <span className="font-semibold text-white">{data.recipeName}</span> and
                     remind you before it expires.
                   </p>
 
@@ -218,7 +218,7 @@ export function LeftoverCookedPrompt() {
                   <div>
                     <p className="text-lg font-bold text-white">Leftovers saved!</p>
                     <p className="mt-1 text-sm text-zinc-400">
-                      We'll remind you before <span className="text-white">{data.recipeName}</span> expires.
+                      We’ll remind you before <span className="text-white">{data.recipeName}</span> expires.
                     </p>
                   </div>
                   <button

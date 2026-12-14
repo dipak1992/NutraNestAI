@@ -16,8 +16,8 @@ export async function GET(req: Request) {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  const household = await getHouseholdForUser(supabase as any, user.id)
-    ?? await ensureHousehold(supabase as any, user.id)
+  const household = await getHouseholdForUser(supabase, user.id)
+    ?? await ensureHousehold(supabase, user.id)
   const url = new URL(req.url)
   const weekStart = url.searchParams.get('weekStart') ?? getWeekStart()
 

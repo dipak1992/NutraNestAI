@@ -353,7 +353,7 @@ async function loadHouseholdSummary(userId: string): Promise<DashboardPayload['h
   const supabase = await createClient()
 
   try {
-    const household = await getHouseholdForUser(supabase as any, userId)
+    const household = await getHouseholdForUser(supabase, userId)
     if (!household?.id) return { memberCount: 1, maxMembers: 6 }
 
     const { count, error } = await supabase

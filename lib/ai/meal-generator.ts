@@ -2,8 +2,6 @@ import { aiGeneratedPlanSchema } from './schemas'
 import type {
   AIGenerationRequest,
   AIGeneratedPlan,
-  AIGeneratedMeal,
-  AIGeneratedMealVariation,
   Household,
   HouseholdMember,
 } from '@/types';

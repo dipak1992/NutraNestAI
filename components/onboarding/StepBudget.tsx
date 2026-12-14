@@ -28,7 +28,7 @@ export default function StepBudget() {
         <div>
           <h2 className="text-2xl font-bold text-slate-950">Weekly grocery budget</h2>
           <p className="mt-1 text-sm text-slate-500">
-            We'll optimise ingredient overlap to keep costs down.
+            We’ll optimise ingredient overlap to keep costs down.
           </p>
         </div>
       </div>
@@ -88,7 +88,7 @@ export default function StepBudget() {
 
       {selected === null && (
         <p className="text-center text-xs text-slate-400">
-          Skip if you'd rather not set a budget.
+          Skip if you’d rather not set a budget.
         </p>
       )}
     </div>

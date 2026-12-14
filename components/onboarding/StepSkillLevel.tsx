@@ -42,7 +42,7 @@ export default function StepSkillLevel() {
         <div>
           <h2 className="text-2xl font-bold text-slate-950">Cooking skill level</h2>
           <p className="mt-1 text-sm text-slate-500">
-            We'll match recipe complexity to your comfort zone.
+            We’ll match recipe complexity to your comfort zone.
           </p>
         </div>
       </div>

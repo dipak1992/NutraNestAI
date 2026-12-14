@@ -1,5 +1,4 @@
 import { NextRequest } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
 import { rateLimit, rateLimitKeyFromRequest } from '@/lib/rate-limit'
 import { apiError, apiRateLimited, apiSuccess, withErrorHandler } from '@/lib/api-response'
 import { MEAL_DATABASE } from '@/lib/engine/meals'
@@ -8,7 +7,6 @@ import {
   rankPantryMeals,
   calculateTrustScore,
 } from '@/lib/pantry/constraint-engine'
-import type { SmartMealRequest } from '@/lib/engine/types'
 import type { PantryMatchResponse } from '@/lib/pantry/types'
 import { promptInjectionIssue, smartMealRequestSchema, stringArraySchema, validationError } from '@/lib/validation/input'
 import { z } from 'zod'

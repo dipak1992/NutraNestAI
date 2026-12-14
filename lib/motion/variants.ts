@@ -1,4 +1,4 @@
-import { Variants, Transition } from 'framer-motion'
+import { Variants } from 'framer-motion'
 
 // Shared easing curves
 export const easing = {

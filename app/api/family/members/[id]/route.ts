@@ -68,7 +68,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  const tier = await getUserTier(supabase as any, user.id)
+  const tier = await getUserTier(supabase, user.id)
   if (tier !== 'pro') {
     return NextResponse.json(
       { error: 'Upgrade to Pro to personalize meals for every family member.' },
@@ -110,7 +110,7 @@ export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ 
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  const tier = await getUserTier(supabase as any, user.id)
+  const tier = await getUserTier(supabase, user.id)
   if (tier !== 'pro') {
     return NextResponse.json(
       { error: 'Upgrade to Pro to personalize meals for every family member.' },

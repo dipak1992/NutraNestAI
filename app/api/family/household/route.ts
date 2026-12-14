@@ -7,7 +7,7 @@ export async function PATCH(req: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  const tier = await getUserTier(supabase as any, user.id)
+  const tier = await getUserTier(supabase, user.id)
   if (tier !== 'pro') {
     return NextResponse.json(
       { error: 'Upgrade to Pro to personalize meals for every family member.' },
@@ -15,7 +15,7 @@ export async function PATCH(req: NextRequest) {
     )
   }
 
-  const household = await ensureHousehold(supabase as any, user.id)
+  const household = await ensureHousehold(supabase, user.id)
   const body = await req.json().catch(() => null)
   const name = typeof body?.name === 'string' ? body.name.trim() : ''
 

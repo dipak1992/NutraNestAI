@@ -14,6 +14,7 @@ function ok(result, label) {
 }
 const week = '2026-12-14'
 const names = ['River', 'Robin']
+const accounts = []
 for (const name of names) {
   const db = client()
   const email = 'meal-' + randomUUID() + '@example.com'
@@ -31,6 +32,8 @@ for (const name of names) {
   )
   const household_id = household.id
   const rows = {
+    onboarding_preferences: { ...own, cuisines: ['Thai'] },
+    household_preferences: { ...own, household_size: 2 },
     household_members: { ...own, household_id, member_name: name, first_name: name, role: 'adult' },
     user_dietary_preferences: { ...own, eating_style: 'vegetarian', allergies: ['dairy'] },
     pantry_items: { ...own, name: 'tofu', quantity: 300, unit: 'g' },
@@ -60,6 +63,10 @@ for (const name of names) {
   assert.equal(ok(await db.auth.getUser(), 'current account').user.id, user_id)
   ok(await db.auth.signOut(), 'logout')
   assert.equal((await db.auth.getSession()).data.session, null)
+  accounts.push({ name, email, password, user_id, household_id, rows, read })
+}
+// Both owners must have data before checking unfiltered SDK collection reads.
+for (const { name, email, password, user_id, household_id, rows, read } of accounts) {
   const again = client()
   ok(await again.auth.signInWithPassword({ email, password }), 'login')
   assert.equal((await read(again, 'households', 'id', household_id)).name, name)
@@ -67,6 +74,20 @@ for (const name of names) {
     const saved = await read(again, table, 'user_id', user_id)
     for (const [key, value] of Object.entries(row)) assert.deepEqual(saved[key], value, table + '.' + key)
   }
+  for (const table of ['households', ...Object.keys(rows)]) {
+    const owner = table === 'households' ? 'owner_user_id' : 'user_id'
+    const visible = ok(await again.from(table).select(owner), table + ' list')
+    assert.equal(visible.length, 1, table + ' visible row count')
+    assert.ok(visible.every(row => row[owner] === user_id), table + ' ownership')
+  }
+  const feature = 'local_quota'
+  await Promise.all(Array.from({ length: 8 }, async () => {
+    ok(await again.rpc('increment_feature_usage', { p_feature_key: feature }), 'count usage')
+  }))
+  const usage = await read(again, 'feature_usage', 'feature_key', feature)
+  assert.equal(usage.usage_count, 8)
+  assert.equal(usage.user_id, user_id)
+  console.log(name, 'owner collections and concurrent usage verified')
   console.log(
     name,
     'household, member, dietary, pantry, favorite, memory, plan and grocery values persisted through refresh, logout and sign-in',

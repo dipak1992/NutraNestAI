@@ -1,13 +1,15 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useSyncExternalStore, useState } from 'react'
 import { allowed, preference } from './measure'
 
+function subscribe(refresh: () => void) {
+  window.addEventListener('storage', refresh)
+  return () => window.removeEventListener('storage', refresh)
+}
+
 export function AnalyticsChoice() {
-  const [on, setOn] = useState(false)
+  const on = useSyncExternalStore(subscribe, allowed, () => false)
   const [note, setNote] = useState('')
-  useEffect(() => {
-    setOn(allowed())
-  }, [])
   function choose() {
     try {
       localStorage.setItem(preference, on ? 'no' : 'yes')

@@ -1,15 +1,15 @@
 // Run with node scripts/check-marketing.cjs. No outbound network requests.
-const assert = require('node:assert/strict')
-const fs = require('node:fs')
-const ts = require('typescript')
-const react = require('react')
-const render = require('react-dom/server').renderToStaticMarkup
+const assert = module.require('node:assert/strict')
+const fs = module.require('node:fs')
+const ts = module.require('typescript')
+const react = module.require('react')
+const render = module.require('react-dom/server').renderToStaticMarkup
 function load(path, mocks={}) {
   const exports = {}
   const source = ts.transpileModule(fs.readFileSync(path,'utf8'),{
     fileName:path,compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022}
   }).outputText
-  new Function('require','exports',source)(key=>mocks[key]??require(key),exports)
+  new Function('require','exports',source)(key=>mocks[key]??module.require(key),exports)
   return exports
 }
 async function run(){

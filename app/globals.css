@@ -199,7 +199,7 @@
     @apply font-sans;
     max-width: 100vw;
     overflow-x: hidden;
-    scroll-behavior: smooth;
+
   }
   h1, h2, h3, h4, h5, h6 {
     @apply font-semibold tracking-tight;
@@ -390,6 +390,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html, body {
+    scroll-behavior: auto !important;
+  }
   .me-fade-in,
   .me-reveal-css,
   .me-float-css,
@@ -453,4 +456,11 @@
 /* Focus ring for accessibility */
 .focus-ring {
   @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97757]/50 focus-visible:ring-offset-2;
+}
+
+
+:where(nav, main, footer) :is(a, button, summary):focus-visible {
+  outline: 3px solid #064e3b;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px white;
 }

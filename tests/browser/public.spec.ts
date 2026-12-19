@@ -1,98 +1,92 @@
-import { test, expect } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 
-test.beforeEach(async ({ context }) => {
-  await context.route('**/*', route => {
-    const url = new URL(route.request().url())
-    if (url.origin !== 'http://127.0.0.1:3219' || url.pathname.startsWith('/api/')) {
-      return route.abort()
-    }
-    return route.continue()
-  })
-})
-
-test('landing and public meal sample navigation', async ({ page }) => {
-  await page.goto('/')
-  await expect(page.locator('#main-content')).toBeVisible()
-  await expect(page).toHaveTitle(/MealEase/)
-  await page.goto('/samples')
-  await page.locator('a[href^="/samples/"]').first().click()
-  await expect(page).toHaveURL(/\/samples\/.+/)
-  await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
-})
-
-test('login links to registration without submitting credentials', async ({ page }) => {
-  await page.goto('/login')
-  await expect(page.getByText('Welcome back', { exact: true })).toBeVisible()
-  await page.getByRole('link', { name: 'Sign up free' }).click()
-  await expect(page).toHaveURL(/\/signup/)
-  await expect(page.locator('input[type=email]').first()).toBeVisible()
-})
-
-for (const status of [200, 422, 429]) {
-  test('sample scan handles status ' + status, async ({ page }) => {
-    let release!: () => void
-    const pending = new Promise<void>(resolve => { release = resolve })
-    await page.route('**/api/scan/demo', async route => {
-      await pending
-      await route.fulfill({ status, json: status === 200
-        ? { ingredients: [{ id: 'fixture', name: 'Chickpeas' }], recipes: [] }
-        : { error: 'no food' } })
-    })
-    await page.goto('/demo/scan')
-    await page.getByRole('button', { name: /sample photo/i }).click()
-    try {
-      await expect(page.getByText('Analyzing your ingredients...')).toBeVisible()
-    } finally {
-      release()
-    }
-    const expected = status === 200 ? 'Chickpeas' : status === 422 ? 'No food detected' : 'Demo limit reached'
-    await expect(page.getByText(expected, { exact: true })).toBeVisible()
-  })
-}
-
-for (const [tool, expected] of [
-  ['pantry-recipe-finder', 'Pantry-first dinner ideas'],
-  ['leftovers-converter', 'Leftovers transformation'],
-  ['family-meal-plan-generator', 'Family meal plan starter'],
-  ['grocery-budget-calculator', 'Target: about $15 per dinner for 3 people'],
+for (const [path, target] of [
+  ['/signup?next=/checkout', '/#iphone'],
+  ['/tonight', '/#iphone'],
+  ['/pricing', '/#plans'],
+  ['/checkout', '/#plans'],
+  ['/guides', '/blog'],
+  ['/support', '/contact'],
 ]) {
-  test('public generator ' + tool, async ({ page }) => {
-    await page.goto('/tools/' + tool)
-    await page.getByLabel('What should MealEase know?').fill('Rice and beans')
-    await page.getByLabel('Household size').fill('3')
-    await page.getByLabel(/Weekly dinner budget|Budget target/).fill('75')
-    const generator = page.locator('section').filter({ has: page.getByText('Free generator', { exact: true }) })
-    await generator.getByRole('button').click()
-    await expect(page.getByText(expected, { exact: true })).toBeVisible()
+  test('HTTP marketing redirect ' + path, async ({ request, baseURL }) => {
+    const response = await request.get(path, { maxRedirects: 0 })
+    expect(response.status()).toBe(307)
+    expect(new URL(response.headers().location, baseURL).href).toBe(new URL(target, baseURL).href)
   })
 }
 
-test('guest Tonight recovers from a failed suggestion on retry', async ({ page }) => {
-  let attempts = 0
-  await page.route('**/api/guest-meal', route => {
-    if (++attempts === 1) return route.fulfill({ status: 503, json: {} })
-    return route.fulfill({ json: {
-      id: 'fixture', title: 'Fixture rice bowl', estimatedCost: 5, servings: 2, prepTime: 5,
-      cookTime: 10, difficulty: 'easy', ingredients: [], tags: [], steps: [], variations: [],
-    } })
-  })
-  await page.goto('/tonight')
-  await page.getByRole('button', { name: 'Try again' }).click({ timeout: 8000 })
-  await expect(page.getByRole('heading', { name: 'Fixture rice bowl' })).toBeVisible({ timeout: 10000 })
-  expect(attempts).toBe(2)
+test('HTTP public pages deny framing and MIME sniffing', async ({ request }) => {
+  for (const path of ['/', '/blog', '/privacy']) {
+    const response = await request.get(path)
+    expect(response.status()).toBe(200)
+    expect(response.headers()['content-security-policy']).toContain("frame-ancestors 'none'")
+    expect(response.headers()['x-content-type-options']).toBe('nosniff')
+    expect(response.headers()['x-frame-options']).toBe('DENY')
+  }
 })
 
-test('pricing hydrates with reduced motion and keeps billing controls interactive', async ({ page }) => {
-  const errors: string[] = []
-  page.on('pageerror', (error) => errors.push(error.message))
+test('HTTP retired billing endpoints reject purchases and cross-origin calls', async ({ request }) => {
+  for (const path of ['/api/stripe/checkout', '/api/paywall/start-trial']) {
+    const closed = await request.post(path)
+    // next start fails closed before dispatch in CI without Redis.
+    // scripts/check-marketing.cjs also checks both handlers directly.
+    if (process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN) {
+      expect(closed.status()).toBe(410)
+      expect(closed.headers()['cache-control']).toContain('no-store')
+    } else {
+      expect(closed.status()).toBe(429)
+      expect(closed.headers()['retry-after']).toBe('60')
+    }
+    const blocked = await request.post(path, { headers: { Origin: 'https://example.org' } })
+    expect(blocked.status()).toBe(403)
+  }
+})
+
+test('HTTP tour supports seeking, captions and audio fallback', async ({ request }) => {
+  for (const path of ['/tour/tonight.mp4', '/tour/voice.m4a']) {
+    const response = await request.get(path, { headers: { Range: 'bytes=0-1023' } })
+    expect(response.status()).toBe(206)
+    expect((await response.body()).length).toBe(1024)
+  }
+  expect(await (await request.get('/tour/guide.vtt')).text()).toMatch(/^WEBVTT/)
+})
+
+test('keyboard skip link and reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/pricing')
-  const monthly = page.getByRole('button', { name: 'Monthly', exact: true })
-  const annual = page.getByRole('button', { name: /^Annual/ })
-  await monthly.click()
-  await expect(monthly).toHaveAttribute('aria-pressed', 'true')
-  await annual.click()
-  await expect(annual).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-  expect(errors).toEqual([])
+  await page.goto('/')
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('link', {name: 'Skip to content'})).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(/#main-content$/)
+  await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'auto')
+})
+
+test('plans explain Apple subscriptions with no web checkout', async ({ page }) => {
+  await page.goto('/')
+  await page.getByText('Compare Free and Premium').click()
+  await expect(page).toHaveURL(/#plans$/)
+  const plans = page.locator('#plans')
+  await expect(plans.getByRole('heading', {level: 3})).toHaveText(['Free','Premium'])
+  await expect(plans).toContainText('Manage or cancel through Apple')
+  await expect(plans.locator('form, a[href*="checkout"], button')).toHaveCount(0)
+  if (await plans.locator('a[href="#how-it-works"]').count()) {
+    await expect(plans).not.toContainText(/\$|7 days/)
+  }
+})
+
+test('blog leads to a canonical article', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('navigation',{name:'Main'}).getByText('Blog').click()
+  await expect(page).toHaveURL(/\/blog$/)
+  await page.locator('main a[href^="/blog/"]:not([href*="/category/"])').first().click()
+  await expect(page.locator('article')).toBeVisible()
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', new RegExp(new URL(page.url()).pathname+'$'))
+})
+
+test('optional analytics starts off and can be revoked', async ({ page }) => {
+  await page.goto('/cookie-policy')
+  await page.getByRole('button',{name:'Allow optional analytics'}).click()
+  await page.getByRole('button',{name:'Turn off analytics'}).click()
+  await expect(page.getByRole('button',{name:'Allow optional analytics'})).toBeVisible()
+  expect(await page.evaluate(() => localStorage.getItem('mealease-analytics'))).toBe('no')
 })

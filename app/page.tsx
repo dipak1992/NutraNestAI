@@ -1,3 +1,7 @@
+import { Film } from './Film'
+import { Taste } from './Taste'
+import { dinners } from './dinners'
+import Link from 'next/link'
 import { DinnerTour } from './DinnerTour'
 import { download } from './ios-link'
 import Image from 'next/image'
@@ -8,7 +12,7 @@ import { getSiteUrl } from '@/lib/seo'
 const title = 'MealEase | Family Meal Planning from Ingredients You Have'
 const description = 'Find a dinner your family can share. MealEase for iPhone suggests meals from your ingredients, adjusts portions and helps you use leftovers.'
 const url = new URL('/', getSiteUrl()).href
-const images = ['/tour/poster.webp']
+const images = [new URL('/tour/tonight.webp', url).href]
 export const metadata = {
   title: { absolute: title }, description, alternates: { canonical: url },
   openGraph: { title, description, url, images, type: 'website' },
@@ -32,37 +36,12 @@ export default function LandingPage() {
       <a href="#main-content" className="sr-only focus:not-sr-only">Skip to content</a>
       <Nav />
       <main id="main-content">
-        <section className="mx-auto grid max-w-6xl items-center gap-9 px-5 pb-14 pt-7 md:grid-cols-2 md:py-16">
-          <div id="iphone" className="scroll-mt-6">
-            <p className="text-xs font-bold uppercase tracking-[.18em] text-emerald-800">Family meal planning for iPhone</p>
-            <h1 className="mt-5 font-serif text-5xl leading-[1.04] tracking-tight lg:text-7xl">Dinner from <em className="text-emerald-700">what you have.</em></h1>
-            <p className="mt-6 max-w-md text-lg leading-8">Tell MealEase what’s in the fridge. Find one dinner your family can share, with portions for each person and a plan for what’s left.</p>
-            <div className="mt-7 flex flex-wrap items-center gap-5 font-semibold">
-              {download && <a className="rounded-full bg-emerald-950 px-6 py-4 text-white" href={download}>Download on the App Store</a>}
-              <a className={download ? 'underline underline-offset-4' : 'rounded-full bg-emerald-950 px-6 py-4 text-white hover:bg-emerald-800'} href="#watch">▶ &nbsp; Watch the 1-minute tour</a>
-              {!download && <a className="underline underline-offset-4" href="#how-it-works">Try the demo</a>}
-            </div>
-            {!download && <p className="mt-4 text-sm text-emerald-800">Coming soon to iPhone</p>}
-          </div>
-          <figure className="relative pb-10">
-            <Image src="/tour/dish.webp" alt="Golden egg folds filled with sautéed spinach on an ivory plate" width={621} height={621} priority sizes="(min-width: 1152px) 540px, (min-width: 768px) 46vw, 94vw" className="w-full rounded-[2rem]" />
-            <figcaption className="absolute inset-x-4 bottom-0 rounded-2xl bg-white p-5 shadow-lg sm:inset-x-8">
-              <p className="text-xs font-bold uppercase tracking-widest text-emerald-700">Tonight’s example · 15 min · Serves 2</p>
-              <p className="mt-1 font-serif text-2xl">Garlic spinach egg folds</p>
-            </figcaption>
-          </figure>
-        </section>
+        <Taste />
         <section id="watch" className="bg-emerald-950 px-5 py-16 text-white">
           <div className="mx-auto max-w-5xl">
             <p className="text-xs font-bold uppercase tracking-widest text-lime-200">One minute with MealEase</p>
             <h2 className="my-6 font-serif text-4xl sm:text-5xl">Three ingredients. Dinner for two.</h2>
-            <video aria-label="How to plan and cook garlic spinach egg folds in MealEase" className="aspect-video w-full rounded-2xl bg-black" controls playsInline preload="none" poster="/tour/poster.webp" src="/tour/MealEase.mp4?v=2">
-              <track kind="captions" src="/tour/guide.vtt?v=2" srcLang="en" label="English" />
-            </video>
-            <div className="mt-5 flex flex-wrap justify-between gap-3 text-sm text-emerald-50">
-              <span>English narration · Captions available</span>
-              <a href="/tour/MealEase.mp4?v=2" download="MealEase-Dinner.mp4" className="underline underline-offset-4">Download video</a>
-            </div>
+            <Film />
             <details className="mt-5">
               <summary className="cursor-pointer font-semibold">Read the video transcript</summary>
               <ol className="mt-5 grid list-decimal gap-4 pl-5 leading-7">
@@ -82,20 +61,16 @@ export default function LandingPage() {
             </details>
           </div>
         </section>
-        <section aria-label="Dinner example" className="mx-auto grid max-w-6xl gap-7 border-b border-emerald-950/15 px-5 py-12 md:grid-cols-3">
-          {[
-            ['ingredients', 'Start with three staples', 'Six eggs, 110 g of spinach and one clove of garlic make two servings.'],
-            ['pan', 'Cook in one skillet', 'Follow the recipe from wilting the spinach to folding the eggs.'],
-            ['family', 'Make each plate fit', 'Choose portions for each person and remember who wants it again.'],
-          ].map(([picture, heading, body]) => (
-            <article key={picture}>
-              <Image src={'/tour/'+picture+'.webp'} alt="" width={621} height={621} sizes="(min-width: 768px) 33vw, 94vw" className="aspect-[16/10] w-full rounded-2xl object-cover" />
-              <h2 className="mt-5 font-serif text-2xl">{heading}</h2>
-              <p className="mt-2 leading-7">{body}</p>
-            </article>
-          ))}
-        </section>
         <DinnerTour />
+        <section id="ideas" className="mx-auto max-w-6xl border-t border-emerald-950/15 px-5 py-14">
+          <h2 className="mb-8 font-serif text-4xl">More weeknight dinner ideas</h2>
+          <div className="grid gap-8 md:grid-cols-3">
+            {dinners.map(({slug,title,image}) => <Link className="group" key={slug} href={'/dinner-ideas/'+slug}>
+              <Image src={'/tour/'+image+'.webp'} alt="" width={800} height={450} sizes="(min-width: 768px) 33vw, 94vw" className="aspect-video w-full rounded-2xl object-cover" />
+              <h3 className="mt-4 font-serif text-2xl group-hover:underline">{title} →</h3>
+            </Link>)}
+          </div>
+        </section>
         <section className="bg-[#e6eddb] px-6 py-16 text-center">
           <p className="text-xs font-bold uppercase tracking-widest">Why I built MealEase</p>
           <h2 className="mx-auto mt-4 max-w-3xl font-serif text-4xl">One dinner for a family with different tastes</h2>

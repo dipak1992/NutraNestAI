@@ -1,3 +1,4 @@
+import { dinners } from './dinners'
 import type { MetadataRoute } from 'next'
 import { getAllBlogPosts } from '@/lib/content/blog'
 import { getPublicMeals } from '@/lib/content/public'
@@ -12,6 +13,7 @@ import { HELP_ARTICLES, HELP_CATEGORIES } from '@/lib/help/articles'
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [
     '/',
+    ...dinners.map(({ slug }) => '/dinner-ideas/' + slug),
     '/faq',
     '/about',
     '/contact',
@@ -31,8 +33,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/for-ai-assistants',
     '/samples',
     '/tools',
-    '/growth-dashboard',
-    '/content-machine',
     '/features/tonight-suggestions',
     '/features/snap-and-cook',
     '/features/weekly-autopilot',

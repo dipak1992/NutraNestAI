@@ -20,20 +20,20 @@ export function DinnerTour() {
   return (
     <section id="how-it-works" aria-label="Interactive dinner example" className="mx-auto grid max-w-5xl items-center gap-8 px-5 py-16 md:grid-cols-2 md:py-24">
       <div>
-        <p className="text-xs font-bold uppercase tracking-widest text-emerald-800">Explore the app · {index+1} of {chapters.length}</p>
-        <div aria-live="polite" aria-atomic="true" className="mt-4 min-h-48">
+        <p className="text-xs font-bold uppercase tracking-widest text-emerald-800">Interactive demo · {index+1} of {chapters.length}</p>
+        <div aria-live="polite" aria-atomic="true" className="mt-4 min-h-40">
           <h2 className="font-serif text-4xl">{title}</h2>
           <p className="mt-4 max-w-md text-lg leading-7">{body}</p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
           {chapters.map(([name], i) => <button key={name} type="button" aria-pressed={index===i}
             onClick={() => select(i)} className="cursor-pointer rounded-full border border-emerald-800/40 px-4 py-3 text-sm font-semibold motion-safe:transition-colors hover:border-emerald-950 aria-pressed:bg-emerald-950 aria-pressed:text-white">{name}</button>)}
         </div>
       </div>
-      <div className="rounded-[2rem] bg-[#dfead9] p-5 sm:p-9">
+      <div className="rounded-[2rem] bg-[#dfead9] p-4 sm:p-9">
         <div className="mx-auto max-w-80 overflow-hidden rounded-[2rem] border-[7px] border-[#163e33] bg-[#f8f6ee] shadow-xl">
           <p className="py-3 text-center text-sm font-semibold">{label}</p>
-          <Image key={index} src={'/tour/'+(index+1)+'.webp'} width={512} height={614} unoptimized alt={alt} className="w-full" />
+          <Image key={index} src={'/tour/'+(index+1)+'.webp'} width={512} height={614} unoptimized alt={alt} className="aspect-[512/614] w-full" />
           <button type="button" onClick={() => select((index+1)%chapters.length)}
             className="w-full cursor-pointer bg-[#163e33] py-4 text-sm font-semibold text-white">{index===chapters.length-1 ? 'Restart tour ↺' : 'Next · '+chapters[index+1][0]+' →'}</button>
         </div>

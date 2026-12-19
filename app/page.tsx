@@ -8,7 +8,7 @@ import { getSiteUrl } from '@/lib/seo'
 const title = 'MealEase | Family Meal Planning from Ingredients You Have'
 const description = 'Find a dinner your family can share. MealEase for iPhone suggests meals from your ingredients, adjusts portions and helps you use leftovers.'
 const url = new URL('/', getSiteUrl()).href
-const images = ['/landing/optimized/hero-section.webp']
+const images = ['/tour/poster.webp']
 export const metadata = {
   title: { absolute: title }, description, alternates: { canonical: url },
   openGraph: { title, description, url, images, type: 'website' },
@@ -32,48 +32,68 @@ export default function LandingPage() {
       <a href="#main-content" className="sr-only focus:not-sr-only">Skip to content</a>
       <Nav />
       <main id="main-content">
-        <section className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-10 md:grid-cols-2 md:py-20">
-          <div>
+        <section className="mx-auto grid max-w-6xl items-center gap-9 px-5 pb-14 pt-7 md:grid-cols-2 md:py-16">
+          <div id="iphone" className="scroll-mt-6">
             <p className="text-xs font-bold uppercase tracking-[.18em] text-emerald-800">Family meal planning for iPhone</p>
-            <h1 className="mt-5 font-serif text-5xl leading-[1.06] tracking-tight lg:text-7xl">What’s for dinner? <em className="text-emerald-700">Check your fridge.</em></h1>
-            <p className="mt-6 max-w-md text-lg leading-8">Tell MealEase what you have. Get one dinner your family can share, with portions for each person and a plan for the leftovers.</p>
-            <div id="iphone" className="mt-8 flex flex-wrap items-center gap-5 font-semibold">
-              {download ? <a className="rounded-full bg-emerald-950 px-6 py-4 text-white" href={download}>Download on the App Store</a> :
-                <><a className="rounded-full bg-emerald-950 px-6 py-4 text-white" href="#watch">Watch the 60-second tour ↓</a><span className="text-sm">Coming soon to iPhone</span></>}
+            <h1 className="mt-5 font-serif text-5xl leading-[1.04] tracking-tight lg:text-7xl">Dinner from <em className="text-emerald-700">what you have.</em></h1>
+            <p className="mt-6 max-w-md text-lg leading-8">Tell MealEase what’s in the fridge. Find one dinner your family can share, with portions for each person and a plan for what’s left.</p>
+            <div className="mt-7 flex flex-wrap items-center gap-5 font-semibold">
+              {download && <a className="rounded-full bg-emerald-950 px-6 py-4 text-white" href={download}>Download on the App Store</a>}
+              <a className={download ? 'underline underline-offset-4' : 'rounded-full bg-emerald-950 px-6 py-4 text-white hover:bg-emerald-800'} href="#watch">▶ &nbsp; Watch the 1-minute tour</a>
+              {!download && <a className="underline underline-offset-4" href="#how-it-works">Try the demo</a>}
             </div>
+            {!download && <p className="mt-4 text-sm text-emerald-800">Coming soon to iPhone</p>}
           </div>
-          <div className="relative aspect-[5/6]">
-            <Image src={images[0]} alt="" fill priority sizes="(min-width: 768px) 50vw, 100vw" className="rounded-[2rem] object-cover object-[75%_center]" />
-            <div className="absolute inset-x-5 bottom-5 rounded-2xl bg-white p-5 shadow-lg">
-              <p className="text-xs font-bold uppercase tracking-widest text-emerald-700">Sample dinner · 15 min · Serves 2</p>
-              <p className="mt-2 font-serif text-2xl">Garlic spinach egg folds</p>
-              <p className="mt-1 text-sm">Made with eggs, spinach and garlic</p>
-            </div>
-          </div>
+          <figure className="relative pb-10">
+            <Image src="/tour/dish.webp" alt="Golden egg folds filled with sautéed spinach on an ivory plate" width={621} height={621} priority sizes="(min-width: 1152px) 540px, (min-width: 768px) 46vw, 94vw" className="w-full rounded-[2rem]" />
+            <figcaption className="absolute inset-x-4 bottom-0 rounded-2xl bg-white p-5 shadow-lg sm:inset-x-8">
+              <p className="text-xs font-bold uppercase tracking-widest text-emerald-700">Tonight’s example · 15 min · Serves 2</p>
+              <p className="mt-1 font-serif text-2xl">Garlic spinach egg folds</p>
+            </figcaption>
+          </figure>
         </section>
         <section id="watch" className="bg-emerald-950 px-5 py-16 text-white">
           <div className="mx-auto max-w-5xl">
             <p className="text-xs font-bold uppercase tracking-widest text-lime-200">One minute with MealEase</p>
-            <h2 className="my-6 font-serif text-4xl sm:text-5xl">From three ingredients to dinner for two</h2>
-            <video aria-label="How to plan and cook garlic spinach egg folds in MealEase" className="aspect-video w-full rounded-2xl bg-black" controls playsInline preload="none" poster="/tour/poster.webp" src="/tour/MealEase.mp4">
-              <track kind="captions" src="/tour/guide.vtt" srcLang="en" label="English" />
+            <h2 className="my-6 font-serif text-4xl sm:text-5xl">Three ingredients. Dinner for two.</h2>
+            <video aria-label="How to plan and cook garlic spinach egg folds in MealEase" className="aspect-video w-full rounded-2xl bg-black" controls playsInline preload="none" poster="/tour/poster.webp" src="/tour/MealEase.mp4?v=2">
+              <track kind="captions" src="/tour/guide.vtt?v=2" srcLang="en" label="English" />
             </video>
+            <div className="mt-5 flex flex-wrap justify-between gap-3 text-sm text-emerald-50">
+              <span>English narration · Captions available</span>
+              <a href="/tour/MealEase.mp4?v=2" download="MealEase-Dinner.mp4" className="underline underline-offset-4">Download video</a>
+            </div>
             <details className="mt-5">
               <summary className="cursor-pointer font-semibold">Read the video transcript</summary>
               <ol className="mt-5 grid list-decimal gap-4 pl-5 leading-7">
-                <li>What can I make with what I have? Let’s turn eggs, spinach and garlic into dinner in 15 minutes.</li>
-                <li>Start with what’s in the fridge. Add the ingredients you have. Include amounts when you know them.</li>
-                <li>Make room for different tastes. Save your family’s likes, dislikes and portion preferences.</li>
-                <li>Pick a dinner that fits. Check the time and servings. Tap “Let’s cook” or try another idea.</li>
-                <li>Count the eggs before you start. For two plates, check for 6 eggs, 110 g of spinach and a garlic clove.</li>
-                <li>One skillet, two plates. Review each serving. Choose a full or smaller plate to suit each appetite.</li>
-                <li>Take it one step at a time. Follow the instructions, tap “Next step” and set a kitchen timer if you need one.</li>
-                <li>Would you make it again? After cooking, confirm your servings and rate the meal for each plate.</li>
-                <li>Save a serving for tomorrow. Check what you used. Enter any extra servings and tap “Save leftovers.”</li>
-                <li>Next time, start with your kitchen. Find a family dinner from what you have. Explore MealEase at mealeaseai.com.</li>
+                <li>It’s six o’clock. What’s for dinner?</li>
+                <li>Eggs, spinach, and garlic. Let’s start with those.</li>
+                <li>Open your kitchen in MealEase. Add what you have.</li>
+                <li>Save the foods your family loves, and the ones they skip.</li>
+                <li>Tonight’s idea? Garlic and spinach egg folds, in fifteen minutes.</li>
+                <li>Check for six eggs, spinach, and a clove of garlic.</li>
+                <li>Choose a portion for each person at your table.</li>
+                <li>Follow the steps. Set a timer right in the app.</li>
+                <li>One skillet. Two plates. Dinner is ready.</li>
+                <li>Tell MealEase how each person liked it.</li>
+                <li>Got an extra serving? Save it for tomorrow’s lunch.</li>
+                <li>MealEase for iPhone. Spend less time deciding, and more time together.</li>
               </ol>
             </details>
           </div>
+        </section>
+        <section aria-label="Dinner example" className="mx-auto grid max-w-6xl gap-7 border-b border-emerald-950/15 px-5 py-12 md:grid-cols-3">
+          {[
+            ['ingredients', 'Start with three staples', 'Six eggs, 110 g of spinach and one clove of garlic make two servings.'],
+            ['pan', 'Cook in one skillet', 'Follow the recipe from wilting the spinach to folding the eggs.'],
+            ['family', 'Make each plate fit', 'Choose portions for each person and remember who wants it again.'],
+          ].map(([picture, heading, body]) => (
+            <article key={picture}>
+              <Image src={'/tour/'+picture+'.webp'} alt="" width={621} height={621} sizes="(min-width: 768px) 33vw, 94vw" className="aspect-[16/10] w-full rounded-2xl object-cover" />
+              <h2 className="mt-5 font-serif text-2xl">{heading}</h2>
+              <p className="mt-2 leading-7">{body}</p>
+            </article>
+          ))}
         </section>
         <DinnerTour />
         <section className="bg-[#e6eddb] px-6 py-16 text-center">

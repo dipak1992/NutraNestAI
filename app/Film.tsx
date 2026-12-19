@@ -52,7 +52,7 @@ export function Film() {
         onVolumeChange={(e) => setPlaying(audible(e.currentTarget))}
         onError={() => setError(true)}
       >
-        <track kind="captions" src="/tour/guide.vtt?v=2" srcLang="en" label="English" default />
+        <track kind="captions" src="/tour/guide.vtt?v=3" srcLang="en" label="English" default />
       </video>
       <div className="film-nav" role="group" aria-label="Play a chapter with sound">
         {chapters.map(([start, name], i) => (

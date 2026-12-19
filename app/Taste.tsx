@@ -1,7 +1,7 @@
 'use client'
 import { Phone } from './Household'
 import Image from 'next/image'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { ArrowRight, Clock3, Play, Check, Utensils, Refrigerator, Heart, Sprout } from 'lucide-react'
 import { download, storeLink } from './ios-link'
 
@@ -119,6 +119,12 @@ const ideas = [
   },
 ]
 export function Taste() {
+  const result = useRef<HTMLDivElement>(null)
+  function revealMeal() {
+    if (window.matchMedia('(max-width: 900px)').matches) {
+      requestAnimationFrame(() => result.current?.scrollIntoView({ block: 'nearest' }))
+    }
+  }
   const [active, choose] = useState(0)
   const [expanded, expand] = useState(false)
   const [query, setQuery] = useState('')
@@ -126,12 +132,14 @@ export function Taste() {
   const [lunch, showLunch] = useState(false)
   const idea = ideas[active]
   function pick(i: number) {
+    revealMeal()
     choose(i)
     showLunch(false)
     setNote('')
     setQuery('')
   }
   function search() {
+    revealMeal()
     const words = query.toLowerCase().match(/[a-z]+/g) || []
     const aliases: Record<string, string> = {
       egg: 'eggs',
@@ -300,7 +308,7 @@ export function Taste() {
                 {expanded ? 'Show fewer pairs' : 'See all 12 pairs'}
               </button>
             </div>
-            <div className="me-result" aria-live="polite" aria-atomic="true">
+            <div ref={result} className="me-result" aria-live="polite" aria-atomic="true">
               {note.startsWith('No match') ? (
                 <>
                   <h3>Try a different ingredient</h3>

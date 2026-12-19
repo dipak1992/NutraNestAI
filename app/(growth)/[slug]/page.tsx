@@ -25,8 +25,8 @@ export async function generateMetadata({
   }
 
   return buildMetadata({
-    title: page.title,
-    description: page.description,
+    title: page.h1,
+    description: page.intent,
     path: `/${page.slug}`,
     keywords: page.keywords,
   })
@@ -43,3 +43,4 @@ export default async function GrowthDynamicPage({
 
   return <GrowthPageTemplate page={page} />
 }
+

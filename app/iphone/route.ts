@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
-import { download } from '../ios-link'
+import { storeLink } from '../ios-link'
 
 export function GET() {
-  redirect(download || '/#iphone')
+  redirect(storeLink('qr') || '/#iphone')
 }

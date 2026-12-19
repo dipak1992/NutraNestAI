@@ -1,3 +1,4 @@
+import { marketingDestination } from '@/lib/site-routes'
 import { updateSession, requiresAccount } from '@/lib/supabase/middleware'
 import { NextResponse, type NextRequest } from 'next/server'
 import { isSuspiciousPath, isTrustedOrigin, logSecurityEvent, requestIp } from '@/lib/security'
@@ -89,10 +90,9 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url, 308)
   }
 
-  // Keep app callbacks, account recovery, APIs and webhook delivery intact.
-  if ((method === 'GET' || method === 'HEAD') &&
-      /^\/(?:login|signup|sign-in|sign-up|register|pricing|upgrade|checkout|subscribe|start|tonight|scan|scanner|try)(?:\/|$)/.test(pathname)) {
-    const response = NextResponse.redirect(new URL('/#iphone', request.url), 307)
+  const destination = marketingDestination(pathname)
+  if ((method === 'GET' || method === 'HEAD') && destination) {
+    const response = NextResponse.redirect(new URL(destination, request.url), 307)
     setCommonHeaders(response, requestId, request)
     return response
   }
@@ -140,7 +140,8 @@ export async function proxy(request: NextRequest) {
   }
 
   try {
-    const response = await updateSession(request)
+    const marketing = /^\/(?:blog(?:\/.*)?|dinner-ideas\/.*|tour\/.*|journal\/.*|iphone|privacy|terms|cookie-policy|contact|robots\.txt|sitemap\.xml)?$/.test(pathname)
+    const response = marketing ? NextResponse.next() : await updateSession(request)
     setCommonHeaders(response, requestId, request)
     if (isApi) setCorsHeaders(response, origin)
     return response
@@ -288,3 +289,4 @@ export const config = {
     '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
   ],
 }
+

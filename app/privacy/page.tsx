@@ -4,7 +4,7 @@ import { Footer } from '@/components/landing/Footer'
 import { LegalShell } from '@/components/legal/LegalShell'
 import Link from 'next/link'
 
-const UPDATED_AT = '2026-05-31'
+const UPDATED_AT = '2026-12-19'
 
 export const metadata = buildMetadata({
   title: 'Privacy Policy',
@@ -45,9 +45,7 @@ export default function PrivacyPage() {
                   </p>
                   <p>
                     <strong>We use standard tools</strong> — Supabase for
-                    auth/database, Stripe for billing, OpenAI/Anthropic for AI
-                    features, PostHog for product analytics, and Meta business
-                    tools for ad measurement when configured. More below.
+                    auth/database, Apple and RevenueCat for iPhone subscriptions, OpenAI/Anthropic for AI features and PostHog for optional website analytics.
                   </p>
                 </>
               ),
@@ -80,16 +78,9 @@ export default function PrivacyPage() {
                     nutrition).
                   </p>
                   <p>
-                    <strong>Payment info.</strong> Processed by Stripe. We never
-                    see your card number. We store only your Stripe customer ID.
-                  </p>
+                    <strong>Payment info.</strong> Apple handles App Store payments. MealEase and RevenueCat use purchase identifiers and subscription status to manage Premium access. We do not collect your card number on this website.</p>
                   <p>
-                    <strong>Analytics and ad measurement.</strong> Product usage
-                    via PostHog helps us understand which features get used and
-                    where people get stuck. Meta Pixel and Conversions API may
-                    measure page views, signups, trial starts, and paid
-                    subscription events when we run ads.
-                  </p>
+                    <strong>Website analytics.</strong> If you opt in, we use PostHog to measure public page views, demo and video interactions, plan interest and App Store clicks. App Store URLs may include a campaign label for Apple download reports. <Link className="underline" href="/cookie-policy">Manage website privacy choices</Link>.</p>
                 </>
               ),
             },
@@ -119,9 +110,7 @@ export default function PrivacyPage() {
                     abuse, and security issues.
                   </p>
                   <p>
-                    That&apos;s it. We don&apos;t sell to data brokers. When Meta
-                    business tools are enabled, they are used to measure and
-                    improve MealEase ads.
+                    That&apos;s it. We don&apos;t sell to data brokers. 
                   </p>
                 </>
               ),
@@ -146,14 +135,7 @@ export default function PrivacyPage() {
                       data for training under our contracts.
                     </li>
                     <li>
-                      <strong>Stripe</strong> — handles all payment processing.
-                    </li>
-                    <li>
-                      <strong>PostHog</strong> — anonymized product analytics.
-                    </li>
-                    <li>
-                      <strong>Meta</strong> — ad measurement and conversion
-                      tracking for Facebook and Instagram campaigns.
+                      <strong>Apple and RevenueCat</strong> — iPhone purchases and subscription access. Stripe may retain records of prior website transactions.</li><li><strong>PostHog</strong> — optional website analytics.
                     </li>
                     <li>
                       <strong>Resend</strong> — transactional email.
@@ -281,3 +263,4 @@ export default function PrivacyPage() {
     </>
   )
 }
+

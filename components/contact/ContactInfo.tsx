@@ -48,17 +48,17 @@ export function ContactInfo() {
         </p>
         <ul className="space-y-2 text-sm text-neutral-600 dark:text-neutral-400">
           <li>
-            <Link href="/pricing" className="hover:text-[#D97757] transition-colors">
+            <Link href="/#plans" className="hover:text-[#D97757] transition-colors">
               Pricing &amp; plans →
             </Link>
           </li>
           <li>
-            <Link href="/press" className="hover:text-[#D97757] transition-colors">
-              Press kit →
+            <Link href="/blog" className="hover:text-[#D97757] transition-colors">
+              Dinner articles →
             </Link>
           </li>
           <li>
-            <Link href="/about" className="hover:text-[#D97757] transition-colors">
+            <Link href="/#story" className="hover:text-[#D97757] transition-colors">
               About us →
             </Link>
           </li>
@@ -89,3 +89,4 @@ function InfoRow({
     </div>
   )
 }
+

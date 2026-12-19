@@ -3,7 +3,7 @@ import { Footer } from '@/components/landing/Footer'
 import { ContactClient } from './contact-client'
 
 export const metadata = {
-  title: 'Contact | MealEase',
+  title: 'Contact MealEase', alternates: { canonical: '/contact' },
   description:
     'Got a question, feature idea, or just want to say hi? The founders read every message.',
 }
@@ -45,3 +45,4 @@ export default function ContactPage() {
     </>
   )
 }
+

@@ -9,34 +9,14 @@ export default function manifest(): MetadataRoute.Manifest {
       'MealEase helps you decide what to cook with simple, smart meal plans for your whole family.',
     start_url: '/',
     scope: '/',
-    display: 'standalone',
-    display_override: ['window-controls-overlay', 'standalone'],
+    display: 'browser',
+
     orientation: 'portrait',
     lang: 'en-US',
     dir: 'ltr',
     background_color: '#ffffff',
     theme_color: '#064E3B',
     categories: ['food', 'lifestyle', 'productivity'],
-    shortcuts: [
-      {
-        name: 'Plan This Week',
-        short_name: 'Planner',
-        description: 'Open your weekly meal planner.',
-        url: '/planner',
-      },
-      {
-        name: 'Snap Pantry',
-        short_name: 'Pantry',
-        description: 'Scan pantry ingredients with your camera.',
-        url: '/pantry',
-      },
-      {
-        name: 'Open Dashboard',
-        short_name: 'Dashboard',
-        description: 'Jump straight to your home dashboard.',
-        url: '/dashboard',
-      },
-    ],
     icons: [
       { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
       { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
@@ -46,3 +26,4 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
   }
 }
+

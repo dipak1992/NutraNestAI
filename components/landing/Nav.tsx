@@ -9,6 +9,7 @@ export function Nav() {
           <MealEaseLogo size="md" />
         </Link>
         <div className="flex items-center gap-3 sm:gap-6 text-sm font-semibold">
+          <Link className="hidden md:block" href="/#plans">Plans</Link>
           <Link href="/blog">Blog</Link>
           <Link className="hidden sm:block" href="/#how-it-works">
             Try the demo

@@ -1,7 +1,7 @@
 'use client'
 import Image from 'next/image'
 import { useState } from 'react'
-import { download } from './ios-link'
+import { download, storeLink } from './ios-link'
 
 const ideas = [
   ['Eggs + spinach', 'Garlic spinach egg folds', 'dish', '15 min · Serves 2', 'Fold garlicky greens into eggs. Leave some greens on the side for a picky eater.'],
@@ -28,10 +28,11 @@ export function Taste() {
         <p className="mt-2 max-w-md leading-6">{tip}</p>
       </div>
       <div className="mt-6 flex flex-wrap items-center gap-5 font-semibold">
-        <a href={download || '#watch'} className="rounded-full bg-emerald-950 px-6 py-4 text-white hover:bg-emerald-800">{download ? 'Download on the App Store' : '▶ Watch the 1-minute tour'}</a>
+        <a href={storeLink('hero') || '#watch'} className="rounded-full bg-emerald-950 px-6 py-4 text-white hover:bg-emerald-800">{download ? 'Download on the App Store' : '▶ Watch the 1-minute tour'}</a>
         <a className="underline underline-offset-4" href={download ? '#watch' : '#how-it-works'}>{download ? 'Watch the tour' : 'Explore the app'}</a>
       </div>
       {!download && <p className="mt-4 text-sm text-emerald-800">Coming soon to iPhone</p>}
+      <a href="#plans" className="mt-3 inline-block text-sm font-semibold underline underline-offset-4">Compare Free and Premium</a>
     </div>
     <figure className="relative">
       <Image src={'/tour/'+picture+'.webp'} alt={['Spinach egg folds on a plate', 'Spinach cooking with garlic', 'Eggs with greens in a skillet'][active]} width={621} height={621} priority={active===0} sizes="(min-width: 1152px) 540px, (min-width: 768px) 46vw, 94vw" className="aspect-[4/3] w-full rounded-[2rem] object-cover md:aspect-[4/5]" />

@@ -3,7 +3,8 @@ import { Taste } from './Taste'
 import { dinners } from './dinners'
 import Link from 'next/link'
 import { DinnerTour } from './DinnerTour'
-import { download } from './ios-link'
+import { Plans } from './Plans'
+import { download, storeLink } from './ios-link'
 import Image from 'next/image'
 import { Nav } from '@/components/landing/Nav'
 import { Footer } from '@/components/landing/Footer'
@@ -23,6 +24,7 @@ const questions = [
   ['Can I find dinner without going shopping?', 'Start with what you have and check the ingredient list. If a dish needs something extra, you can choose a different meal or add the missing item to your shopping list.'],
   ['What if everyone likes different food?', 'Save individual preferences and give feedback after dinner. MealEase uses those details to suggest shared meals and show different portions for each person.'],
   ['Can I plan more than one night?', 'Yes. Add dinners to your weekly plan and check your kitchen before you shop for the remaining ingredients.'],
+  ['Can I use MealEase without a subscription?', 'Yes. Start with Free for basic dinner ideas. Premium is optional. The iPhone app shows current prices, usage limits and trial eligibility before you subscribe.'],
   ['Do I need a website account?', 'No. You can explore the site freely. Meal planning and any optional purchases happen in the iPhone app.'],
 ]
 
@@ -71,23 +73,24 @@ export default function LandingPage() {
             </Link>)}
           </div>
         </section>
-        <section className="bg-[#e6eddb] px-6 py-16 text-center">
+        <section id="story" className="bg-[#e6eddb] px-6 py-16 text-center">
           <p className="text-xs font-bold uppercase tracking-widest">Why I built MealEase</p>
           <h2 className="mx-auto mt-4 max-w-3xl font-serif text-4xl">One dinner for a family with different tastes</h2>
           <p className="mx-auto mt-5 max-w-2xl text-lg leading-8">As a dad of two, I wanted to open the fridge and know what I could make that everyone would eat. That’s why MealEase starts with the food you have and remembers what worked at your table.</p>
           <p className="mt-5 font-semibold">Dipak · Founder of MealEase</p>
         </section>
+        <Plans />
         <section id="faq" className="mx-auto max-w-3xl px-5 py-20">
           <h2 className="mb-8 font-serif text-4xl">Questions about MealEase</h2>
           {questions.map(([q,a]) => <details key={q} className="border-b border-emerald-950/20 py-5">
             <summary className="cursor-pointer text-lg font-semibold">{q}</summary>
             <p className="mt-3 leading-7">{a}</p>
           </details>)}
-          <a className="mt-10 inline-block font-bold underline underline-offset-4" href={download || '#iphone'}>{download ? 'Get MealEase for iPhone' : 'Back to the iPhone preview ↑'}</a>
+          <a className="mt-10 inline-block font-bold underline underline-offset-4" href={storeLink('faq') || '#iphone'}>{download ? 'Get MealEase for iPhone' : 'Back to the iPhone preview ↑'}</a>
         </section>
         {download && <section className="flex flex-wrap items-center justify-center gap-8 bg-emerald-900 px-5 py-12 text-white">
           <div><h2 className="font-serif text-3xl">What’s in your fridge tonight?</h2>
-            <a href={download} className="mt-5 inline-block rounded-full bg-white px-6 py-4 font-semibold text-emerald-950">Download on the App Store</a>
+            <a href={storeLink('footer')} className="mt-5 inline-block rounded-full bg-white px-6 py-4 font-semibold text-emerald-950">Download on the App Store</a>
           </div>
           <Image unoptimized className="hidden rounded-xl md:block" src="/tour/qr.png" alt="Scan with your iPhone to open MealEase on the App Store" width={148} height={148} />
         </section>}

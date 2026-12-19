@@ -25,10 +25,10 @@ export default function NotFound() {
                 Go home
               </Link>
               <Link
-                href="/help"
+                href="/contact"
                 className="inline-flex items-center justify-center rounded-xl border border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 px-6 py-3 text-sm font-medium hover:border-[#D97757] hover:text-[#D97757] transition-colors"
               >
-                Visit Help Center
+                Contact support
               </Link>
             </div>
           </div>
@@ -38,3 +38,4 @@ export default function NotFound() {
     </>
   )
 }
+

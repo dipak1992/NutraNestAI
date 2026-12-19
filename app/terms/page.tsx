@@ -4,7 +4,7 @@ import { Footer } from '@/components/landing/Footer'
 import { LegalShell } from '@/components/legal/LegalShell'
 import Link from 'next/link'
 
-const UPDATED_AT = '2024-12-15'
+const UPDATED_AT = '2026-12-19'
 
 export const metadata = buildMetadata({
   title: 'Terms of Service',
@@ -112,33 +112,13 @@ export default function TermsPage() {
               content: (
                 <>
                   <p>
-                    <strong>Free plan.</strong> Free forever, with limits as
-                    described on the{' '}
-                    <Link href="/pricing" className="text-[#D97757] hover:underline">
-                      pricing page
-                    </Link>
-                    .
+                    <strong>Free and Premium.</strong> The <Link href="/#plans" className="underline">iPhone plans</Link> include a free option. No subscriptions are sold on this website.
                   </p>
                   <p>
-                    <strong>Plus.</strong> Paid monthly or yearly via Stripe.
-                    Your plan renews automatically until you cancel. Prices may
-                    change, but we&apos;ll email you 30 days before any price increase
-                    affects you.
+                    <strong>Premium on iPhone.</strong> Apple displays your price, billing period and any eligible trial before you confirm. Unless canceled, Premium renews automatically at the selected price after any trial and at each renewal. Manage or cancel in your Apple Account subscriptions.
                   </p>
                   <p>
-                    <strong>Cancellation.</strong> Cancel anytime from Settings →
-                    Billing. Your plan stays active until the end of the billing
-                    period. No refunds for partial months, except as required by
-                    law.
-                  </p>
-                  <p>
-                    <strong>Refunds.</strong> Full refund within 14 days of your
-                    first paid charge, no questions asked. After that, contact us
-                    and we&apos;ll do the right thing.
-                  </p>
-                  <p>
-                    <strong>Taxes.</strong> Prices don&apos;t include sales tax or VAT.
-                    Stripe handles the math if your region requires it.
+                    <strong>Payment support.</strong> For an App Store purchase, you can request a refund at <a href="https://reportaproblem.apple.com/" className="underline">Apple’s purchase support site</a>. For help with a previous website purchase, contact hello@mealeaseai.com. These changes do not limit your rights under prior purchases or applicable law.
                   </p>
                 </>
               ),
@@ -277,3 +257,4 @@ export default function TermsPage() {
     </>
   )
 }
+

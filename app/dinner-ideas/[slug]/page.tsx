@@ -5,7 +5,7 @@ import { Nav } from '@/components/landing/Nav'
 import { Footer } from '@/components/landing/Footer'
 import { getSiteUrl } from '@/lib/seo'
 import { dinners } from '../../dinners'
-import { download } from '../../ios-link'
+import { download, storeLink } from '../../ios-link'
 
 type Props = { params: Promise<{ slug: string }> }
 export const dynamicParams = false
@@ -44,7 +44,7 @@ export default async function DinnerIdea(props: Props) {
       <aside className="rounded-3xl bg-emerald-950 p-8 text-white">
         <h2 className="font-serif text-3xl">What could you make tonight?</h2>
         <p className="my-4 leading-7">See how MealEase turns your ingredients into one dinner with a portion for each person.</p>
-        <a href={download || '/#how-it-works'} className="inline-block rounded-full bg-lime-200 px-6 py-3 font-semibold text-emerald-950">{download ? 'Download on the App Store' : 'Try the dinner demo'}</a>
+        <a href={storeLink('guide') || '/#how-it-works'} className="inline-block rounded-full bg-lime-200 px-6 py-3 font-semibold text-emerald-950">{download ? 'Download on the App Store' : 'Try the dinner demo'}</a>
       </aside>
       <nav aria-label="More dinner ideas" className="mt-10 grid gap-4">
         {dinners.filter(item => item.slug !== idea.slug).map(item => <Link key={item.slug} className="underline" href={'/dinner-ideas/'+item.slug}>{item.title} →</Link>)}

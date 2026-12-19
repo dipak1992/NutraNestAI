@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { CATEGORY_LABELS, type BlogPost } from '@/lib/blog/types'
-import { download } from '@/app/ios-link'
+import { download, storeLink } from '@/app/ios-link'
 
 export function Topics() {
   return (
@@ -34,7 +34,7 @@ export function JournalCTA() {
       <div className="mt-6 flex flex-wrap items-center gap-5">
         <a
           className="rounded-full bg-lime-200 px-5 py-3 font-bold text-emerald-950"
-          href={download || '/#iphone'}
+          href={storeLink('blog') || '/#iphone'}
         >
           {download ? 'Download on the App Store' : 'Try an ingredient pair'}
         </a>

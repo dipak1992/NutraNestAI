@@ -15,6 +15,7 @@ export function getAllPostSlugs(): string[] {
 }
 
 export function getPostBySlug(slug: string): BlogPost | null {
+  if (!/^[a-z0-9-]+$/.test(slug)) return null
   const fullPath = path.join(CONTENT_DIR, `${slug}.mdx`)
   if (!fs.existsSync(fullPath)) return null
 
@@ -28,6 +29,19 @@ export function getPostBySlug(slug: string): BlogPost | null {
 
   return {
     ...fm,
+    coverImage:
+      fm.coverImage ??
+      {
+        tonight: '/tour/plate.webp',
+        pantry: '/tour/ingredients.webp',
+        budget: '/journal/produce.webp',
+        household: '/tour/table.webp',
+        weekly: '/journal/chickpea-bowl.webp',
+        snap: '/tour/ingredients.webp',
+        commercial: '/tour/tonight.webp',
+        autopilot: '/tour/family.webp',
+        leftovers: '/journal/potato-hash.webp',
+      }[fm.category],
     slug,
     readingTimeMinutes: Math.max(1, Math.round(rt.minutes)),
     wordCount: rt.words,
@@ -38,10 +52,7 @@ export function getAllPosts(): BlogPost[] {
   return getAllPostSlugs()
     .map((slug) => getPostBySlug(slug))
     .filter((p): p is BlogPost => p !== null)
-    .sort(
-      (a, b) =>
-        new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
-    )
+    .sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime())
 }
 
 export function getPostsByCategory(category: string): BlogPost[] {
@@ -54,9 +65,7 @@ export function getRelatedPosts(slug: string, limit = 3): BlogPost[] {
   return getAllPosts()
     .filter(
       (p) =>
-        p.slug !== slug &&
-        (p.category === post.category ||
-          p.tags?.some((t) => post.tags?.includes(t)))
+        p.slug !== slug && (p.category === post.category || p.tags?.some((t) => post.tags?.includes(t))),
     )
     .slice(0, limit)
 }

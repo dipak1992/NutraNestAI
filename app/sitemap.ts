@@ -1,6 +1,5 @@
 import { dinners } from './dinners'
 import type { MetadataRoute } from 'next'
-import { getAllBlogPosts } from '@/lib/content/blog'
 import { getPublicMeals } from '@/lib/content/public'
 import { absoluteUrl } from '@/lib/seo'
 import { growthPages, growthTools } from '@/lib/growth/content'
@@ -45,24 +44,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: path === '/' ? 1 : 0.7,
   }))
 
-  const blogPostMap = new Map(
-    [
-      ...getAllBlogPosts().map((post) => ({
-        slug: post.slug,
-        updatedAt: post.updatedAt,
-        publishedAt: post.publishedAt,
-        coverImage: undefined,
-      })),
-      ...getAllMdxPosts().map((post) => ({
-        slug: post.slug,
-        updatedAt: post.updatedAt,
-        publishedAt: post.publishedAt,
-        coverImage: post.coverImage,
-      })),
-    ].map((post) => [post.slug, post]),
-  )
-
-  const blogRoutes: MetadataRoute.Sitemap = Array.from(blogPostMap.values()).map((post) => ({
+  const blogRoutes: MetadataRoute.Sitemap = getAllMdxPosts().map((post) => ({
     url: absoluteUrl(`/blog/${post.slug}`),
     lastModified: new Date(post.updatedAt ?? post.publishedAt),
     changeFrequency: 'monthly',
@@ -143,3 +125,4 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...mealRoutes,
   ]
 }
+

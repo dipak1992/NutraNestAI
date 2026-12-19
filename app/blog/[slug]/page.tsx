@@ -1,33 +1,19 @@
+import Image from 'next/image'
+import { Stories, JournalCTA } from '@/components/blog/Journal'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { Nav } from '@/components/landing/Nav'
 import { Footer } from '@/components/landing/Footer'
-import { BlogHeader } from '@/components/blog/BlogHeader'
-import { BlogCard } from '@/components/blog/BlogCard'
-import { BlogCTA } from '@/components/blog/BlogCTA'
-import { ShareButtons } from '@/components/blog/ShareButtons'
-import { NewsletterBlock } from '@/components/blog/NewsletterBlock'
-import { BlogTrustBlocks } from '@/components/blog/BlogTrustBlocks'
 import { blogMDXComponents } from '@/lib/blog/mdx-components'
-import { getAllPostSlugs, getPostBySlug, getRelatedPosts } from '@/lib/blog/mdx'
+import { getAllPosts, getPostBySlug, getRelatedPosts } from '@/lib/blog/mdx'
 import { CATEGORY_LABELS } from '@/lib/blog/types'
 import { absoluteUrl, getSiteUrl } from '@/lib/seo'
 
-const CATEGORY_FEATURE_LINKS: Record<string, { href: string; label: string }> = {
-  tonight: { href: '/features/tonight-suggestions', label: 'Tonight Suggestions' },
-  leftovers: { href: '/features/leftovers-ai', label: 'Leftovers AI' },
-  budget: { href: '/features/budget-intelligence', label: 'Budget Intelligence' },
-  weekly: { href: '/features/weekly-autopilot', label: 'Weekly Autopilot' },
-  pantry: { href: '/features/snap-and-cook', label: 'Snap & Cook' },
-  commercial: { href: '/features/weekly-autopilot', label: 'Weekly Autopilot' },
-  autopilot: { href: '/features/weekly-autopilot', label: 'Weekly Autopilot' },
-  snap: { href: '/features/snap-and-cook', label: 'Snap & Cook' },
-  household: { href: '/features/weekly-autopilot', label: 'Weekly Autopilot' },
-}
+export const dynamicParams = false
 
 export async function generateStaticParams() {
-  return getAllPostSlugs().map((slug) => ({ slug }))
+  return getAllPosts().map(({ slug }) => ({ slug }))
 }
 
 export async function generateMetadata({
@@ -42,11 +28,11 @@ export async function generateMetadata({
   const image = post.coverImage ? absoluteUrl(post.coverImage) : absoluteUrl('/opengraph-image')
 
   return {
-    title: `${post.title} | MealEase Blog`,
+    title: post.title,
     description: post.description,
     keywords: post.tags,
     alternates: {
-      canonical: `/blog/${slug}`,
+      canonical: url,
     },
     authors: [{ name: post.author }],
     category: CATEGORY_LABELS[post.category],
@@ -61,7 +47,7 @@ export async function generateMetadata({
       authors: [post.author],
       section: CATEGORY_LABELS[post.category],
       tags: post.tags,
-      images: [{ url: image, width: 1200, height: 675, alt: post.title }],
+      images: [{ url: image, alt: post.title }],
     },
     twitter: {
       card: 'summary_large_image',
@@ -72,11 +58,7 @@ export async function generateMetadata({
   }
 }
 
-export default async function BlogPostPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>
-}) {
+export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const post = getPostBySlug(slug)
   if (!post) notFound()
@@ -97,7 +79,7 @@ export default async function BlogPostPage({
         datePublished: post.publishedAt,
         dateModified: post.updatedAt ?? post.publishedAt,
         author: {
-          '@type': 'Person',
+          '@type': post.author === 'MealEase Editorial' ? 'Organization' : 'Person',
           name: post.author,
         },
         publisher: {
@@ -140,89 +122,53 @@ export default async function BlogPostPage({
     ],
   }
 
-  // Dynamic import of the MDX file
-  let MDXContent: React.ComponentType<{ components?: Record<string, React.ComponentType> }>
-  try {
-    const mod = await import(`@/content/blog/${slug}.mdx`)
-    MDXContent = mod.default
-  } catch {
-    notFound()
-  }
-
+  const { default: Content } = await import(`@/content/blog/${slug}.mdx`)
   return (
-    <>
+    <div className="bg-[#faf8ef] text-emerald-950">
       <Nav />
-      <main id="main">
+      <main id="main-content" className="mx-auto max-w-6xl px-5 py-12">
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
         />
-        <BlogHeader post={post} />
-
-        <article>
-          <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-            <MDXContent components={blogMDXComponents} />
-
-            <nav
-              aria-label="Related MealEase resources"
-              className="my-10 flex flex-wrap gap-3 border-y border-neutral-200 py-5 text-sm dark:border-neutral-800"
-            >
-              <Link
-                href={`/blog/category/${post.category}`}
-                className="font-medium text-[#D97757] underline underline-offset-4 hover:text-[#C86646]"
-              >
-                More {CATEGORY_LABELS[post.category]} guides
-              </Link>
-              <Link
-                href={CATEGORY_FEATURE_LINKS[post.category].href}
-                className="font-medium text-[#D97757] underline underline-offset-4 hover:text-[#C86646]"
-              >
-                Explore {CATEGORY_FEATURE_LINKS[post.category].label}
-              </Link>
-              <Link
-                href="/blog"
-                className="font-medium text-[#D97757] underline underline-offset-4 hover:text-[#C86646]"
-              >
-                Meal planning blog
-              </Link>
-            </nav>
-
-            <BlogCTA variant="post" category={post.category} />
-
-            <hr className="my-12 border-0 h-px bg-neutral-200 dark:bg-neutral-800" />
-
-            <BlogTrustBlocks post={post} />
-
-            <div className="flex items-center justify-between gap-4 flex-wrap">
-              <div className="text-sm text-neutral-500">
-                Written by{' '}
-                <span className="font-medium text-neutral-900 dark:text-neutral-100">
-                  {post.author}
-                </span>
-              </div>
-              <ShareButtons title={post.title} slug={slug} />
-            </div>
-
-            <NewsletterBlock />
-          </div>
+        <article className="mx-auto max-w-3xl">
+          <nav className="flex gap-3 text-sm font-semibold" aria-label="Breadcrumb">
+            <Link href="/blog">Blog</Link> /{' '}
+            <Link href={'/blog/category/' + post.category}>{CATEGORY_LABELS[post.category]}</Link>
+          </nav>
+          <header className="my-8">
+            <h1 className="font-serif text-4xl leading-tight sm:text-5xl">{post.title}</h1>
+            <p className="mt-6 text-sm">
+              {post.author} · {post.updatedAt ? 'Updated ' : ''}
+              <time dateTime={post.updatedAt || post.publishedAt}>
+                {post.updatedAt || post.publishedAt}
+              </time>{' '}
+              · {post.readingTimeMinutes} min read
+            </p>
+          </header>
+          {post.coverImage && (
+            <Image
+              src={post.coverImage}
+              width={310}
+              height={310}
+              unoptimized
+              priority
+              alt=""
+              className="mb-6 aspect-square w-full rounded-3xl object-cover sm:float-right sm:mb-4 sm:ml-8 sm:w-64"
+            />
+          )}
+          <Content components={blogMDXComponents} />
+          <div className="clear-both" />
         </article>
-
+        <JournalCTA />
         {related.length > 0 && (
-          <section className="py-16 bg-[#FDF6F1] dark:bg-neutral-900">
-            <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-              <h2 className="font-serif text-2xl md:text-3xl font-bold text-neutral-900 dark:text-neutral-50 mb-8">
-                Keep reading
-              </h2>
-              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
-                {related.map((p) => (
-                  <BlogCard key={p.slug} post={p} />
-                ))}
-              </div>
-            </div>
+          <section>
+            <h2 className="mb-6 font-serif text-3xl">Keep reading</h2>
+            <Stories posts={related} />
           </section>
         )}
       </main>
       <Footer />
-    </>
+    </div>
   )
 }

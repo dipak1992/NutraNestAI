@@ -1,25 +1,70 @@
+'use client'
 import Link from 'next/link'
 import { MealEaseLogo } from '@/components/ui/MealEaseLogo'
+import { ArrowUpRight, Menu } from 'lucide-react'
 
+const links = [
+  ['How it works', '/#how-it-works'],
+  ['Why MealEase', '/#why'],
+  ['Savings', '/#savings'],
+  ['Plans', '/#plans'],
+  ['Blog', '/blog'],
+]
 export function Nav() {
   return (
-    <nav aria-label="Main" className="bg-[#faf8ef] text-emerald-950">
-      <div className="mx-auto flex flex-wrap max-w-6xl items-center justify-between gap-4 px-3 py-4 sm:px-5 sm:py-5">
-        <Link href="/">
+    <nav
+      aria-label="Main"
+      className="relative z-20 border-b border-emerald-950/10 bg-[#faf9f3] text-[#123f33]"
+    >
+      <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-2 px-4 py-4 md:px-9">
+        <Link href="/" className="inline-flex">
           <MealEaseLogo size="md" />
         </Link>
-        <div className="flex items-center gap-2 sm:gap-6 text-sm font-semibold">
-          <Link className="hidden md:block" href="/#plans">Plans</Link>
-          <Link className="py-3" href="/blog">Blog</Link>
-          <Link className="hidden sm:block" href="/#how-it-works">
-            Try the demo
+        <div className="hidden items-center gap-7 text-sm font-semibold lg:flex">
+          {links.map(([label, href]) => (
+            <Link className="py-3 hover:underline" key={href} href={href}>
+              {label}
+            </Link>
+          ))}
+        </div>
+        <div className="flex items-center gap-3">
+          <Link
+            href="/#try"
+            className="inline-flex min-h-11 items-center gap-1 rounded-full bg-[#114f3c] px-3 text-xs font-semibold text-white hover:bg-emerald-900 sm:px-5 sm:text-sm"
+          >
+            Try it free <ArrowUpRight size={16} />
           </Link>
-          <Link className="hidden sm:block" href="/#ideas">
-            Dinner ideas
-          </Link>
-          <Link className="rounded-full border border-emerald-900 px-3 py-2" href="/#watch">
-            Tour
-          </Link>
+          <details
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') {
+                event.currentTarget.open = false
+                event.currentTarget.querySelector('summary')?.focus()
+              }
+            }}
+            name="menu"
+            className="group lg:hidden"
+          >
+            <summary
+              className="flex min-h-11 cursor-pointer list-none items-center [&::-webkit-details-marker]:hidden"
+              aria-label="Navigation menu"
+            >
+              <Menu />
+            </summary>
+            <div className="absolute inset-x-0 top-full grid gap-1 border-t bg-[#faf9f3] px-6 py-3 shadow-xl">
+              {links.map(([label, href]) => (
+                <a
+                  key={href}
+                  onClick={(event) => {
+                    event.currentTarget.closest('details')?.removeAttribute('open')
+                  }}
+                  className="py-3 font-semibold"
+                  href={href}
+                >
+                  {label}
+                </a>
+              ))}
+            </div>
+          </details>
         </div>
       </div>
     </nav>

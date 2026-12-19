@@ -89,6 +89,14 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url, 308)
   }
 
+  // Keep app callbacks, account recovery, APIs and webhook delivery intact.
+  if ((method === 'GET' || method === 'HEAD') &&
+      /^\/(?:login|signup|sign-in|sign-up|register|pricing|upgrade|checkout|subscribe|start|tonight|scan|scanner|try)(?:\/|$)/.test(pathname)) {
+    const response = NextResponse.redirect(new URL('/#iphone', request.url), 307)
+    setCommonHeaders(response, requestId, request)
+    return response
+  }
+
   if (isSuspiciousPath(pathname)) {
     logSecurityEvent('suspicious_path', {
       requestId,

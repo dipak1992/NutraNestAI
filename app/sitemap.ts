@@ -12,7 +12,6 @@ import { HELP_ARTICLES, HELP_CATEGORIES } from '@/lib/help/articles'
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [
     '/',
-    '/pricing',
     '/faq',
     '/about',
     '/contact',
@@ -23,7 +22,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/status',
     '/changelog',
     '/help',
-    '/tonight',
     '/meals',
     '/blog',
     '/compare',

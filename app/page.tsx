@@ -1,3 +1,4 @@
+import { Household } from './Household'
 import './kitchen.css'
 import { Savings } from './Savings'
 import { Why } from './Why'
@@ -17,7 +18,7 @@ const title = 'MealEase | Family Meal Planning from Ingredients You Have'
 const description =
   'Find a dinner your family can share. MealEase for iPhone suggests meals from your ingredients, adjusts portions and helps you use leftovers.'
 const url = new URL('/', getSiteUrl()).href
-const images = [new URL('/tour/tonight.webp', url).href]
+const images = [new URL('/tour/lemon-chicken.webp', url).href]
 export const metadata = {
   title: { absolute: title },
   description,
@@ -27,6 +28,14 @@ export const metadata = {
 }
 
 const questions = [
+  [
+    'What happens to my ingredients in this demo?',
+    'The sample kitchen matches your words against 12 examples on this page. It doesn’t save your list to an account or send it to a recipe service. Reload the page to start over.',
+  ],
+  [
+    'How are portions and nutrition calculated?',
+    'The iPhone app uses the recipe ingredients and the serving size you choose to estimate portions and nutrition. Check the quantities against what you actually cook.',
+  ],
   [
     'Can I find dinner without going shopping?',
     'Start with what you have and check the ingredient list. If a dish needs something extra, you can choose a different meal or add the missing item to your shopping list.',
@@ -73,7 +82,7 @@ export default function LandingPage() {
       <Nav />
       <main id="main-content">
         <Taste />
-        <DinnerTour />
+        <Household />
         <Why />
         <Savings />
         <section id="watch" className="bg-[#0c332b] px-5 py-16 text-white">
@@ -102,6 +111,7 @@ export default function LandingPage() {
             </details>
           </div>
         </section>
+        <DinnerTour />
         <section id="ideas" className="me-wrap me-ideas">
           <p className="me-kicker">From the MealEase kitchen</p>
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
@@ -146,6 +156,11 @@ export default function LandingPage() {
           </div>
         </section>
         <Plans />
+        <div className="trust-line">
+          <span>Explore without an account</span>
+          <span>No checkout on this site</span>
+          <Link href="/privacy">How we handle your data →</Link>
+        </div>
         <section id="faq" className="mx-auto max-w-3xl px-5 py-20">
           <h2 className="mb-8 font-serif text-4xl">Questions about MealEase</h2>
           {questions.map(([q, a]) => (

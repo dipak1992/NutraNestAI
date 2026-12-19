@@ -11,9 +11,9 @@ for (const [pair, title, image] of [
     await hero.getByRole('button', { name: pair }).click()
     await expect(hero.locator('[role=group] button[aria-pressed=true]')).toHaveText(pair)
     await expect(hero.locator('[aria-live] h3')).toHaveText(title)
-    await expect(hero.locator('img')).toHaveAttribute('src', new RegExp(image + '[.]webp'))
+    await expect(hero.locator('#try img')).toHaveAttribute('src', new RegExp(image + '[.]webp'))
     await expect
-      .poll(() => hero.locator('img').evaluate((el) => (el as HTMLImageElement).naturalWidth))
+      .poll(() => hero.locator('#try img').evaluate((el) => (el as HTMLImageElement).naturalWidth))
       .toBeGreaterThan(0)
   })
 }
@@ -50,7 +50,7 @@ test('tour loads on demand with captions and transcript', async ({ page }) => {
 test('narrow layout keeps the meal and controls within the screen', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
   await page.goto('/')
-  await expect(page.locator('#iphone img')).toBeInViewport()
+  await expect(page.locator('.hero-stage img')).toBeInViewport()
   for (const el of await page
     .locator('nav a:visible, #iphone button, #how-it-works button, #plans a')
     .all()) {
@@ -86,9 +86,40 @@ test('savings show a net cost, break-even and reset', async ({ page }) => {
   await expect(estimate).toContainText('$648')
   await page.getByLabel('Takeout dinners replaced per month').press('Home')
   await expect(estimate).toContainText('$0')
-  await page.getByLabel('Monthly app cost, if any').press('ArrowRight')
+  await page.getByRole('button', { name: 'Try a $7.99 example' }).click()
   await expect(estimate).toContainText('more spent per month')
-  await expect(estimate).toContainText('$12')
+  await expect(estimate).toContainText('$95.88')
+  await page.getByLabel('Takeout dinners replaced per month').press('ArrowRight')
+  await expect(estimate).toContainText('$10.01')
   await page.getByRole('button', { name: 'Reset', exact: true }).click()
   await expect(estimate).toContainText('$54')
+})
+
+test('household demo keeps choices for lunch and the next dinner', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Try the family plate example' }).click()
+  const demo = page.locator('#household')
+  await demo.getByText('See Tuesday’s lunch').click()
+  await expect(demo.locator('h3')).toHaveText('Cucumber rice bowls')
+  await demo.getByText('See Wednesday’s dinner').click()
+  await expect(demo).toContainText('dipping bowl')
+  await demo.getByText('Change Monday’s choices').click()
+  await demo.getByText('On both bowls').click()
+  await demo.getByRole('checkbox').uncheck()
+  await demo.getByText('See Tuesday’s lunch').click()
+  await expect(demo.locator('h3')).toHaveText('Lemony pea pasta')
+  await demo.getByText('See Wednesday’s dinner').click()
+  await expect(demo).toContainText('over both sets of tacos')
+})
+test('sample kitchen includes the hero, shows the extra ingredients and stays local', async ({
+  page,
+}) => {
+  await page.goto('/#try')
+  const search = page.getByLabel('Ingredients you have')
+  await search.fill('chicken and rice')
+  await search.press('Enter')
+  await expect(page.locator('#try h3')).toHaveText('Lemon chicken bowls')
+  await expect(page.locator('#try [role=group] button')).toHaveCount(12)
+  await expect(page.locator('#try [aria-live]')).toContainText('Also needed for this idea — lemon')
+  await expect(page).toHaveURL(/\/#try$/)
 })

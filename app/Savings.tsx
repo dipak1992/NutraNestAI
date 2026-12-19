@@ -12,12 +12,15 @@ const initial = inputs.map((item) => Number(item[2]))
 const usd = new Intl.NumberFormat('en-US', {
   style: 'currency',
   currency: 'USD',
-  maximumFractionDigits: 0,
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 2,
 })
 export function Savings() {
   const [values, set] = useState(initial)
   const [takeout, groceries, times, cost] = values
-  const net = (takeout - groceries) * times - cost
+  const net = ((takeout - groceries) * times * 100 - Math.round(cost * 100)) / 100
+  const perMeal = takeout - groceries
+  const cover = perMeal > 0 ? Math.ceil(cost / perMeal) : 0
   return (
     <section id="savings" className="me-money">
       <div className="me-wrap me-split">
@@ -69,6 +72,7 @@ export function Savings() {
               <input
                 type="range"
                 aria-label={label}
+                step={i === 3 ? 0.01 : 1}
                 min={0}
                 max={max}
                 value={values[i]}
@@ -76,7 +80,36 @@ export function Savings() {
               />
             </label>
           ))}
-          <p className="text-sm leading-5 text-[#53665b]">
+          <div className="cost-presets" role="group" aria-label="Example monthly costs">
+            {[0, 7.99].map((c) => (
+              <button
+                type="button"
+                key={c}
+                className="me-chip"
+                aria-pressed={c === cost}
+                onClick={() => set([takeout, groceries, times, c])}
+              >
+                {c === 0 ? 'No app cost' : 'Try a $7.99 example'}
+              </button>
+            ))}
+          </div>
+          <div className="me-difference">
+            {perMeal <= 0 ? (
+              'At these prices, cooking at home doesn’t cut your food bill.'
+            ) : (
+              <>
+                {usd.format(perMeal)} saved per dinner before app costs.{' '}
+                {cost > 0
+                  ? 'It takes ' +
+                    cover +
+                    ' ' +
+                    (cover === 1 ? 'dinner' : 'dinners') +
+                    ' per month to cover the app cost you entered.'
+                  : 'Try adding a monthly cost to see when it pays for itself.'}
+              </>
+            )}
+          </div>
+          <p className="mt-3 text-sm leading-5 text-[#53665b]">
             Illustration in US dollars. We subtract grocery costs from takeout, multiply by dinners
             replaced, then subtract the monthly app cost. Actual savings vary.
           </p>

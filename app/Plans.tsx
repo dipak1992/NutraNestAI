@@ -6,19 +6,25 @@ export function Plans() {
   return (
     <section id="plans" className="mx-auto max-w-5xl scroll-mt-6 px-5 pt-16">
       <p className="text-xs font-bold uppercase tracking-widest">MealEase for iPhone</p>
-      <h2 className="mt-3 font-serif text-4xl sm:text-5xl">Start free. Plan more with Premium.</h2>
+      <h2 className="mt-3 font-serif text-4xl sm:text-5xl">Is Premium worth it for you?</h2>
       <div className="my-7 grid gap-4 sm:grid-cols-2">
         <div className="rounded-3xl border border-emerald-900/25 bg-white p-7">
           <h3 className="font-serif text-3xl">Free</h3>
           <p className="my-3 font-semibold">No subscription required</p>
-          <p>Start with ingredients you have and get a dinner idea for tonight. Free usage limits apply.</p>
+          <p>
+            A good fit if you need an occasional dinner idea from ingredients you already have. Free
+            usage limits apply.
+          </p>
         </div>
         <div className="rounded-3xl bg-emerald-950 p-7 text-white">
           <h3 className="font-serif text-3xl">Premium</h3>
           <p className="my-3 font-semibold text-lime-200">
             {prices ? 'US $7.99 monthly or $49.99 yearly' : 'Monthly or yearly'}
           </p>
-          <p>Get more room to plan ahead and personalize meals for your household.</p>
+          <p>
+            For households planning several nights ahead. Consider Premium if you regularly reach the
+            free limits while planning and personalizing meals.
+          </p>
         </div>
       </div>
       <p className="max-w-3xl text-sm leading-6">

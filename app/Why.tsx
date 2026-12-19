@@ -26,7 +26,7 @@ export function Why() {
     <section id="why" className="me-wrap me-why">
       <p className="me-kicker">Why MealEase</p>
       <h2 className="me-title">
-        Why pay if I can just <em>ask ChatGPT?</em>
+        Why use MealEase when I can <em>ask ChatGPT?</em>
       </h2>
       <p className="me-copy">
         For an occasional recipe, a chat may be all you need. MealEase is for the nights you want your
@@ -35,7 +35,7 @@ export function Why() {
       <div className="me-compare">
         <div className="me-colheads">
           <span>Your evening</span>
-          <span>One example in ChatGPT</span>
+          <span>A recipe chat in ChatGPT</span>
           <span>In MealEase for iPhone</span>
         </div>
         {rows.map(([when, chat, app]) => (

@@ -5,6 +5,7 @@ import { ArrowUpRight, Menu } from 'lucide-react'
 
 const links = [
   ['How it works', '/#how-it-works'],
+  ['Family demo', '/#household'],
   ['Why MealEase', '/#why'],
   ['Savings', '/#savings'],
   ['Plans', '/#plans'],

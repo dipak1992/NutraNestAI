@@ -3,15 +3,19 @@ import Image from 'next/image'
 import { CATEGORY_LABELS, type BlogPost } from '@/lib/blog/types'
 import { download, storeLink } from '@/app/ios-link'
 
-export function Topics() {
+export function Topics({ active }: { active?: string }) {
+  const styles = (selected: boolean) =>
+    'rounded-full border border-emerald-900/25 px-4 py-3 text-sm ' +
+    (selected ? 'bg-emerald-950 text-white' : 'hover:bg-white')
   return (
     <nav aria-label="Browse dinner topics" className="flex flex-wrap gap-2 py-6">
-      <Link className="rounded-full bg-emerald-950 px-4 py-3 text-sm text-white" href="/blog">
+      <Link className={styles(!active)} aria-current={!active ? 'page' : undefined} href="/blog">
         All stories
       </Link>
       {Object.entries(CATEGORY_LABELS).map(([key, label]) => (
         <Link
-          className="rounded-full border border-emerald-900/25 px-4 py-3 text-sm hover:bg-white"
+          className={styles(active === key)}
+          aria-current={active === key ? 'page' : undefined}
           key={key}
           href={'/blog/category/' + key}
         >
@@ -34,11 +38,11 @@ export function JournalCTA() {
       <div className="mt-6 flex flex-wrap items-center gap-5">
         <a
           className="rounded-full bg-lime-200 px-5 py-3 font-bold text-emerald-950"
-          href={storeLink('blog') || '/#iphone'}
+          href={storeLink('blog') || '/#try'}
         >
           {download ? 'Download on the App Store' : 'Try an ingredient pair'}
         </a>
-        <Link className="underline underline-offset-4" href={download ? '/#iphone' : '/#watch'}>
+        <Link className="underline underline-offset-4" href={download ? '/#try' : '/#watch'}>
           {download ? 'Try the demo' : 'Watch the one-minute tour'}
         </Link>
       </div>

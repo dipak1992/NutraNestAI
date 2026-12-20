@@ -1,3 +1,4 @@
+import { GuideIndex } from '@/components/blog/GuideIndex'
 import Image from 'next/image'
 import Link from 'next/link'
 import { Nav } from '@/components/landing/Nav'
@@ -13,11 +14,17 @@ export const metadata = {
   title,
   description,
   alternates: { canonical: absoluteUrl('/blog') },
+  twitter: {
+    card: 'summary_large_image',
+    title,
+    description,
+    images: [absoluteUrl('/journal/tomato-eggs.webp')],
+  },
   openGraph: {
     title,
     description,
     url: absoluteUrl('/blog'),
-    images: [absoluteUrl('/tour/plate.webp')],
+    images: [absoluteUrl('/journal/tomato-eggs.webp')],
   },
 }
 export default function Blog() {
@@ -31,6 +38,9 @@ export default function Blog() {
         <p className="text-xs font-bold uppercase tracking-widest">The MealEase kitchen</p>
         <h1 className="mt-3 font-serif text-5xl md:text-7xl">Dinner ideas for real life</h1>
         <Topics />
+        <Link className="mb-5 inline-block underline underline-offset-4" href="#guides">
+          Browse kitchen guides by topic ↓
+        </Link>
         {featured && (
           <Link
             href={'/blog/' + featured.slug}
@@ -58,6 +68,7 @@ export default function Blog() {
         <h2 className="mb-6 mt-12 font-serif text-4xl">Fresh from the kitchen</h2>
         <Stories posts={rest.slice(0, 6)} />
         <JournalCTA />
+        <GuideIndex />
         <h2 className="mb-6 font-serif text-4xl">More recipes and guides</h2>
         <Stories posts={rest.slice(6)} />
       </main>

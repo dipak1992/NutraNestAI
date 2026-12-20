@@ -76,9 +76,6 @@ export default function LandingPage() {
           }),
         }}
       />
-      <a href="#main-content" className="sr-only focus:not-sr-only">
-        Skip to content
-      </a>
       <Nav />
       <main id="main-content">
         <Taste />
@@ -137,22 +134,38 @@ export default function LandingPage() {
           </div>
         </section>
         <section id="story" className="me-story">
-          <Image
-            src="/tour/family.webp"
-            alt="Family sharing dinner around the kitchen table"
-            width={621}
-            height={621}
-            unoptimized
-          />
+          <figure className="relative">
+            <Image
+              src="/tour/family.webp"
+              alt="Illustration of a family sharing dinner"
+              width={621}
+              height={621}
+              unoptimized
+            />
+            <figcaption className="absolute bottom-4 left-4 rounded-full bg-emerald-950/90 px-3 py-1 text-xs text-white">
+              Illustrative family scene
+            </figcaption>
+          </figure>
           <div>
             <p className="me-kicker">A note from the founder</p>
             <h2 className="me-title">One dinner my family would eat</h2>
             <p className="me-copy">
-              As a dad of two, I’d open the fridge and try to work out what we could cook, who would eat
-              it and what we’d do with the rest. I built MealEase to make that decision easier for
-              families like mine.
+              I’m Dipak, a dad of two. I’d open the fridge, see plenty of food and still wonder what to
+              make for the four of us. Who would eat it? What needed using up? And what would we do with
+              the rest?
+            </p>
+            <p className="me-copy">
+              Take chicken and rice. One person might want a bowl with all the toppings. Another might
+              want everything separate. And if there’s chicken left, tomorrow’s lunch could be a wrap.
+            </p>
+            <p className="me-copy">
+              That’s why I built MealEase. I wanted one dinner we could share, and a little less to
+              figure out tomorrow.
             </p>
             <p className="mt-6 font-semibold">Dipak · Founder of MealEase</p>
+            <Link href="/contact" className="mt-5 inline-block underline underline-offset-4">
+              Tell me what makes dinner hard at your house →
+            </Link>
           </div>
         </section>
         <Plans />

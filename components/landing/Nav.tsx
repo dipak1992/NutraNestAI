@@ -9,6 +9,7 @@ const links = [
   ['Why MealEase', '/#why'],
   ['Savings', '/#savings'],
   ['Plans', '/#plans'],
+  ['Our story', '/#story'],
   ['Blog', '/blog'],
 ]
 export function Nav() {
@@ -17,11 +18,14 @@ export function Nav() {
       aria-label="Main"
       className="relative z-20 border-b border-emerald-950/10 bg-[#faf9f3] text-[#123f33]"
     >
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:inline-block focus:p-4">
+        Skip to content
+      </a>
       <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-2 px-4 py-4 md:px-9">
         <Link href="/" className="inline-flex">
           <MealEaseLogo size="md" />
         </Link>
-        <div className="hidden items-center gap-7 text-sm font-semibold lg:flex">
+        <div className="hidden items-center gap-4 text-sm font-semibold lg:flex xl:gap-6">
           {links.map(([label, href]) => (
             <Link className="py-3 hover:underline" key={href} href={href}>
               {label}

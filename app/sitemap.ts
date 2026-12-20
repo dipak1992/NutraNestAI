@@ -1,3 +1,4 @@
+import { guideNote } from '@/lib/growth/editorial'
 import { growthPages } from '@/lib/growth/content'
 import { marketingDestination } from '@/lib/site-routes'
 import { dinners } from './dinners'
@@ -10,7 +11,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [
     '/',
     ...dinners.map(({ slug }) => '/dinner-ideas/' + slug),
-    ...growthPages.map(page => '/' + page.slug).filter(path => !marketingDestination(path)),
+    ...growthPages.map((page) => '/' + page.slug).filter((path) => !marketingDestination(path)),
     '/contact',
     '/privacy',
     '/terms',
@@ -18,6 +19,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/blog',
   ].map((path) => ({
     url: absoluteUrl(path),
+    images: growthPages.some((p) => '/' + p.slug === path)
+      ? [absoluteUrl(guideNote(path.slice(1)).image)]
+      : undefined,
 
     changeFrequency: path === '/' ? 'weekly' : 'monthly',
     priority: path === '/' ? 1 : 0.7,

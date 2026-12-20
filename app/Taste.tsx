@@ -91,7 +91,7 @@ const ideas = [
   },
   {
     pair: 'Lentils + carrots',
-    name: 'Golden lentil soup',
+    name: 'Carrot and lentil soup',
     src: '/journal/lentil-soup.webp',
     time: 35,
     add: 'onion',

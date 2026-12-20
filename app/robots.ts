@@ -32,7 +32,13 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: '*',
       allow: '/',
-      disallow: privateRoutes,
+      disallow: privateRoutes.flatMap((path) =>
+        ['/pantry', '/family', '/grocery-list', '/budget', '/leftovers', '/plan', '/planner'].includes(
+          path,
+        )
+          ? [path + '$', path + '/']
+          : [path],
+      ),
     },
     sitemap: `${siteUrl}/sitemap.xml`,
     host: siteUrl,

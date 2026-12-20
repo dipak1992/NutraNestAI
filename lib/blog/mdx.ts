@@ -29,19 +29,7 @@ export function getPostBySlug(slug: string): BlogPost | null {
 
   return {
     ...fm,
-    coverImage:
-      fm.coverImage ??
-      {
-        tonight: '/tour/plate.webp',
-        pantry: '/tour/ingredients.webp',
-        budget: '/journal/produce.webp',
-        household: '/tour/table.webp',
-        weekly: '/journal/chickpea-bowl.webp',
-        snap: '/tour/ingredients.webp',
-        commercial: '/tour/tonight.webp',
-        autopilot: '/tour/family.webp',
-        leftovers: '/journal/potato-hash.webp',
-      }[fm.category],
+    coverImage: fm.coverImage ?? coverFor(slug),
     slug,
     readingTimeMinutes: Math.max(1, Math.round(rt.minutes)),
     wordCount: rt.words,
@@ -68,4 +56,35 @@ export function getRelatedPosts(slug: string, limit = 3): BlogPost[] {
         p.slug !== slug && (p.category === post.category || p.tags?.some((t) => post.tags?.includes(t))),
     )
     .slice(0, limit)
+}
+
+function coverFor(slug: string) {
+  const themes: [RegExp, string[]][] = [
+    [/chicken-and-rice/, ['rice-bowl']],
+    [/chicken|rotisserie/, ['chicken-wrap', 'chicken-broccoli']],
+    [/rice/, ['egg-rice', 'vegetable-rice']],
+    [/scan|fridge|snap/, ['produce']],
+    [/leftover|wast/, ['chicken-wrap', 'potato-hash', 'corn-fritters', 'flatbread']],
+    [
+      /grocery|groceries|shopping|pickup|instacart|walmart/,
+      ['produce', 'corn-salsa', 'chickpea-rice', 'broccoli-pasta'],
+    ],
+    [/budget|cheap|saving/, ['lentil-soup', 'quesadilla', 'tomato-lentils']],
+    [/kids|picky|toddler|preferences|household/, ['rice-bowl', 'pea-pasta', 'chicken-broccoli']],
+    [/protein/, ['salmon-rice', 'tofu-broccoli']],
+    [/weekly|week|sunday/, ['tortellini', 'turkey-pasta', 'sausage-peppers', 'spinach-penne']],
+  ]
+  const choices = themes.find(([pattern]) => pattern.test(slug))?.[1] ?? [
+    'tomato-eggs',
+    'egg-hash',
+    'rice-bowl',
+    'chickpea-bowl',
+    'polenta',
+    'potato-tacos',
+  ]
+  return (
+    '/journal/' +
+    choices[Array.from(slug).reduce((sum, c) => sum + c.charCodeAt(0), 0) % choices.length] +
+    '.webp'
+  )
 }

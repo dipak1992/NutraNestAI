@@ -1,3 +1,4 @@
+import { guideNote } from '@/lib/growth/editorial'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { GrowthPageTemplate } from '@/components/growth/GrowthPageTemplate'
@@ -25,18 +26,15 @@ export async function generateMetadata({
   }
 
   return buildMetadata({
-    title: page.title,
-    description: page.description,
+    title: page.h1,
+    description: guideNote(page.slug).steps[0],
+    image: guideNote(page.slug).image,
     path: `/${page.slug}`,
     keywords: page.keywords,
   })
 }
 
-export default async function GrowthDynamicPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>
-}) {
+export default async function GrowthDynamicPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const page = getGrowthPage(slug)
   if (!page) notFound()

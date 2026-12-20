@@ -133,7 +133,7 @@ export function MealEaseLogo({
       {showText && (
         <span className={cn('leading-none', text)}>
           <span style={{ color: invertText ? 'white' : '#1F2937' }}>Meal</span>
-          <span style={{ color: invertText ? '#34D399' : '#059669' }}>Ease</span>
+          <span style={{ color: invertText ? '#34D399' : '#076348' }}>Ease</span>
         </span>
       )}
     </span>

@@ -8,9 +8,7 @@ export function getSiteUrl() {
     return explicitUrl.replace(/\/$/, '')
   }
 
-  const vercelUrl =
-    process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim() ||
-    process.env.VERCEL_URL?.trim()
+  const vercelUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim() || process.env.VERCEL_URL?.trim()
 
   if (vercelUrl) {
     const normalizedHost = vercelUrl.replace(/^https?:\/\//, '').replace(/\/$/, '')
@@ -28,6 +26,7 @@ type MetadataInput = {
   title: string
   description: string
   path: string
+  image?: string
   keywords?: string[]
   type?: 'website' | 'article'
 }
@@ -37,6 +36,7 @@ export function buildMetadata({
   description,
   path,
   keywords,
+  image = '/tour/lemon-chicken.webp',
   type = 'website',
 }: MetadataInput): Metadata {
   return {
@@ -47,16 +47,13 @@ export function buildMetadata({
       canonical: path,
     },
     openGraph: {
+      images: [absoluteUrl(image)],
       title,
       description,
       url: absoluteUrl(path),
       siteName: 'MealEase',
       type,
     },
-    twitter: {
-      card: 'summary_large_image',
-      title,
-      description,
-    },
+    twitter: { images: [absoluteUrl(image)], card: 'summary_large_image', title, description },
   }
 }

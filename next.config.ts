@@ -1,3 +1,4 @@
+import path from 'node:path'
 import type { NextConfig } from 'next'
 import { withSentryConfig } from '@sentry/nextjs'
 import createMDX from '@next/mdx'
@@ -27,7 +28,7 @@ const securityHeaders = [
 
 const withMDX = createMDX({
   options: {
-    remarkPlugins: [],
+    remarkPlugins: [path.resolve('lib/blog/strip-header.cjs')],
     rehypePlugins: [],
   },
 })
@@ -104,3 +105,4 @@ export default process.env.SENTRY_AUTH_TOKEN && process.env.SENTRY_ORG && proces
       authToken: process.env.SENTRY_AUTH_TOKEN,
     })
   : configWithMDX
+

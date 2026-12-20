@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from 'next'
 import { Inter, Fraunces } from 'next/font/google'
-import Script from 'next/script'
+import { MarketingEvents } from './MarketingEvents'
 import './globals.css'
 import { LazyToaster } from '@/components/providers/LazyToaster'
-import { MetaPixel } from '@/components/meta/MetaPixel'
+
 import { getSiteUrl } from '@/lib/seo'
 import { organizationSchema } from '@/lib/schema'
-import { productStory } from '@/lib/marketing/stats'
+const productStory = 'Find a family dinner from ingredients you have, personalize portions and plan leftovers with MealEase for iPhone.'
 
 const inter = Inter({
   variable: '--font-inter',
@@ -24,16 +24,14 @@ const fraunces = Fraunces({
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
   title: {
-    default: 'MealEase – Family-First AI Meal Prep Planner',
+    default: 'MealEase | Family dinner ideas for iPhone',
     template: '%s | MealEase',
   },
   description:
     productStory,
   keywords: ['meal prep app', 'meal planning app', 'AI meal prep planner', 'weekly meal prep with grocery list', 'meal prep for parents'],
-  alternates: {
-    canonical: '/',
-  },
   verification: {
+    google: 'aoHrAUtSNbdA6qSxTWXVEf994RpCiJeKS5RxBu4R3pY',
     other: {
       'facebook-domain-verification': 'v2il20rtewlrrpvhh26k297njx1el5',
     },
@@ -51,16 +49,16 @@ export const metadata: Metadata = {
     shortcut: '/icons/favicon-96.png',
   },
   openGraph: {
-    title: 'MealEase – Family-First AI Meal Prep Planner',
+    title: 'MealEase | Family dinner ideas for iPhone',
     description: productStory,
     type: 'website',
     url: '/',
     siteName: 'MealEase',
-    images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'MealEase – Family-First AI Meal Prep Planner' }],
+    images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'MealEase | Family dinner ideas for iPhone' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'MealEase – Family-First AI Meal Prep Planner',
+    title: 'MealEase | Family dinner ideas for iPhone',
     description: productStory,
     images: ['/twitter-image'],
   },
@@ -69,7 +67,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
+
   viewportFit: 'cover',
   themeColor: '#064E3B',
 }
@@ -88,16 +86,14 @@ export default function RootLayout({
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify(organizationSchema),
+            __html: JSON.stringify({...organizationSchema, description:productStory}),
           }}
         />
-        <Script id="pwa-service-worker" strategy="lazyOnload">
-          {`if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(function(error){console.warn('[pwa] service worker registration failed',error)})}`}
-        </Script>
-        <MetaPixel />
+        <MarketingEvents />
         {children}
         <LazyToaster />
       </body>
     </html>
   )
 }
+

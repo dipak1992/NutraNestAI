@@ -1,0 +1,26 @@
+import Link from 'next/link'
+import { Nav } from '@/components/landing/Nav'
+import { Footer } from '@/components/landing/Footer'
+import { buildMetadata } from '@/lib/seo'
+
+export const metadata = buildMetadata({
+  title: 'Delete your MealEase account',
+  path: '/account-deletion',
+  description: 'How to request deletion of your MealEase account and manage Apple subscriptions.',
+})
+
+export default function AccountDeletion() {
+  return <>
+    <Nav />
+    <main id="main-content" className="mx-auto max-w-2xl space-y-6 px-6 py-20 text-lg leading-relaxed">
+      <h1 className="text-4xl font-semibold">Delete your MealEase account</h1>
+      <p>Email hello@mealeaseai.com from your account email address with the subject “Delete my MealEase account”. If you lost access to that address, contact support for help verifying ownership. Never send passwords or sign-in codes.</p>
+      <a className="inline-block rounded-full bg-[#10392e] px-6 py-3 text-white" href="mailto:hello@mealeaseai.com?subject=Delete%20my%20MealEase%20account">Email a deletion request</a>
+      <p>Opening the email link does not delete anything. Send the request and wait for confirmation. We may ask you to verify your identity before removing your account and associated personal data. Deletion is permanent. Some records may need to be kept for legal obligations.</p>
+      <h2 className="text-2xl font-semibold">Manage your subscription separately</h2>
+      <p>Deleting the app or requesting account deletion does not cancel Apple billing. On your iPhone, open Settings, tap your name, then Subscriptions. Select MealEase to manage or cancel your plan.</p>
+      <p><Link className="underline" href="/privacy">Privacy policy</Link> · <Link className="underline" href="/contact">Contact support</Link></p>
+    </main>
+    <Footer />
+  </>
+}

@@ -147,24 +147,26 @@ export default function LandingPage() {
             </figcaption>
           </figure>
           <div>
-            <p className="me-kicker">A note from the founder</p>
-            <h2 className="me-title">One dinner my family would eat</h2>
+            <p className="me-kicker">From the co-founders</p>
+            <h2 className="me-title">A full fridge and takeout again.</h2>
             <p className="me-copy">
-              I’m Dipak, a dad of two. I’d open the fridge, see plenty of food and still wonder what to
-              make for the four of us. Who would eat it? What needed using up? And what would we do with
-              the rest?
+              We’re Dipak and Suprabha, a husband-and-wife team raising two little kids. Dipak is a
+              software engineer and Suprabha is a CPA. At 5:30 p.m., one of us would open the fridge and
+              ask, “What do you want for dinner?” Some weeks we ordered takeout three nights, with
+              groceries still sitting right there.
             </p>
             <p className="me-copy">
-              Take chicken and rice. One person might want a bowl with all the toppings. Another might
-              want everything separate. And if there’s chicken left, tomorrow’s lunch could be a wrap.
+              By the end of a workday, deciding what all four of us would eat felt harder than cooking
+              it. We’d buy something we already had, then find Tuesday’s chicken in the fridge on Friday.
             </p>
             <p className="me-copy">
-              That’s why I built MealEase. I wanted one dinner we could share, and a little less to
-              figure out tomorrow.
+              We built MealEase to help us decide what to cook before we bought more food. Start with
+              what’s in the fridge, remember what the kids liked and give the leftovers a plan. That way,
+              Tuesday’s roast chicken becomes Wednesday’s tacos.
             </p>
-            <p className="mt-6 font-semibold">Dipak · Founder of MealEase</p>
+            <p className="mt-6 font-semibold">Dipak &amp; Suprabha · Co-founders of MealEase</p>
             <Link href="/contact" className="mt-5 inline-block underline underline-offset-4">
-              Tell me what makes dinner hard at your house →
+              Tell us what makes dinner hard at your house →
             </Link>
           </div>
         </section>

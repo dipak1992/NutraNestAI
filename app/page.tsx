@@ -136,14 +136,14 @@ export default function LandingPage() {
         <section id="story" className="me-story">
           <figure className="relative">
             <Image
-              src="/tour/family.webp"
-              alt="Illustration of a family sharing dinner"
-              width={621}
-              height={621}
+              src="/tour/founders.webp"
+              alt="Dipak and Suprabha with their two children"
+              width={800}
+              height={702}
               unoptimized
             />
             <figcaption className="absolute bottom-4 left-4 rounded-full bg-emerald-950/90 px-3 py-1 text-xs text-white">
-              Illustrative family scene
+              Dipak, Suprabha and family
             </figcaption>
           </figure>
           <div>

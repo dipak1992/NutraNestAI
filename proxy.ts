@@ -140,7 +140,7 @@ export async function proxy(request: NextRequest) {
   }
 
   try {
-    const marketing = /^\/(?:blog(?:\/.*)?|dinner-ideas\/.*|tour\/.*|journal\/.*|iphone|privacy|terms|cookie-policy|contact|robots\.txt|sitemap\.xml)?$/.test(pathname)
+    const marketing = /^\/(?:blog(?:\/.*)?|dinner-ideas\/.*|tour\/.*|journal\/.*|iphone|privacy|terms|cookie-policy|contact|account-deletion|support|robots\.txt|sitemap\.xml)?$/.test(pathname)
     const response = marketing ? NextResponse.next() : await updateSession(request)
     setCommonHeaders(response, requestId, request)
     if (isApi) setCorsHeaders(response, origin)

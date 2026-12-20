@@ -4,7 +4,7 @@ import { Footer } from '@/components/landing/Footer'
 import { LegalShell } from '@/components/legal/LegalShell'
 import Link from 'next/link'
 
-const UPDATED_AT = '2026-12-19'
+const UPDATED_AT = '2026-12-20'
 
 export const metadata = buildMetadata({
   title: 'Terms of Service',
@@ -187,7 +187,7 @@ export default function TermsPage() {
               title: 'Termination',
               content: (
                 <>
-                  <p>You can delete your account anytime in Settings → Your data.</p>
+                  <p>You can <Link href="/account-deletion" className="underline">request account deletion</Link>. Manage App Store subscriptions separately through Apple.</p>
                   <p>
                     We may suspend or terminate your account for violations of these terms. When we do,
                     we&apos;ll tell you why and give you a chance to export your data.
@@ -229,7 +229,7 @@ export default function TermsPage() {
               content: (
                 <p>
                   Questions about these terms?{' '}
-                  <a href="mailto:hello@mealeaseai.com" className="text-[#D97757] hover:underline">
+                  <a href="mailto:hello@mealeaseai.com" className="text-emerald-800 dark:text-emerald-200 underline">
                     hello@mealeaseai.com
                   </a>
                 </p>

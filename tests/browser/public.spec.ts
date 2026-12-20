@@ -43,7 +43,7 @@ test('HTTP retired billing endpoints reject purchases and cross-origin calls', a
 })
 
 test('HTTP tour supports seeking, captions and audio fallback', async ({ request }) => {
-  for (const path of ['/tour/tonight.mp4', '/tour/voice.m4a']) {
+  for (const path of ['/tour/quick.mp4', '/tour/tonight.mp4', '/tour/voice.m4a']) {
     const response = await request.get(path, { headers: { Range: 'bytes=0-1023' } })
     expect(response.status()).toBe(206)
     expect((await response.body()).length).toBe(1024)

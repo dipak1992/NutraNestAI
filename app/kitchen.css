@@ -1052,3 +1052,15 @@
     height: 42px;
   }
 }
+.me-film:focus-visible, #iphone dialog button:focus-visible {
+  outline: 3px solid #cb591a;
+  outline-offset: 4px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #iphone dialog[open] { animation: quick-in .24s ease-out; }
+  .me-film span { transition: transform .18s ease; }
+  .me-film:active span { transform: scale(.94); }
+  @keyframes quick-in {
+    from { opacity: .4; transform: translateY(10px); }
+  }
+}

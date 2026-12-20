@@ -123,3 +123,22 @@ test('sample kitchen includes the hero, shows the extra ingredients and stays lo
   await expect(page.locator('#try [aria-live]')).toContainText('Also needed for this idea — lemon')
   await expect(page).toHaveURL(/\/#try$/)
 })
+
+test('short film opens on demand and closes with Escape', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: /Watch the tour · 18 sec/ }).click()
+  const modal = page.getByRole('dialog', { name: 'MealEase in 18 seconds' })
+  await expect(modal).toBeVisible()
+  await expect(modal.locator('video')).toHaveAttribute('src', '/tour/quick.mp4')
+  await page.keyboard.press('Escape')
+  await expect(modal).toBeHidden()
+})
+
+test('support and privacy lead to account deletion instructions', async ({ page }) => {
+  for (const path of ['/support', '/privacy', '/terms']) {
+    await page.goto(path)
+    await page.locator('main a[href="/account-deletion"]').first().click()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Delete your MealEase account')
+    await expect(page.locator('main a[href^="mailto:"]')).toHaveAttribute('href', /hello@mealeaseai.com/)
+  }
+})

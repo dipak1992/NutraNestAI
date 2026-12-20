@@ -13,6 +13,7 @@ export function ContactInfo() {
       <div className="flex flex-col items-start gap-4 underline underline-offset-4">
         <Link href="/#faq">Frequently asked questions</Link>
         <Link href="/#story">Why Dipak and Suprabha built MealEase</Link>
+        <Link href="/account-deletion">Request account deletion</Link>
         <Link href="/privacy">How we handle your data</Link>
       </div>
     </aside>

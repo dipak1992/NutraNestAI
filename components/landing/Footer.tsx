@@ -21,6 +21,7 @@ const groups = [
   {
     label: 'Privacy & terms',
     links: [
+      ['Account deletion', '/account-deletion'],
       ['Privacy', '/privacy'],
       ['Terms', '/terms'],
       ['Privacy choices', '/cookie-policy'],

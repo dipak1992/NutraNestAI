@@ -4,7 +4,7 @@ import { Footer } from '@/components/landing/Footer'
 import { LegalShell } from '@/components/legal/LegalShell'
 import Link from 'next/link'
 
-const UPDATED_AT = '2026-12-19'
+const UPDATED_AT = '2026-12-20'
 
 export const metadata = buildMetadata({
   title: 'Privacy Policy',
@@ -37,8 +37,7 @@ export default function PrivacyPage() {
                     preferences, not your kitchen photos — to anyone, ever.
                   </p>
                   <p>
-                    <strong>You can take it with you or delete it.</strong> Anytime. Settings → Your
-                    data.
+                    <strong>You can request a copy or deletion of your data.</strong> See your rights below.
                   </p>
                   <p>
                     <strong>We use standard tools</strong> — Supabase for auth/database, Apple and
@@ -70,6 +69,11 @@ export default function PrivacyPage() {
                     temporarily process the image through our AI partners. We do not store the raw images
                     after processing. We only store the extracted data (ingredients, menu items,
                     nutrition).
+                  </p>
+                  <p>
+                    <strong>Support.</strong> When you use our contact form, we collect your name,
+                    email, topic, message, IP address, browser information and account ID if signed in.
+                    We use these to handle requests, send confirmations and help prevent abuse.
                   </p>
                   <p>
                     <strong>Payment info.</strong> Apple handles App Store payments. MealEase and
@@ -130,7 +134,7 @@ export default function PrivacyPage() {
                     </li>
                     <li>
                       <strong>OpenAI and Anthropic</strong> — process your scans and generate recipe
-                      suggestions. They do not retain your data for training under our contracts.
+                      suggestions.
                     </li>
                     <li>
                       <strong>Apple and RevenueCat</strong> — iPhone purchases and subscription access.
@@ -159,17 +163,14 @@ export default function PrivacyPage() {
               content: (
                 <>
                   <p>
-                    <strong>Access.</strong> Export everything we have on you as a JSON file. Settings →
-                    Your data → Export.
+                    <strong>Access.</strong> Contact hello@mealeaseai.com to request a copy of your information.
                   </p>
                   <p>
                     <strong>Correction.</strong> Update your profile, preferences, and household info
                     anytime in Settings.
                   </p>
                   <p>
-                    <strong>Deletion.</strong> Delete your account with one tap in Settings → Your data.
-                    Your data is kept for 30 days (in case you change your mind), then permanently
-                    removed.
+                    <strong>Deletion.</strong> <Link className="underline" href="/account-deletion">Request account deletion</Link>. We may need to verify your identity. Some records may be retained for legal obligations.
                   </p>
                   <p>
                     <strong>Opt out of marketing.</strong> We rarely email, but every email has an
@@ -206,7 +207,7 @@ export default function PrivacyPage() {
                   </p>
                   <p>
                     No system is 100% secure. If you suspect unauthorized access to your account, email{' '}
-                    <a href="mailto:hello@mealeaseai.com" className="text-[#D97757] hover:underline">
+                    <a href="mailto:hello@mealeaseai.com" className="text-emerald-800 dark:text-emerald-200 underline">
                       hello@mealeaseai.com
                     </a>{' '}
                     immediately.
@@ -232,13 +233,13 @@ export default function PrivacyPage() {
                 <>
                   <p>
                     Questions, concerns, or requests:{' '}
-                    <a href="mailto:hello@mealeaseai.com" className="text-[#D97757] hover:underline">
+                    <a href="mailto:hello@mealeaseai.com" className="text-emerald-800 dark:text-emerald-200 underline">
                       hello@mealeaseai.com
                     </a>
                   </p>
                   <p>
                     Or{' '}
-                    <Link href="/contact" className="text-[#D97757] hover:underline">
+                    <Link href="/contact" className="text-emerald-800 dark:text-emerald-200 underline">
                       use the contact form
                     </Link>
                     . Dipak and Suprabha read every message.

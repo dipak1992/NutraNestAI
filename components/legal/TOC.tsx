@@ -30,7 +30,7 @@ export function TOC({ sections }: Props) {
 
   return (
     <nav aria-label="Table of contents" className="space-y-1">
-      <p className="text-xs font-semibold uppercase tracking-widest text-neutral-400 dark:text-neutral-500 mb-3">
+      <p className="text-xs font-semibold uppercase tracking-widest text-neutral-700 dark:text-neutral-300 mb-3">
         On this page
       </p>
       <ul className="space-y-0.5">
@@ -41,8 +41,8 @@ export function TOC({ sections }: Props) {
               className={cn(
                 'block text-sm py-1 px-2 rounded-md transition-colors',
                 active === s.id
-                  ? 'text-[#D97757] bg-[#D97757]/8 font-medium'
-                  : 'text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100'
+                  ? 'text-emerald-900 dark:text-emerald-200 bg-[#D97757]/8 font-medium'
+                  : 'text-neutral-700 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-neutral-100'
               )}
             >
               {s.title}

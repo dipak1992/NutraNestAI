@@ -78,7 +78,7 @@ test('blog leads to a canonical article', async ({ page }) => {
   await page.goto('/')
   const menu = page.locator('nav summary')
   if (await menu.isVisible()) await menu.click()
-  await page.locator('nav a[href="/blog"]:visible').click()
+  await page.getByRole('navigation', { name: 'Main' }).locator('a[href="/blog"]:visible').click()
   await expect(page).toHaveURL(/\/blog$/)
   await page.locator('main a[href^="/blog/"]:not([href*="/category/"])').first().click()
   await expect(page.locator('article')).toBeVisible()

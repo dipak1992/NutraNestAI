@@ -31,7 +31,7 @@ export function LegalShell({ title, intro, updatedAt, sections }: Props) {
             <p className="text-neutral-600 dark:text-neutral-400 leading-relaxed mb-3">
               {intro}
             </p>
-            <p className="text-xs text-neutral-400 dark:text-neutral-500">
+            <p className="text-xs text-neutral-700 dark:text-neutral-300">
               Last updated: {formatDate(updatedAt)}
             </p>
           </div>
@@ -66,15 +66,15 @@ export function LegalShell({ title, intro, updatedAt, sections }: Props) {
             ))}
 
             {/* Footer CTA */}
-            <div className="pt-6 border-t border-neutral-200 dark:border-neutral-800 text-sm text-neutral-500 dark:text-neutral-400">
+            <div className="pt-6 border-t border-neutral-200 dark:border-neutral-800 text-sm text-neutral-700 dark:text-neutral-300">
               Questions?{' '}
-              <Link href="/contact" className="text-[#D97757] hover:underline">
+              <Link href="/contact" className="text-emerald-900 dark:text-emerald-200 hover:underline">
                 Get in touch
               </Link>{' '}
               or email{' '}
               <a
                 href="mailto:hello@mealeaseai.com"
-                className="text-[#D97757] hover:underline"
+                className="text-emerald-900 dark:text-emerald-200 hover:underline"
               >
                 hello@mealeaseai.com
               </a>
@@ -89,6 +89,7 @@ export function LegalShell({ title, intro, updatedAt, sections }: Props) {
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString('en-US', {
+    timeZone: 'UTC',
     month: 'long',
     day: 'numeric',
     year: 'numeric',

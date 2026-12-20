@@ -135,7 +135,7 @@ export function ContactForm() {
           placeholder="Tell us what's on your mind…"
           className="w-full bg-neutral-50 dark:bg-neutral-800 rounded-xl px-4 py-3 text-sm outline-none ring-1 ring-neutral-200 dark:ring-neutral-700 focus:ring-[#10543e] resize-none leading-relaxed"
         />
-        <div className="flex justify-between mt-1 text-xs text-neutral-500">
+        <div className="flex justify-between mt-1 text-xs text-neutral-700 dark:text-neutral-300">
           <span>{form.message.length} / 2000</span>
           <span>Minimum 10 characters</span>
         </div>
@@ -172,7 +172,7 @@ export function ContactForm() {
         )}
       </button>
 
-      <p className="text-xs text-neutral-500">
+      <p className="text-xs text-neutral-700 dark:text-neutral-300">
         By sending, you agree to our{' '}
         <Link href="/privacy" className="underline hover:text-[#10543e]">
           Privacy Policy
@@ -194,7 +194,7 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="text-xs font-medium uppercase tracking-wider text-neutral-500">
+      <span className="text-xs font-medium uppercase tracking-wider text-neutral-700 dark:text-neutral-300">
         {label}
         {required && <span className="text-[#10543e] ml-0.5">*</span>}
       </span>

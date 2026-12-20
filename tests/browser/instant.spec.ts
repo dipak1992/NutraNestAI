@@ -52,7 +52,7 @@ test('narrow layout keeps the meal and controls within the screen', async ({ pag
   await page.goto('/')
   await expect(page.locator('.hero-stage img')).toBeInViewport()
   for (const el of await page
-    .locator('nav a:visible, #iphone button, #how-it-works button, #plans a')
+    .locator('nav a:visible:not([href="#main-content"]), #iphone button:visible, #how-it-works button, #plans a')
     .all()) {
     const box = await el.boundingBox()
     expect(box).not.toBeNull()

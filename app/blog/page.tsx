@@ -42,7 +42,7 @@ export default function Blog() {
           Browse kitchen guides by topic ↓
         </Link>
         {featured && (
-          <Link
+          <a
             href={'/blog/' + featured.slug}
             className="my-6 grid items-center overflow-hidden rounded-3xl bg-[#e3ebd8] sm:grid-cols-2"
           >
@@ -63,7 +63,7 @@ export default function Blog() {
                 Read the story →
               </span>
             </div>
-          </Link>
+          </a>
         )}
         <h2 className="mb-6 mt-12 font-serif text-4xl">Fresh from the kitchen</h2>
         <Stories posts={rest.slice(0, 6)} />

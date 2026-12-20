@@ -30,9 +30,6 @@ export const metadata: Metadata = {
   description:
     productStory,
   keywords: ['meal prep app', 'meal planning app', 'AI meal prep planner', 'weekly meal prep with grocery list', 'meal prep for parents'],
-  alternates: {
-    canonical: '/',
-  },
   verification: {
     google: 'aoHrAUtSNbdA6qSxTWXVEf994RpCiJeKS5RxBu4R3pY',
     other: {

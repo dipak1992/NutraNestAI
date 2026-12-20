@@ -54,7 +54,7 @@ export function Stories({ posts }: { posts: BlogPost[] }) {
   return (
     <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
       {posts.map((post) => (
-        <Link key={post.slug} prefetch={false} className="group" href={'/blog/' + post.slug}>
+        <a key={post.slug} className="group" href={'/blog/' + post.slug}>
           <Image
             width={320}
             height={220}
@@ -68,7 +68,7 @@ export function Stories({ posts }: { posts: BlogPost[] }) {
           </p>
           <h3 className="mt-2 font-serif text-2xl leading-tight group-hover:underline">{post.title}</h3>
           <p className="mt-3 line-clamp-3 leading-6">{post.description}</p>
-        </Link>
+        </a>
       ))}
     </div>
   )

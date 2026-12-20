@@ -82,6 +82,7 @@ test('blog leads to a canonical article', async ({ page }) => {
   await expect(page).toHaveURL(/\/blog$/)
   await page.locator('main a[href^="/blog/"]:not([href*="/category/"])').first().click()
   await expect(page.locator('article')).toBeVisible()
+  await expect(page.locator('link[rel="canonical"]')).toHaveCount(1)
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     'href',
     new RegExp(new URL(page.url()).pathname + '$'),

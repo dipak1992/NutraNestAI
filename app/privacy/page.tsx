@@ -4,7 +4,7 @@ import { Footer } from '@/components/landing/Footer'
 import { LegalShell } from '@/components/legal/LegalShell'
 import Link from 'next/link'
 
-const UPDATED_AT = '2026-12-20'
+const UPDATED_AT = '2026-12-21'
 
 export const metadata = buildMetadata({
   title: 'Privacy Policy',
@@ -29,8 +29,7 @@ export default function PrivacyPage() {
               content: (
                 <>
                   <p>
-                    <strong>Your data is yours.</strong> We collect what we need to give you meal
-                    suggestions, budget tracking, and leftover reminders. Nothing more.
+                    <strong>Who we are.</strong> DDS Supply LLC operates MealEase. This policy covers the iPhone app and the MealEase website.
                   </p>
                   <p>
                     <strong>We never sell your data.</strong> Not your grocery habits, not your dietary
@@ -53,22 +52,17 @@ export default function PrivacyPage() {
               content: (
                 <>
                   <p>
-                    <strong>Account info.</strong> Your email, first name, and (if you sign in with
-                    Google) your profile photo. Password is never stored in plain text.
+                    <strong>Account.</strong> We use your account ID, email and any name or profile information supplied through your sign-in method. Apple or Google may provide an identifier to connect you to your account.
                   </p>
                   <p>
-                    <strong>Household preferences.</strong> Size, dietary needs, dislikes, skill level,
-                    budget. You provide this during onboarding and in Settings.
+                    <strong>Household information.</strong> We use household size, dietary restrictions, preferences, budget and pantry quantities to suggest meals. Members of a shared household may see shared items, including pantry entries and meal plans. Only share information you have permission to provide.
                   </p>
                   <p>
                     <strong>App activity.</strong> Meal plans you create, recipes you cook, leftovers you
                     save, scans you perform. This is how we give you personalized suggestions.
                   </p>
                   <p>
-                    <strong>Camera photos.</strong> When you scan your fridge, a menu, or food, we
-                    temporarily process the image through our AI partners. We do not store the raw images
-                    after processing. We only store the extracted data (ingredients, menu items,
-                    nutrition).
+                    <strong>Scans.</strong> When you use a cloud scan, the selected image may be sent to an AI provider to identify food and quantities. MealEase keeps the extracted details for meal planning and does not save the original image in your meal history. Keep faces, identifying information and payment details out of the frame.
                   </p>
                   <p>
                     <strong>Support.</strong> When you use our contact form, we collect your name,
@@ -98,9 +92,7 @@ export default function PrivacyPage() {
               content: (
                 <>
                   <p>
-                    <strong>To give you the product.</strong> Your preferences, pantry, leftovers, and
-                    budget feed directly into the suggestions and plans we generate. Without this data,
-                    the app can&apos;t personalize anything.
+                    <strong>Meal planning.</strong> We use your preferences, pantry, leftovers and budget to personalize suggestions and plans.
                   </p>
                   <p>
                     <strong>To improve the product.</strong> Aggregated, anonymized usage helps us see
@@ -133,8 +125,7 @@ export default function PrivacyPage() {
                       <strong>Supabase</strong> — hosts your account, profile, and app data.
                     </li>
                     <li>
-                      <strong>OpenAI and Anthropic</strong> — process your scans and generate recipe
-                      suggestions.
+                      <strong>AI features.</strong> Depending on the feature, OpenAI or Anthropic may receive a scan image or relevant ingredients and preferences to identify foods or suggest meals.
                     </li>
                     <li>
                       <strong>Apple and RevenueCat</strong> — iPhone purchases and subscription access.
@@ -166,15 +157,13 @@ export default function PrivacyPage() {
                     <strong>Access.</strong> Contact hello@mealeaseai.com to request a copy of your information.
                   </p>
                   <p>
-                    <strong>Correction.</strong> Update your profile, preferences, and household info
-                    anytime in Settings.
+                    <strong>Correction.</strong> Edit your information in the app or contact us to request a correction.
                   </p>
                   <p>
-                    <strong>Deletion.</strong> <Link className="underline" href="/account-deletion">Request account deletion</Link>. We may need to verify your identity. Some records may be retained for legal obligations.
+                    <strong>Retention and deletion.</strong> We keep account and saved kitchen data while your account is active. After we verify a <Link className="underline" href="/account-deletion">request for account deletion</Link>, we remove personal data associated with your account except records we must retain by law. Shared household records may remain available to other members. We retain support correspondence as needed to resolve requests and address disputes. We retain billing records for subscription administration and applicable legal obligations. Contact us for help with information in shared records.
                   </p>
                   <p>
-                    <strong>Opt out of marketing.</strong> We rarely email, but every email has an
-                    unsubscribe link. You can also toggle preferences in Settings → Notifications.
+                    <strong>Consent and choices.</strong> Use the unsubscribe link in marketing messages or email hello@mealeaseai.com to withdraw consent for optional processing. You can also <Link href="/cookie-policy" className="underline">turn off website analytics</Link>. Revoking camera permission stops new camera captures but does not erase saved ingredients.
                   </p>
                   <p>
                     <strong>Under GDPR/CCPA?</strong> You have additional rights including data
@@ -189,9 +178,7 @@ export default function PrivacyPage() {
               title: 'Children',
               content: (
                 <p>
-                  MealEase is not directed at children under 13. We don&apos;t knowingly collect data
-                  from anyone under 13. If you&apos;re a parent and believe your child has signed up,
-                  email us and we&apos;ll delete the account.
+                  MealEase accounts are for people aged 13 and older. Adults managing family meals should avoid entering children’s full names or identifying photos. If you believe a child under 13 has opened an account, contact hello@mealeaseai.com so we can investigate and remove the account.
                 </p>
               ),
             },

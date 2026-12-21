@@ -4,7 +4,7 @@ import { Footer } from '@/components/landing/Footer'
 import { LegalShell } from '@/components/legal/LegalShell'
 import Link from 'next/link'
 
-const UPDATED_AT = '2026-12-20'
+const UPDATED_AT = '2026-12-21'
 
 export const metadata = buildMetadata({
   title: 'Terms of Service',
@@ -34,8 +34,7 @@ export default function TermsPage() {
                   </p>
                   <p>
                     &ldquo;MealEase,&rdquo; &ldquo;we,&rdquo; &ldquo;us&rdquo; means the MealEase
-                    service, operated by the founders. &ldquo;You&rdquo; means you, the person using the
-                    service.
+                    service operated by DDS Supply LLC. “You” means the person using the service.
                   </p>
                 </>
               ),
@@ -51,7 +50,7 @@ export default function TermsPage() {
                     password (or Google sign-in), and tell us if you think your account&apos;s been
                     compromised.
                   </p>
-                  <p>One account per person. No bots. No scraping. No trying to break things.</p>
+                  <p>Each household member who signs in should use a separate account. Use household sharing instead of sharing passwords. Do not use automated tools to scrape or disrupt the service.</p>
                 </>
               ),
             },
@@ -133,9 +132,7 @@ export default function TermsPage() {
                     and recipe suggestions are estimates — not medical, dietary, or financial advice.
                   </p>
                   <p>
-                    Always use common sense. If something smells off, it probably is. If an ingredient
-                    identification looks wrong, correct it. We can&apos;t guarantee every recipe suits
-                    every dietary need, so double-check if you have severe allergies.
+                    Check ingredients, package labels and possible allergen cross-contact before cooking. MealEase cannot verify that a meal is safe for someone with an allergy. Follow food safety guidance for storage, cooking and reheating even if a suggested timer has ended.
                   </p>
                   <p>
                     We are not responsible for cooking injuries, food poisoning, or kitchen disasters.
@@ -150,9 +147,7 @@ export default function TermsPage() {
               content: (
                 <>
                   <p>
-                    We work hard to keep MealEase running, but we can&apos;t promise 100% uptime. Stuff
-                    breaks. We fix it. If the service is down for more than 24 hours and you&apos;re on a
-                    paid plan, email us and we&apos;ll credit you.
+                    Maintenance and outages may interrupt service. If a disruption lasts more than 24 hours and you have a paid plan, email hello@mealeaseai.com to receive a credit.
                   </p>
                   <p>
                     We may change or remove features over time. When we remove something people rely on,
@@ -187,7 +182,7 @@ export default function TermsPage() {
               title: 'Termination',
               content: (
                 <>
-                  <p>You can <Link href="/account-deletion" className="underline">request account deletion</Link>. Manage App Store subscriptions separately through Apple.</p>
+                  <p>You can <Link href="/account-deletion" className="underline">request account deletion</Link>. Deleting your account does not cancel an Apple subscription. Manage renewals separately in Apple Account settings.</p>
                   <p>
                     We may suspend or terminate your account for violations of these terms. When we do,
                     we&apos;ll tell you why and give you a chance to export your data.
@@ -208,7 +203,7 @@ export default function TermsPage() {
             },
             {
               id: 'misc',
-              title: 'The legal catch-all',
+              title: 'Governing law and disputes',
               content: (
                 <>
                   <p>

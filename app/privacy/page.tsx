@@ -48,7 +48,7 @@ export default function PrivacyPage() {
               content: (
                 <>
                   <p>
-                    <strong>Account.</strong> We use your account ID, email and any name or profile information supplied through your sign-in method. Apple or Google may provide an identifier to connect you to your account.
+                    <strong>Account.</strong> We use your account ID, email address if provided (including an Apple relay address) and any name or profile information supplied through your sign-in method. Apple or Google may provide an identifier to connect you to your account.
                   </p>
                   <p>
                     <strong>Household information.</strong> We use household size, allergies, dietary restrictions, nutrition goals, food preferences, child or adult settings, budget and pantry quantities to suggest meals. Where sharing is enabled, members may see shared pantry entries and meal plans. Build 4 restricts access to the kitchen owner. Only share information you have permission to provide.
@@ -108,7 +108,7 @@ export default function PrivacyPage() {
                   </p>
                   <ul className="list-disc pl-5 space-y-2">
                     <li>
-                      <strong>Supabase</strong> — hosts account, profile and saved kitchen data. Apple and Google handle sign-in if you select them.
+                      <strong>Supabase</strong> — hosts account, profile and saved kitchen data. Apple and Google handle sign-in if you select them. On iPhone, Builds 4 and 5 may contact Google to check internet connectivity even without Google sign-in. This can expose your IP address to Google.
                     </li>
                     <li>
                       <strong>Render</strong> processes mobile requests, including meal suggestions and household updates. Services handling requests receive network information such as your IP address and may record technical or security events.
@@ -156,7 +156,7 @@ export default function PrivacyPage() {
                     <strong>Usage records.</strong> We use feature counts and timestamps for usage limits. Where AI processing is enabled, cost and duplicate-request records may also include hashed account and household identifiers and a request fingerprint. These hashes are not necessarily anonymous.
                   </p>
                   <p>
-                    <strong>Retention and deletion.</strong> We keep account and saved kitchen data while the account is active. In Build 4, in-app deletion is restricted to enrolled test accounts. Anyone can <Link className="underline" href="/account-deletion">request deletion by email</Link>. We verify ownership before removing account data. A shared household or linked sign-in can require review. Other members may retain shared records. A hashed recovery record expires after 30 days. Removal requires a cleanup run. We may need the account identifier until providers finish processing a deletion request. Deletion does not cancel Apple billing. Billing and support records may be needed for subscription administration, disputes or legal obligations.</p>
+                    <strong>Retention and deletion.</strong> We keep account and saved kitchen data while the account is active. In Build 4, in-app deletion is restricted to enrolled test accounts. Anyone can <Link className="underline" href="/account-deletion">request deletion by email</Link>. We verify ownership before removing account data. A shared household or linked sign-in can require review. We cannot guarantee an ownership transfer. We check provider deletion separately. Other members may retain shared records. A hashed recovery record expires after 30 days. Removal requires a cleanup run. We may need the account identifier until providers finish processing a deletion request. Deletion does not cancel Apple billing. Billing and support records may be needed for subscription administration, disputes or legal obligations.</p>
                   <p>
                     <strong>Consent and choices.</strong> Use the unsubscribe link in marketing messages or email hello@mealeaseai.com to withdraw consent for optional processing. You can also <Link href="/cookie-policy" className="underline">turn off website analytics</Link>. Revoking camera permission stops new camera captures but does not erase saved ingredients.
                   </p>

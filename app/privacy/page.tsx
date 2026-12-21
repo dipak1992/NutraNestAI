@@ -40,7 +40,7 @@ export default function PrivacyPage() {
                   </p>
                   <p>
                     <strong>We use standard tools</strong> — Supabase for auth/database, Apple and
-                    RevenueCat for iPhone subscriptions, OpenAI/Anthropic for AI features and PostHog for
+                    RevenueCat for iPhone subscriptions, OpenAI and Anthropic for optional AI features and PostHog for
                     optional website analytics.
                   </p>
                 </>
@@ -62,7 +62,7 @@ export default function PrivacyPage() {
                     save, scans you perform. This is how we give you personalized suggestions.
                   </p>
                   <p>
-                    <strong>Scans.</strong> When you use a cloud scan, the selected image may be sent to an AI provider to identify food and quantities. MealEase keeps the extracted details for meal planning and does not save the original image in your meal history. Keep faces, identifying information and payment details out of the frame.
+                    <strong>Photos and receipts.</strong> Taking a photo and sending it for analysis are separate steps. When you choose to analyze a food photo with OpenAI, MealEase sends a compressed copy for ingredient suggestions. The on-device receipt reader extracts text on your iPhone. Items and amounts you confirm may sync with your household. Cover faces, payment information and other private details before scanning.
                   </p>
                   <p>
                     <strong>Support.</strong> When you use our contact form, we collect your name,
@@ -125,7 +125,7 @@ export default function PrivacyPage() {
                       <strong>Supabase</strong> — hosts your account, profile, and app data.
                     </li>
                     <li>
-                      <strong>AI features.</strong> Depending on the feature, OpenAI or Anthropic may receive a scan image or relevant ingredients and preferences to identify foods or suggest meals.
+                      <strong>Optional AI features.</strong> The iPhone food-photo analysis described above uses OpenAI. Where website image analysis is available, it may send your image to Anthropic or to OpenAI as a fallback. An optional meal swap can send ingredient choices and meal preferences to the provider identified in the app. You can enter ingredients manually instead. Declining another analysis does not erase information you previously saved.
                     </li>
                     <li>
                       <strong>Apple and RevenueCat</strong> — iPhone purchases and subscription access.
@@ -158,6 +158,12 @@ export default function PrivacyPage() {
                   </p>
                   <p>
                     <strong>Correction.</strong> Edit your information in the app or contact us to request a correction.
+                  </p>
+                  <p>
+                    <strong>Image retention.</strong> MealEase uses temporary working copies during photo analysis. Removing a temporary copy does not delete an original in your Photos library. OpenAI may retain submitted content in abuse monitoring logs for up to 30 days by default. See <a href="https://developers.openai.com/api/docs/guides/your-data" className="underline">OpenAI’s API data controls</a>.
+                  </p>
+                  <p>
+                    <strong>Usage records.</strong> To enforce limits, detect repeated requests and track processing costs, we may record timestamps, feature use, hashed account and household identifiers, and a fingerprint of the request.
                   </p>
                   <p>
                     <strong>Retention and deletion.</strong> We keep account and saved kitchen data while your account is active. After we verify a <Link className="underline" href="/account-deletion">request for account deletion</Link>, we remove personal data associated with your account except records we must retain by law. Shared household records may remain available to other members. We retain support correspondence as needed to resolve requests and address disputes. We retain billing records for subscription administration and applicable legal obligations. Contact us for help with information in shared records.

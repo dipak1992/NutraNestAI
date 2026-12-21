@@ -1,3 +1,4 @@
+import { providerPolicy, unavailable } from '@/lib/ai/privacy'
 import { NextRequest, NextResponse } from 'next/server'
 import { validateScanImageStrict } from '@/lib/scan/upload-validation'
 import { analyzeFridgeImage, detectIngredients } from '@/lib/scan/openai-vision'
@@ -12,6 +13,7 @@ import { apiRateLimited } from '@/lib/api-response'
  * Rate-limited to 3 requests per IP per hour to prevent abuse.
  */
 export async function POST(req: NextRequest) {
+  if (!providerPolicy.permitsProcessing()) return unavailable()
   // Strict rate limit for unauthenticated demo usage (3/hour per IP)
   const rl = await rateLimit({
     key: `scan-demo:${rateLimitKeyFromRequest(req)}`,

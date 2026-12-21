@@ -1,3 +1,4 @@
+import { providerPolicy } from '@/lib/ai/privacy'
 import OpenAI from 'openai'
 import type { ClassifyResponse, FoodResult, FridgeResult, MenuResult, ScanMode } from '@/lib/scan/types'
 import {
@@ -12,6 +13,7 @@ import {
 let openai: OpenAI | null = null
 
 function getOpenAI() {
+  if (!providerPolicy.permitsProcessing()) throw new Error('AI processing is disabled')
   if (!process.env.OPENAI_API_KEY) {
     throw new Error('OPENAI_API_KEY is not configured')
   }

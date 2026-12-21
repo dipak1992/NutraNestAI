@@ -23,7 +23,7 @@ export default function CookiePolicy() {
         <h2 className="font-serif text-2xl">Optional analytics</h2>
         <p>
           Analytics starts off. If you allow it, we use PostHog to count public page views, demo
-          interactions, video playback, plan interest and App Store clicks. We remember your choice in
+          interactions, video playback, plan interest and App Store clicks. These events can include the public page path, button placement and a temporary identifier held in memory. Our servers receive network data such as your IP address. We remember your choice in
           this browser. You can change it here at any time.
         </p>
         <AnalyticsChoice />

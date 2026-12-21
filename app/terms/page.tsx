@@ -45,7 +45,7 @@ export default function TermsPage() {
               content: (
                 <>
                   <p>
-                    You need an account to use most features. You must be at least 13 years old.
+                    You need an account to use most features. You must be at least 13 years old. Build 4 is restricted to adult testers using fictional kitchen and household information.
                     You&apos;re responsible for your account — don&apos;t share your login, use a strong
                     password (or Google sign-in), and tell us if you think your account&apos;s been
                     compromised.
@@ -60,8 +60,7 @@ export default function TermsPage() {
               content: (
                 <>
                   <p>
-                    Use MealEase for planning and cooking meals for yourself and your household. Share
-                    the app with friends. Take screenshots. Tell the world.
+                    Use MealEase for planning and cooking meals for yourself and your household. Keep internal test invitations and test data private.
                   </p>
                   <p>
                     You own your data (meal history, preferences, notes). You give us a limited license
@@ -104,7 +103,7 @@ export default function TermsPage() {
                     include a free option. No subscriptions are sold on this website.
                   </p>
                   <p>
-                    <strong>Premium on iPhone.</strong> Apple displays your price, billing period and any
+                    <strong>Premium on iPhone.</strong> Build 4 uses the Apple testing environment. For live purchases, Apple displays your price, billing period and any
                     eligible trial before you confirm. Unless canceled, Premium renews automatically at
                     the selected price after any trial and at each renewal. Manage or cancel in your
                     Apple Account subscriptions.
@@ -127,8 +126,7 @@ export default function TermsPage() {
               content: (
                 <>
                   <p>
-                    MealEase uses AI to identify ingredients, generate recipes, estimate costs, and
-                    suggest plans. AI gets things wrong sometimes. Nutrition estimates, cost estimates,
+                    AI food-photo analysis and AI meal swaps are disabled in iPhone Build 4. Website AI processing is also disabled in this version. AI suggestions from earlier versions can be inaccurate. Nutrition estimates, cost estimates,
                     and recipe suggestions are estimates — not medical, dietary, or financial advice.
                   </p>
                   <p>

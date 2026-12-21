@@ -1,3 +1,4 @@
+import { providerPolicy, unavailable } from '@/lib/ai/privacy'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { loadWeekPlan, getCurrentWeekStart } from '@/app/plan/loader'
@@ -20,6 +21,7 @@ const AUTOPILOT_QUOTA = {
 // ─── POST /api/plan/autopilot ─────────────────────────────────────────────────
 
 export async function POST(req: NextRequest) {
+  if (!providerPolicy.permitsProcessing()) return unavailable()
   const rl = await rateLimit({ key: rateLimitKeyFromRequest(req), limit: 10, windowMs: 60_000 })
   if (!rl.success) return apiRateLimited(rl.reset)
 

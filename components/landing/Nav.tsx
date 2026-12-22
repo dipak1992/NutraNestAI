@@ -37,7 +37,7 @@ export function Nav() {
             href="/#try"
             className="inline-flex min-h-11 items-center gap-1 rounded-full bg-[#114f3c] px-3 text-xs font-semibold text-white hover:bg-emerald-900 sm:px-5 sm:text-sm"
           >
-            Try it free <ArrowUpRight size={16} />
+            See demo <ArrowUpRight size={16} />
           </Link>
           <details
             onKeyDown={(event) => {

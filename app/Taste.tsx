@@ -198,12 +198,11 @@ export function Taste() {
               <em>Less waste.</em>
             </h1>
             <p className="me-intro">
-              Tell MealEase what’s in your fridge. Get one dinner your family can share, portions for
-              each person and a plan for the leftovers.
+              Start with what’s in your fridge. Share one dinner, adjust each plate and turn leftovers into tomorrow’s lunch.
             </p>
             <div className="me-actions">
               <a className="me-action" href={storeLink('hero') || '#try'}>
-                {download ? 'Download for iPhone' : 'Try my ingredients'} <ArrowRight size={18} />
+                {download ? 'Download for iPhone' : 'See a sample dinner'} <ArrowRight size={18} />
               </a>
               <button className="me-film" type="button" aria-haspopup="dialog" onClick={() => {
                 clip.current?.showModal()

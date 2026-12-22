@@ -16,7 +16,7 @@ import { getSiteUrl } from '@/lib/seo'
 
 const title = 'MealEase | Family Meal Planning from Ingredients You Have'
 const description =
-  'Find a dinner your family can share. MealEase for iPhone suggests meals from your ingredients, adjusts portions and helps you use leftovers.'
+  'Explore MealEase for iPhone. See family dinners made from what you have, personalized portions, leftover lunches and a preview of weekly grocery planning.'
 const url = new URL('/', getSiteUrl()).href
 const images = [new URL('/tour/lemon-chicken.webp', url).href]
 export const metadata = {
@@ -45,8 +45,20 @@ const questions = [
     'Save individual preferences and give feedback after dinner. MealEase uses those details to suggest shared meals and show different portions for each person.',
   ],
   [
-    'Can I plan more than one night?',
-    'Yes. Add dinners to your weekly plan and check your kitchen before you shop for the remaining ingredients.',
+    'How will weekly planning work?',
+    'We’re testing plans for 3, 5 or 7 days. Keep a favorite dinner, swap or skip another, then review the changes before saving. Foods that need using soon can appear earlier in the week.',
+  ],
+  [
+    'What if I already bought some groceries?',
+    'We’re testing a shopping list that flags possible duplicates and lets you review partial purchases. If you need six eggs and already have four, you can check the two still needed before you shop.',
+  ],
+  [
+    'What happens to leftovers and pantry quantities?',
+    'The planned update uses the amounts you confirm after cooking to adjust your kitchen list. A portion you set aside for lunch stays reserved for that meal. We’re also exploring new dinners made from leftovers.',
+  ],
+  [
+    'What’s next for MealEase?',
+    'We’re working on sharing kitchen updates across devices, learning from family feedback and building meals around the same groceries to help you stay within budget. These features are still in development.',
   ],
   [
     'Can I use MealEase without a subscription?',

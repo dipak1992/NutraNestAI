@@ -1,4 +1,5 @@
 'use client'
+import { WeekPreview } from './WeekPreview'
 import { useState } from 'react'
 import Image from 'next/image'
 import {
@@ -126,6 +127,7 @@ export function Household() {
           <Leaf size={16} /> This example stays on the page. In the app, you confirm ingredients,
           leftovers and feedback.
         </p>
+        <WeekPreview />
       </div>
     </section>
   )

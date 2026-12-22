@@ -5,6 +5,7 @@ const groups = [
     links: [
       ['Try ingredients', '/#try'],
       ['Family demo', '/#household'],
+      ['Weekly plan preview', '/#week'],
       ['Plans', '/#plans'],
       ['FAQ', '/#faq'],
     ],

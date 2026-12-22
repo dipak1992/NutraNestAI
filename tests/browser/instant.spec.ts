@@ -142,3 +142,20 @@ test('support and privacy lead to account deletion instructions', async ({ page 
     await expect(page.locator('main a[href^="mailto:"]')).toHaveAttribute('href', /hello@mealeaseai.com/)
   }
 })
+
+test('weekly preview changes only Tuesday and deduplicates groceries', async ({page}) => {
+  await page.goto('/#week')
+  const week = page.locator('#week')
+  for (const days of [3, 5, 7]) {
+    await week.getByRole('button', {name: days + ' days'}).click()
+    await expect(week.locator('li')).toHaveCount(days)
+    const list = week.locator('.week-basket p').first()
+    const before = await list.innerText()
+    await week.getByRole('button', {name: 'Swap Tuesday dinner'}).click()
+    await expect(list).not.toContainText('Penne')
+    expect((await list.innerText()).split('Tortillas')).toHaveLength(2)
+    await expect(week.locator('li').nth(2)).toContainText('Black bean tacos')
+    await week.getByRole('button', {name: 'Undo Tuesday swap'}).click()
+    await expect(list).toHaveText(before)
+  }
+})

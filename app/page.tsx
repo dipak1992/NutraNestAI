@@ -213,19 +213,16 @@ export default function LandingPage() {
           <div>
             <p className="me-kicker">From the co-founders</p>
             <h2 className="me-title">A full fridge and takeout again.</h2>
-            <figure className="founder-quote">
-              <blockquote>
-                “By the end of a workday, deciding what all four of us would eat felt harder than
-                cooking it.”
-              </blockquote>
-              <figcaption>Dipak &amp; Suprabha · Parents and MealEase co-founders</figcaption>
-            </figure>
+            <p className="me-copy">
+              We’re Dipak and Suprabha, parents of two little kids. We’d buy something we already
+              had, then find Tuesday’s chicken in the fridge on Friday.
+            </p>
             <p className="me-copy">
               We built MealEase so we could open the fridge, remember what the kids liked and put
               Tuesday’s chicken to work in Wednesday’s tacos.
             </p>
             <Link href="/contact" className="mt-5 inline-block underline underline-offset-4">
-              Testing MealEase? Share your experience →
+              Get in touch with us →
             </Link>
           </div>
         </section>

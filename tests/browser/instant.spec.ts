@@ -11,7 +11,7 @@ test('one family dinner illustrates four plates without submitting data', async 
     await expect(plates.locator('[aria-pressed=true]')).toHaveCount(1)
     await expect(plates.locator('[aria-live]')).toContainText('Plate ' + (i + 1) + ' of 4')
   }
-  await expect(page.locator('main input')).toHaveCount(0)
+  await expect(page.locator('main input:not([type=radio])')).toHaveCount(0)
 })
 
 test('support uses email without a database submission', async ({ page }) => {
@@ -75,15 +75,21 @@ test('weekly preview changes only Tuesday and deduplicates groceries', async ({ 
   }
 })
 
-test('family badge leads to attributed proof, with no empty review section', async ({ page }) => {
+test('reviews attribute the founder quote and let testers prepare their own private email', async ({
+  page,
+}) => {
   await page.goto('/')
-  const badge = page.locator('.family-badge')
-  const dest = await badge.getAttribute('href')
-  expect(['#story', '#reviews']).toContain(dest)
-  await badge.click()
-  await expect(page.locator(dest + ' blockquote').first()).toBeVisible()
-  await expect(page.locator(dest + ' figure:has(blockquote) figcaption').first()).toContainText(
-    /co-founders|TestFlight tester|App Store review/,
-  )
-  if (dest === '#story') await expect(page.locator('#reviews')).toHaveCount(0)
+  await page.locator('.family-badge').click()
+  await expect(page).toHaveURL(/#reviews$/)
+  const reviews = page.locator('#reviews')
+  await expect(reviews.locator('.founder-quote figcaption')).toContainText('co-founders')
+  await expect(reviews.locator('input:checked')).toHaveCount(0)
+  for (const n of [4, 2]) {
+    await reviews
+      .locator('label')
+      .nth(n - 1)
+      .click()
+    const href = await reviews.locator('a[href^="mailto:"]').getAttribute('href')
+    expect(decodeURIComponent(href || '')).toContain('My rating for MealEase: ' + n + '/5')
+  }
 })

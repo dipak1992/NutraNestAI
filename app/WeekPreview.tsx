@@ -29,7 +29,7 @@ export function WeekPreview() {
         <p className="me-kicker">In development for iPhone</p>
         <h2 className="me-title" id="week-heading">A plan that bends <em>with your week.</em></h2>
         <p className="me-copy">Use the spinach first. Keep taco night. Swap Tuesday’s dinner and see what comes off the grocery list.</p>
-        <p className="mt-4 text-sm leading-6">Sample week only. The app is still in testing. Nothing here changes your kitchen or places an order.</p>
+        <p className="mt-4 text-sm leading-6">This example stays on this page. Check amounts in the app before you shop.</p>
       </div>
       <div className="week-card">
         <div className="week-length" role="group" aria-label="Sample plan length">

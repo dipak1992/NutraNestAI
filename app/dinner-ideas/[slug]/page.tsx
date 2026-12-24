@@ -62,10 +62,10 @@ export default async function DinnerIdea(props: Props) {
             See how MealEase turns your ingredients into one dinner with a portion for each person.
           </p>
           <a
-            href={storeLink('guide') || '/#try'}
+            href={storeLink('guide') || '/#household'}
             className="inline-block rounded-full bg-lime-200 px-6 py-3 font-semibold text-emerald-950"
           >
-            {download ? 'Download on the App Store' : 'Try the dinner demo'}
+            {download ? 'Download on the App Store' : 'See four sample plates'}
           </a>
         </aside>
         <nav aria-label="More dinner ideas" className="mt-10 grid gap-4">

@@ -2,7 +2,7 @@ import Link from 'next/link'
 export function ContactInfo() {
   return (
     <aside className="space-y-5 rounded-3xl bg-[#e8efdf] p-7 leading-7 text-emerald-950">
-      <h2 className="font-serif text-3xl">Prefer email?</h2>
+      <h2 className="font-serif text-3xl">Email MealEase support</h2>
       <a className="inline-block break-all font-semibold underline" href="mailto:hello@mealeaseai.com">
         hello@mealeaseai.com
       </a>

@@ -74,3 +74,16 @@ test('weekly preview changes only Tuesday and deduplicates groceries', async ({ 
     await expect(list).toHaveText(before)
   }
 })
+
+test('family badge leads to attributed proof, with no empty review section', async ({ page }) => {
+  await page.goto('/')
+  const badge = page.locator('.family-badge')
+  const dest = await badge.getAttribute('href')
+  expect(['#story', '#reviews']).toContain(dest)
+  await badge.click()
+  await expect(page.locator(dest + ' blockquote').first()).toBeVisible()
+  await expect(page.locator(dest + ' figure:has(blockquote) figcaption').first()).toContainText(
+    /co-founders|TestFlight tester|App Store review/,
+  )
+  if (dest === '#story') await expect(page.locator('#reviews')).toHaveCount(0)
+})

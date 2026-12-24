@@ -1,3 +1,4 @@
+import { FamilyBadge, FamilyVoices } from './FamilyVoices'
 import { ArrowRight, Refrigerator, CookingPot, PackageCheck } from 'lucide-react'
 import { FamilyDinner } from './FamilyDinner'
 import { WeekPreview } from './WeekPreview'
@@ -90,10 +91,7 @@ export default function LandingPage() {
       <main id="main-content">
         <section id="iphone" className="family-hero">
           <div>
-            <p className="me-kicker">
-              <span className="seed" />
-              Family meal planning for iPhone
-            </p>
+            <FamilyBadge />
             <h1>
               One dinner.
               <br />
@@ -112,7 +110,7 @@ export default function LandingPage() {
               <ShortTour />
             </div>
             {!download && (
-              <p className="mt-3 text-sm text-[#496254]">In testing · Coming to the App Store</p>
+              <p className="mt-3 text-sm text-[#496254]">MealEase for iPhone · In testing</p>
             )}
           </div>
           <figure className="family-photo">
@@ -198,6 +196,7 @@ export default function LandingPage() {
             ))}
           </div>
         </section>
+        <FamilyVoices />
         <section id="story" className="me-story">
           <figure className="relative">
             <Image
@@ -214,17 +213,19 @@ export default function LandingPage() {
           <div>
             <p className="me-kicker">From the co-founders</p>
             <h2 className="me-title">A full fridge and takeout again.</h2>
-            <p className="me-copy">
-              We’re Dipak and Suprabha, parents of two little kids. At 5:30, deciding what all four
-              of us would eat often felt harder than cooking it.
-            </p>
+            <figure className="founder-quote">
+              <blockquote>
+                “By the end of a workday, deciding what all four of us would eat felt harder than
+                cooking it.”
+              </blockquote>
+              <figcaption>Dipak &amp; Suprabha · Parents and MealEase co-founders</figcaption>
+            </figure>
             <p className="me-copy">
               We built MealEase so we could open the fridge, remember what the kids liked and put
               Tuesday’s chicken to work in Wednesday’s tacos.
             </p>
-            <p className="mt-6 font-semibold">Dipak &amp; Suprabha · Co-founders of MealEase</p>
             <Link href="/contact" className="mt-5 inline-block underline underline-offset-4">
-              Tell us what makes dinner hard at your house →
+              Testing MealEase? Share your experience →
             </Link>
           </div>
         </section>

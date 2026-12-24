@@ -1,21 +1,23 @@
 'use client'
+import { hasReviews } from '@/app/family-proof'
 import Link from 'next/link'
-import { MealEaseLogo } from '@/components/ui/MealEaseLogo'
+import { Brand } from './Brand'
+import { download, storeLink } from '@/app/ios-link'
 import { ArrowUpRight, Menu } from 'lucide-react'
 
 const links = [
   ['How it works', '/#how-it-works'],
-  ['Family demo', '/#household'],
-  ['Why MealEase', '/#why'],
-  ['Savings', '/#savings'],
+  ['Weekly plan', '/#week'],
+  hasReviews ? ['Reviews', '/#reviews'] : ['Our story', '/#story'],
   ['Plans', '/#plans'],
-  ['Our story', '/#story'],
+  ['FAQ', '/#faq'],
   ['Blog', '/blog'],
 ]
 export function Nav() {
   return (
     <nav
       aria-label="Main"
+      data-download={download ? 'live' : undefined}
       className="relative z-20 border-b border-emerald-950/10 bg-[#faf9f3] text-[#123f33]"
     >
       <a href="#main-content" className="sr-only focus:not-sr-only focus:inline-block focus:p-4">
@@ -23,7 +25,7 @@ export function Nav() {
       </a>
       <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-2 px-4 py-4 md:px-9">
         <Link href="/" className="inline-flex">
-          <MealEaseLogo size="md" />
+          <Brand />
         </Link>
         <div className="hidden items-center gap-4 text-sm font-semibold lg:flex xl:gap-6">
           {links.map(([label, href]) => (
@@ -32,12 +34,12 @@ export function Nav() {
             </Link>
           ))}
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <Link
-            href="/#try"
+            href={storeLink('hero') || '/#household'}
             className="inline-flex min-h-11 items-center gap-1 rounded-full bg-[#114f3c] px-3 text-xs font-semibold text-white hover:bg-emerald-900 sm:px-5 sm:text-sm"
           >
-            See demo <ArrowUpRight size={16} />
+            {download ? 'Get the app' : 'See plates'} <ArrowUpRight size={16} />
           </Link>
           <details
             onKeyDown={(event) => {

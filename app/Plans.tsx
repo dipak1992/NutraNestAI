@@ -6,7 +6,7 @@ export function Plans() {
   return (
     <section id="plans" className="mx-auto max-w-5xl scroll-mt-6 px-5 pt-16">
       <p className="text-xs font-bold uppercase tracking-widest">MealEase for iPhone</p>
-      <h2 className="mt-3 font-serif text-4xl sm:text-5xl">Is Premium worth it for you?</h2>
+      <h2 className="mt-3 font-serif text-4xl sm:text-5xl">Start free. Plan more with Premium.</h2>
       <div className="my-7 grid gap-4 sm:grid-cols-2">
         <div className="rounded-3xl border border-emerald-900/25 bg-white p-7">
           <h3 className="font-serif text-3xl">Free</h3>
@@ -36,7 +36,7 @@ export function Plans() {
         className="mt-6 inline-block rounded-full bg-emerald-950 px-6 py-4 font-semibold text-white"
         href={storeLink('plans') || '#how-it-works'}
       >
-        {download ? 'Download on the App Store' : 'Explore the app demo'}
+        {download ? 'Download on the App Store' : 'See how it works'}
       </a>
     </section>
   )

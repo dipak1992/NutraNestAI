@@ -32,18 +32,18 @@ export function JournalCTA() {
       <p className="text-xs font-bold uppercase tracking-widest text-lime-200">MealEase for iPhone</p>
       <h2 className="mt-3 font-serif text-3xl">What could you make with what’s left?</h2>
       <p className="mt-4 max-w-xl leading-7">
-        Pick two ingredients and see a dinner idea. Then explore how to adjust portions for everyone at
+        See how one lemon chicken dinner can work for everyone at
         your table.
       </p>
       <div className="mt-6 flex flex-wrap items-center gap-5">
         <a
           className="rounded-full bg-lime-200 px-5 py-3 font-bold text-emerald-950"
-          href={storeLink('blog') || '/#try'}
+          href={storeLink('blog') || '/#household'}
         >
-          {download ? 'Download on the App Store' : 'Try an ingredient pair'}
+          {download ? 'Download on the App Store' : 'Explore four plates'}
         </a>
-        <Link className="underline underline-offset-4" href={download ? '/#try' : '/#watch'}>
-          {download ? 'Try the demo' : 'Watch the one-minute tour'}
+        <Link className="underline underline-offset-4" href={download ? '/#household' : '/#watch'}>
+          {download ? 'Explore four plates' : 'Watch the 18-second tour'}
         </Link>
       </div>
     </aside>

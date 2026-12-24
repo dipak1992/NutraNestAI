@@ -24,8 +24,8 @@ export function MarketingEvents() {
                 ? 'faq'
                 : 'content',
         )
-      } else if (el.matches('#iphone button')) emit('web_ingredient_demo')
-      else if (el.matches('#how-it-works button')) emit('web_tour_step')
+      } else if (el.matches('#household button')) emit('web_plate_preview')
+      else if (el.matches('#week button')) emit('web_tour_step')
       else if (el.getAttribute('href')?.endsWith('#plans')) emit('web_plans_click')
     }
     function media(e: Event) {

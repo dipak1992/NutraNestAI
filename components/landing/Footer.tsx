@@ -1,10 +1,11 @@
+import { Brand } from './Brand'
 import Link from 'next/link'
 const groups = [
   {
     label: 'Explore',
     links: [
-      ['Try ingredients', '/#try'],
-      ['Family demo', '/#household'],
+      ['How it works', '/#how-it-works'],
+      ['Family plates', '/#household'],
       ['Weekly plan preview', '/#week'],
       ['Plans', '/#plans'],
       ['FAQ', '/#faq'],
@@ -35,7 +36,7 @@ export function Footer() {
       <div className="mx-auto grid max-w-6xl grid-cols-2 gap-8 md:grid-cols-[2fr_1fr_1fr_1fr]">
         <div className="col-span-2 md:col-span-1">
           <Link className="font-serif text-3xl" href="/">
-            MealEase
+            <Brand/>
           </Link>
           <p className="mt-4 max-w-xs leading-7 text-emerald-50">
             One dinner for your family, starting with the food you already have.

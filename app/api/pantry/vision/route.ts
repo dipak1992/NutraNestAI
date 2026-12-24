@@ -1,3 +1,4 @@
+import { providerPolicy, unavailable } from '@/lib/ai/privacy'
 import { NextRequest } from 'next/server'
 import OpenAI from 'openai'
 import { createClient } from '@/lib/supabase/server'
@@ -15,6 +16,7 @@ function getOpenAI() {
 const SYSTEM_PROMPT = `You are a kitchen-inventory scanner. The user will show you a photo of their fridge, pantry shelf, or grocery items. List every distinct food ingredient you can see. Return ONLY a JSON array of lowercase English strings — no quantities, no brands, no packaging. Example: ["eggs","milk","cheddar cheese","spinach","chicken breast"]. If you cannot identify any food, return [].`
 
 export const POST = withErrorHandler('pantry/vision', async (req: Request) => {
+  if (!providerPolicy.permitsProcessing()) return unavailable()
   const nextReq = req as unknown as NextRequest
   const rl = await rateLimit({ key: rateLimitKeyFromRequest(nextReq), limit: 5, windowMs: 60_000 })
   if (!rl.success) return apiRateLimited(rl.reset)

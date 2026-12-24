@@ -1,3 +1,4 @@
+import { providerPolicy } from '@/lib/ai/privacy'
 /**
  * Unified AI text-generation service.
  *
@@ -127,6 +128,7 @@ async function callAnthropic(opts: AITextOptions, config: ModelConfig): Promise<
  * Uses the model router to select the cheapest appropriate model for the task.
  */
 export async function generateText(opts: AITextOptions): Promise<AITextResult> {
+  if (!providerPolicy.permitsProcessing()) throw new Error('AI processing is disabled')
   const task = opts.task ?? 'general'
   const config = getModelForTask(task)
 

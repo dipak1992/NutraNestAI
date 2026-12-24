@@ -1,3 +1,4 @@
+import { providerPolicy, unavailable } from '@/lib/ai/privacy'
 /**
  * Copilot Chat API — Streaming endpoint with function calling
  *
@@ -373,6 +374,7 @@ async function executeFunctionCall(
 // ── Route Handler ─────────────────────────────────────────────────────────────
 
 export async function POST(req: NextRequest) {
+  if (!providerPolicy.permitsProcessing()) return unavailable()
   try {
     // 1. Auth check
     const supabase = await createClient()

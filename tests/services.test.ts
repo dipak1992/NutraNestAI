@@ -1,3 +1,4 @@
+import { providerPolicy } from '@/lib/ai/privacy'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { generateText, stripJsonFences } from '@/lib/ai/service'
@@ -50,6 +51,8 @@ test('provider failure uses one alternate provider, keeps the output budget and 
     }
     return Response.json({ content: [{ type: 'text', text: 'fixture response' }] })
   })
+  // Exercise router fallback only behind the synthetic transport above.
+  t.mock.method(providerPolicy, 'permitsProcessing', () => true)
   const result = await generateText({ system: 'fixture', user: 'fixture', maxTokens: 80 })
   assert.equal(result.provider, 'anthropic')
   assert.equal(result.text, 'fixture response')

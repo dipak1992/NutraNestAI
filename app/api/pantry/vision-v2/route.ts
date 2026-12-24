@@ -1,3 +1,4 @@
+import { providerPolicy, unavailable } from '@/lib/ai/privacy'
 import { NextRequest } from 'next/server'
 import OpenAI from 'openai'
 import { createClient } from '@/lib/supabase/server'
@@ -62,6 +63,7 @@ Use lowercase names, singular form, generic names (e.g., "canned tomatoes" not "
 Be conservative. Better to miss something than hallucinate.`
 
 export const POST = withErrorHandler('pantry/vision/v2', async (req: Request) => {
+  if (!providerPolicy.permitsProcessing()) return unavailable()
   const nextReq = req as unknown as NextRequest
   const rl = await rateLimit({ key: rateLimitKeyFromRequest(nextReq), limit: 5, windowMs: 60_000 })
   if (!rl.success) return apiRateLimited(rl.reset)

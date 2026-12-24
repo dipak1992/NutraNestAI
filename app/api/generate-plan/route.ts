@@ -1,3 +1,4 @@
+import { providerPolicy, unavailable } from '@/lib/ai/privacy'
 import { NextRequest, NextResponse } from 'next/server'
 import { generateMealPlan } from '@/lib/ai/meal-generator'
 import { createClient } from '@/lib/supabase/server'
@@ -16,6 +17,7 @@ const AI_PLAN_QUOTA = {
 }
 
 export async function POST(req: NextRequest) {
+  if (!providerPolicy.permitsProcessing()) return unavailable()
   const rl = await rateLimit({ key: rateLimitKeyFromRequest(req), limit: 10, windowMs: 60_000 })
   if (!rl.success) return apiRateLimited(rl.reset)
 

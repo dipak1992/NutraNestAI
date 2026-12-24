@@ -1,3 +1,4 @@
+import { providerPolicy, unavailable } from '@/lib/ai/privacy'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { getPaywallStatus } from '@/lib/paywall/server'
@@ -46,6 +47,7 @@ If no good swaps exist (meals are already budget-friendly), return an empty arra
 // ─── POST /api/budget/swap ────────────────────────────────────────────────────
 
 export async function POST(req: NextRequest) {
+  if (!providerPolicy.permitsProcessing()) return unavailable()
   const rl = await rateLimit({ key: rateLimitKeyFromRequest(req), limit: 5, windowMs: 60_000 })
   if (!rl.success) return apiRateLimited(rl.reset)
 

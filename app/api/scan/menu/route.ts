@@ -1,3 +1,4 @@
+import { providerPolicy, unavailable } from '@/lib/ai/privacy'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { checkAndIncrementScanUsage } from '@/lib/scan/gating'
@@ -5,6 +6,7 @@ import { validateScanImageStrict } from '@/lib/scan/upload-validation'
 import { analyzeMenuImage } from '@/lib/scan/openai-vision'
 
 export async function POST(req: NextRequest) {
+  if (!providerPolicy.permitsProcessing()) return unavailable()
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) {

@@ -1,3 +1,4 @@
+import { providerPolicy, unavailable } from '@/lib/ai/privacy'
 import { z } from 'zod'
 import { NextRequest, NextResponse } from 'next/server'
 import { generateSmartMeal, NoMatchingMeal } from '@/lib/engine/engine'
@@ -52,6 +53,7 @@ function getTimeAwareDefaults(now = new Date()): Pick<SmartMealRequest, 'maxCook
 }
 
 export async function POST(req: NextRequest) {
+  if (!providerPolicy.permitsProcessing()) return unavailable()
   const rl = await rateLimit({ key: rateLimitKeyFromRequest(req), limit: 30, windowMs: 60_000 })
   if (!rl.success) return apiRateLimited(rl.reset)
 

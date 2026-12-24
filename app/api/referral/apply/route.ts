@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { applyReferralCode } from '@/lib/referral/server'
-import { getPostHogClient } from '@/lib/posthog-server'
 import { validationError } from '@/lib/validation/input'
 import { z } from 'zod'
 
@@ -31,17 +30,6 @@ export async function POST(req: Request) {
   if (!result.ok) {
     return NextResponse.json({ error: result.error }, { status: 422 })
   }
-
-  const posthog = getPostHogClient()
-  posthog.capture({
-    distinctId: user.id,
-    event: 'referral_applied',
-    properties: {
-      referral_code: code,
-      bonus_days_granted: result.bonusDaysGranted,
-      temp_pro_granted: result.tempProGranted,
-    },
-  })
 
   return NextResponse.json({
     bonusDaysGranted: result.bonusDaysGranted,

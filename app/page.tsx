@@ -213,6 +213,13 @@ export default function LandingPage() {
           <div>
             <p className="me-kicker">From the co-founders</p>
             <h2 className="me-title">A full fridge and takeout again.</h2>
+            <figure className="founder-quote">
+              <blockquote>
+                “By the end of a workday, deciding what all four of us would eat felt harder than
+                cooking it.”
+              </blockquote>
+              <figcaption>Dipak &amp; Suprabha · MealEase co-founders</figcaption>
+            </figure>
             <p className="me-copy">
               We’re Dipak and Suprabha, parents of two little kids. We’d buy something we already
               had, then find Tuesday’s chicken in the fridge on Friday.

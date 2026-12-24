@@ -1,24 +1,20 @@
-import { TesterFeedback } from './TesterFeedback'
 import Image from 'next/image'
-import { ArrowUpRight, Heart } from 'lucide-react'
+import { ArrowUpRight, Heart, Star } from 'lucide-react'
+import { beta, hasReviews, reviews } from './family-proof'
 
-type Review = {
-  quote: string
-  attribution: string
-  source: 'TestFlight' | 'App Store'
-  approvedForPublication: boolean
+function BetaScore() {
+  if (!beta) return null
+  return (
+    <>
+      <Star size={16} fill="#f6ad42" color="#a24e07" aria-hidden="true" />
+      {beta.score}/5 · {beta.count} TestFlight {beta.count === 1 ? 'response' : 'responses'}
+    </>
+  )
 }
-
-// Only public attribution and exact, permission-cleared wording belong here.
-// Keep contact details and permission records outside the public repository.
-const submissions: readonly Review[] = []
-const reviews = submissions.filter(
-  (r) => r.approvedForPublication && r.quote.trim() && r.attribution.trim(),
-)
 
 export function FamilyBadge() {
   return (
-    <a href="#reviews" className="family-badge">
+    <a href={hasReviews ? '#reviews' : '#story'} className="family-badge">
       <span aria-hidden="true">
         {['salmon-rice', 'chickpea-bowl', 'potato-tacos'].map((dish) => (
           <Image
@@ -33,35 +29,31 @@ export function FamilyBadge() {
         ))}
       </span>
 
-      <Heart size={15} fill="#eb9149" color="#b95c21" aria-hidden="true" />
-      {reviews.length ? 'Read family reviews' : 'Built by parents of two'}
+      {beta ? (
+        <BetaScore />
+      ) : (
+        <>
+          <Heart size={15} fill="#eb9149" color="#b95c21" aria-hidden="true" />
+          {reviews.length ? 'Read family reviews' : 'Built by parents of two'}
+        </>
+      )}
       <ArrowUpRight size={16} aria-hidden="true" />
     </a>
   )
 }
 export function FamilyVoices() {
+  if (!hasReviews) return null
   return (
     <section id="reviews" className="mx-auto max-w-6xl px-5 pb-10" aria-labelledby="voices-title">
-      <div className="grid items-center gap-6 md:grid-cols-2">
-        <div>
-          <p className="me-kicker">Reviews &amp; feedback</p>
-          <h2 className="me-title" id="voices-title">
-            At the family table
-          </h2>
-          <figure className="founder-quote">
-            <blockquote>
-              “By the end of a workday, deciding what all four of us would eat felt harder than
-              cooking it.”
-            </blockquote>
-            <figcaption>
-              <a href="#story" className="underline underline-offset-4">
-                Dipak &amp; Suprabha · MealEase co-founders
-              </a>
-            </figcaption>
-          </figure>
-        </div>
-        <TesterFeedback />
-      </div>
+      <p className="me-kicker">Family reviews</p>
+      <h2 className="me-title" id="voices-title">
+        What families think of MealEase
+      </h2>
+      {beta && (
+        <p className="mt-5 flex items-center gap-2 font-semibold">
+          <BetaScore />
+        </p>
+      )}
       {reviews.length > 0 && (
         <div className="mt-6 grid gap-4 sm:grid-cols-[repeat(auto-fit,minmax(270px,1fr))]">
           {reviews.slice(0, 3).map((r) => (

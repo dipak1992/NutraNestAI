@@ -1,4 +1,5 @@
 'use client'
+import { hasReviews } from '@/app/family-proof'
 import Link from 'next/link'
 import { Brand } from './Brand'
 import { download, storeLink } from '@/app/ios-link'
@@ -7,7 +8,7 @@ import { ArrowUpRight, Menu } from 'lucide-react'
 const links = [
   ['How it works', '/#how-it-works'],
   ['Weekly plan', '/#week'],
-  ['Reviews', '/#reviews'],
+  hasReviews ? ['Reviews', '/#reviews'] : ['Our story', '/#story'],
   ['Plans', '/#plans'],
   ['FAQ', '/#faq'],
   ['Blog', '/blog'],
@@ -16,7 +17,7 @@ export function Nav() {
   return (
     <nav
       aria-label="Main"
-      data-download={download ? "live" : undefined}
+      data-download={download ? 'live' : undefined}
       className="relative z-20 border-b border-emerald-950/10 bg-[#faf9f3] text-[#123f33]"
     >
       <a href="#main-content" className="sr-only focus:not-sr-only focus:inline-block focus:p-4">

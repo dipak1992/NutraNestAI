@@ -75,21 +75,18 @@ test('weekly preview changes only Tuesday and deduplicates groceries', async ({ 
   }
 })
 
-test('reviews attribute the founder quote and let testers prepare their own private email', async ({
-  page,
-}) => {
+test('family proof is display-only and links to attributed content', async ({ page }) => {
   await page.goto('/')
-  await page.locator('.family-badge').click()
-  await expect(page).toHaveURL(/#reviews$/)
-  const reviews = page.locator('#reviews')
-  await expect(reviews.locator('.founder-quote figcaption')).toContainText('co-founders')
-  await expect(reviews.locator('input:checked')).toHaveCount(0)
-  for (const n of [4, 2]) {
-    await reviews
-      .locator('label')
-      .nth(n - 1)
-      .click()
-    const href = await reviews.locator('a[href^="mailto:"]').getAttribute('href')
-    expect(decodeURIComponent(href || '')).toContain('My rating for MealEase: ' + n + '/5')
-  }
+  const badge = page.locator('.family-badge')
+  const href = await badge.getAttribute('href')
+  expect(['#story', '#reviews']).toContain(href)
+  await badge.click()
+  await expect(page.locator(href || '#story')).toBeVisible()
+  await expect(page.locator('#story .founder-quote figcaption')).toContainText('co-founders')
+  await expect(
+    page.locator(
+      'main input[type=radio], #reviews button, #reviews form, #reviews a[href^="mailto:"]',
+    ),
+  ).toHaveCount(0)
+  if (href === '#story') await expect(page.locator('#reviews')).toHaveCount(0)
 })

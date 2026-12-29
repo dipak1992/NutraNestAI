@@ -34,7 +34,7 @@ export default function PrivacyPage() {
                   <p>
                     You can <Link href="/cookie-policy">manage website analytics</Link>,{' '}
                     <Link href="/account-deletion">request account deletion</Link> or{' '}
-                    <a href="mailto:hello@mealeaseai.com">email us about your data</a>.
+                    <a href="mailto:hello@mealeaseai.com?subject=MealEase%20privacy%20question">email us about your data</a>.
                   </p>
                 </>
               ),
@@ -187,7 +187,7 @@ export default function PrivacyPage() {
                 <p>
                   To request a copy, correction or deletion of your information, withdraw consent for
                   optional processing or report unauthorized access, email{' '}
-                  <a href="mailto:hello@mealeaseai.com">hello@mealeaseai.com</a>.
+                  <a href="mailto:hello@mealeaseai.com?subject=MealEase%20privacy%20question">hello@mealeaseai.com</a>.
                   We may need to verify ownership. Depending on where you live, you may also have
                   rights to portability, to object or restrict processing, or to complain to your
                   local privacy authority.

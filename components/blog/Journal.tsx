@@ -74,22 +74,26 @@ export function JournalCTA({ category }: { category?: string }) {
           <a
             className="block py-3 font-semibold underline underline-offset-4"
             href={
-              screen === 'family'
-                ? '/#household'
-                : screen === 'plan'
-                  ? '/#week'
-                  : screen === 'leftovers'
-                    ? '/#leftovers'
-                    : '/#kitchen'
+              category === 'budget'
+                ? '/#savings'
+                : screen === 'family'
+                  ? '/#household'
+                  : screen === 'plan'
+                    ? '/#week'
+                    : screen === 'leftovers'
+                      ? '/#leftovers'
+                      : '/#kitchen'
             }
           >
-            {screen === 'family'
-              ? 'See four plates'
-              : screen === 'plan'
-                ? 'See a sample week'
-                : screen === 'leftovers'
-                  ? 'Review leftovers'
-                  : 'Look inside My Kitchen'}
+            {category === 'budget'
+              ? 'Compare takeout and grocery costs'
+              : screen === 'family'
+                ? 'See four plates'
+                : screen === 'plan'
+                  ? 'See a sample week'
+                  : screen === 'leftovers'
+                    ? 'Review leftovers'
+                    : 'Look inside My Kitchen'}
           </a>
         </div>
       </div>

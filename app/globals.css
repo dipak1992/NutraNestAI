@@ -6,16 +6,15 @@
 @source "./";
 @source "../content/blog";
 @source "../lib/blog";
-@source "../components/landing";
+@source "../components/landing/Brand.tsx";
+@source "../components/landing/Nav.tsx";
+@source "../components/landing/Footer.tsx";
+@source "../components/landing/StoreAction.tsx";
+@source "../components/landing/shared/Container.tsx";
 @source "../components/blog";
 @source "../components/legal";
 @source "../components/contact";
-@source "../components/growth";
-@source "../components/seo";
-@source "../components/features";
-@source "../components/motion";
-@source "../components/pricing";
-@source "../components/ui";
+@source "../components/growth/GrowthPageTemplate.tsx";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -255,210 +254,10 @@
   }
 }
 
-/* ==========================================
-   MealEase — Custom Utility Styles
-   ========================================== */
-
-@layer utilities {
-  .gradient-cream {
-    background: linear-gradient(135deg, oklch(0.98 0.008 155), oklch(0.97 0.012 145));
-  }
-  .gradient-sage {
-    background: linear-gradient(135deg, oklch(0.66 0.17 145), oklch(0.58 0.18 145));
-  }
-  .gradient-hero {
-    background: linear-gradient(160deg,
-      oklch(0.987 0.014 85) 0%,
-      oklch(0.976 0.018 120) 40%,
-      oklch(0.966 0.028 145) 100%);
-  }
-  .glass-card {
-    background: rgba(255, 255, 255, 0.88);
-    border: 1px solid rgba(255, 255, 255, 0.5);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-  }
-  .text-gradient-sage {
-    background: linear-gradient(135deg, oklch(0.58 0.18 145), oklch(0.46 0.2 148));
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-  .text-gradient-warm {
-    background: linear-gradient(135deg, oklch(0.22 0.02 255), oklch(0.66 0.17 145));
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-  .scrollbar-thin::-webkit-scrollbar { width: 4px; height: 4px; }
-  .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
-  .scrollbar-thin::-webkit-scrollbar-thumb {
-    background: oklch(0.82 0.012 85);
-    border-radius: 4px;
-  }
-  .scrollbar-hide {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
-  .scrollbar-hide::-webkit-scrollbar {
-    display: none;
-  }
-}
-
-@media (max-height: 720px) {
-  .tonight-sticky-actions {
-    position: static !important;
-    box-shadow: none !important;
-  }
-}
-
-@keyframes loading-dot {
-  0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
-  40% { transform: scale(1); opacity: 1; }
-}
-@keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-}
-
-@keyframes me-fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.me-reveal-css {
-  animation: me-reveal-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.me-fade-left-css {
-  animation-name: me-reveal-left;
-}
-
-.me-fade-right-css {
-  animation-name: me-reveal-right;
-}
-
-.me-fade-css {
-  animation-name: me-reveal-fade;
-}
-
-.me-float-css {
-  --me-float-y: -7px;
-  animation: me-float-lite 5.8s ease-in-out infinite;
-}
-
-.me-word-swap {
-  animation: me-word-swap 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.me-sticky-cta {
-  animation: me-sticky-cta 0.22s ease-out both;
-}
-
-@keyframes me-reveal-up {
-  from { opacity: 0; transform: translateY(18px); filter: blur(5px); }
-  to { opacity: 1; transform: translateY(0); filter: blur(0); }
-}
-
-@keyframes me-reveal-left {
-  from { opacity: 0; transform: translateX(-22px); filter: blur(5px); }
-  to { opacity: 1; transform: translateX(0); filter: blur(0); }
-}
-
-@keyframes me-reveal-right {
-  from { opacity: 0; transform: translateX(22px); filter: blur(5px); }
-  to { opacity: 1; transform: translateX(0); filter: blur(0); }
-}
-
-@keyframes me-reveal-fade {
-  from { opacity: 0; filter: blur(5px); }
-  to { opacity: 1; filter: blur(0); }
-}
-
-@keyframes me-float-lite {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(var(--me-float-y)); }
-}
-
-@keyframes me-word-swap {
-  from { opacity: 0; transform: translateY(100%); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes me-sticky-cta {
-  from { opacity: 0; transform: translateY(18px) scale(0.98); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-.me-fade-in {
-  animation: me-fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.me-defer-section {
-  content-visibility: visible;
-  contain-intrinsic-size: auto;
-}
-
 @media (prefers-reduced-motion: reduce) {
   html, body {
     scroll-behavior: auto !important;
   }
-  .me-fade-in,
-  .me-reveal-css,
-  .me-float-css,
-  .me-word-swap,
-  .me-sticky-cta {
-    animation: none;
-  }
-}
-
-/* ==========================================
-   Premium UI — Glass & Gradient Utilities
-   ========================================== */
-
-/* Premium glass effect */
-.glass {
-  background: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-}
-
-.glass-dark {
-  background: rgba(26, 31, 58, 0.8);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-/* Gradient text utility */
-.text-gradient-coral {
-  background: linear-gradient(135deg, #D97757 0%, #e8956f 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-/* Subtle noise texture overlay */
-.noise-overlay::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  opacity: 0.03;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
-  pointer-events: none;
-  z-index: 0;
-}
-
-/* Section divider gradient */
-.section-divider {
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(217,119,87,0.2), transparent);
 }
 
 /* Smooth scroll behavior */

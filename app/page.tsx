@@ -2,6 +2,7 @@ import { FamilyBadge, FamilyVoices } from './FamilyVoices'
 import { ArrowRight, Sprout } from 'lucide-react'
 import { FamilyDinner } from './FamilyDinner'
 
+import { Nearby } from './Nearby'
 import { ShortTour } from './ShortTour'
 import { Walkthrough } from './Walkthrough'
 import { DinnerDetail } from './DinnerDetail'
@@ -74,8 +75,8 @@ const questions = [
   [
     'What happens to my photos?',
     <>
-      Where supported, receipt images are read on your iPhone. Confirmed shopping details can sync to your household.
-      Food photos can help you enter items manually. See{' '}
+      Where supported, receipt images are read on your iPhone. Confirmed shopping details can sync
+      to your household. Food photos can help you enter items manually. See{' '}
       <Link href="/privacy#ai-and-third-parties">photos, receipts and AI</Link> for details.
     </>,
   ],
@@ -148,8 +149,8 @@ export default function LandingPage() {
               </em>
             </h1>
             <p className="me-intro">
-              What can everyone eat tonight? Start with what’s in your fridge,
-              adjust each plate and buy only what’s missing.
+              What can everyone eat tonight? Start with what’s in your fridge, adjust each plate and
+              buy only what’s missing.
             </p>
             <div className="me-actions">
               {download && <StoreAction placement="hero" />}
@@ -212,13 +213,14 @@ export default function LandingPage() {
         <Plans />
         <section className="me-story" id="story">
           <figure>
-            <Image
-              src="/tour/founders.webp"
-              alt="Dipak and Suprabha with their two children"
-              width={800}
-              height={702}
-              sizes="(min-width:800px) 520px, 90vw"
-            />
+            <Nearby>
+              <Image
+                src="/tour/founders.webp"
+                alt="Dipak and Suprabha with their two children"
+                width={800}
+                height={702}
+              />
+            </Nearby>
           </figure>
           <div>
             <p className="me-kicker">Our story</p>

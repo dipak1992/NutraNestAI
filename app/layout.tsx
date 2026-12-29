@@ -97,7 +97,9 @@ export default function RootLayout({
             __html: JSON.stringify({ ...organizationSchema, description: productStory }),
           }}
         />
-        <MarketingEvents />
+        {process.env.NEXT_PUBLIC_WEBSITE_ANALYTICS === 'enabled' &&
+          process.env.NEXT_PUBLIC_POSTHOG_KEY &&
+          process.env.NEXT_PUBLIC_PRIVATE_PREVIEW !== '1' && <MarketingEvents />}
         {children}
       </body>
     </html>

@@ -13,6 +13,7 @@ export function proxy(request: NextRequest) {
   const local = ['localhost', '127.0.0.1', '[::1]'].includes(hostname)
   const read = request.method === 'GET' || request.method === 'HEAD'
   const redirect = marketingDestination(path)
+  const trimmed = path.slice(0, -1)
   const origin = request.headers.get('origin')
   let response: NextResponse
   if (
@@ -52,6 +53,15 @@ export function proxy(request: NextRequest) {
     response = new NextResponse(null, { status: 404 })
   } else if (redirect) {
     response = NextResponse.redirect(new URL(redirect, request.url), 307)
+  } else if (
+    path.length > 1 &&
+    path.endsWith('/') &&
+    /^\/[a-z0-9-]+(?:\/[a-z0-9-]+)*$/.test(trimmed) &&
+    (publicPage.test(trimmed) || getGrowthPage(trimmed.slice(1)))
+  ) {
+    // NextURL retains the incoming trailingSlash flag when its pathname changes.
+    const canonical = new URL(trimmed + request.nextUrl.search, request.url)
+    response = NextResponse.redirect(canonical, 308)
   } else if (path.startsWith('/press/') && path.endsWith('.svg')) {
     response = NextResponse.redirect(new URL('/press/mealease.png', request.url), 307)
   } else if (path === '/favicon.ico') {

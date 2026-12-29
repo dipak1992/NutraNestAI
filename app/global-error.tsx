@@ -10,7 +10,7 @@ export default function GlobalError({ reset }: { reset: () => void }) {
           <button onClick={reset} style={{ padding: 12 }}>
             Try again
           </button>{' '}
-          or <a href="mailto:hello@mealeaseai.com">email support</a>
+          or <a href="mailto:hello@mealeaseai.com?subject=MealEase%20support%20question">hello@mealeaseai.com</a>
         </main>
       </body>
     </html>

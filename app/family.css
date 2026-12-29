@@ -571,7 +571,17 @@
   border-radius: 13px;
   box-shadow: 0 14px 32px #062e256e;
 }
-.device span {
+.me-story .nearby {
+  display: block;
+  aspect-ratio: 800 / 702;
+}
+.device .nearby {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 500px;
+}
+.device > span:not(.nearby) {
   display: inline-flex;
   align-items: center;
   min-height: 46px;
@@ -856,6 +866,9 @@
   }
   .screen-figure figcaption {
     font-size: 12px;
+  }
+  .device .nearby {
+    min-height: 420px;
   }
   .device img {
     max-height: 420px;

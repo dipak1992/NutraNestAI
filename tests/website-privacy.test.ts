@@ -20,7 +20,16 @@ test('support and policy pages are readable without a website account', async ()
   for (const slug of ['contact', 'privacy', 'terms']) {
     const main = await publicPage(slug)
     assert.match(main, /href="\/account-deletion"/)
-    assert.match(main, /href="mailto:hello@mealeaseai.com"/)
+    const links = [...main.matchAll(/href="(mailto:[^"]+)"/g)]
+    assert.ok(links.length > 0)
+    assert.match(main, />\s*hello@mealeaseai\.com\s*</)
+    for (const [, href] of links) {
+      const link = new URL(href)
+      assert.equal(link.pathname, 'hello@mealeaseai.com')
+      assert.deepEqual([...link.searchParams.keys()], ['subject'])
+      assert.match(link.searchParams.get('subject') ?? '', new RegExp('^MealEase ' +
+        (slug === 'contact' ? 'support' : slug) + '.* question$', 'i'))
+    }
   }
   const privacy = await publicPage('privacy')
   for (const phrase of ['on your iPhone', 'temporary image', 'Guest entries', 'shared household',

@@ -94,3 +94,19 @@ test('optional analytics starts off and can be revoked', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Allow optional analytics' })).toBeVisible()
   expect(await page.evaluate(() => localStorage.getItem('mealease-analytics'))).toBe('no')
 })
+
+test('canonical pages accept a trailing slash and keep the query', async ({ request, baseURL }) => {
+  for (const path of [
+    '/blog',
+    '/privacy',
+    '/weekly-meal-planner',
+    '/blog/how-to-meal-plan-for-the-week',
+  ]) {
+    const res = await request.get(path + '/?ref=guide', { maxRedirects: 0 })
+    expect(res.status()).toBe(308)
+    expect(new URL(res.headers().location, baseURL).href).toBe(
+      new URL(path + '?ref=guide', baseURL).href,
+    )
+  }
+  expect((await request.get('/missing-page/', { maxRedirects: 0 })).status()).toBe(404)
+})

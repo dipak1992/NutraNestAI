@@ -16,7 +16,8 @@ export function ShortTour() {
           setFailed(false)
           clip.current?.showModal()
           if (movie.current) {
-            movie.current.poster = '/w1/poster.webp'
+            const pixels = Math.min(innerWidth * 0.94, innerHeight * 0.74, 680) * devicePixelRatio
+            movie.current.poster = pixels <= 720 ? '/w1/poster-720.webp' : '/w1/poster.webp'
             if (!movie.current.hasAttribute('src')) movie.current.src = '/w1/tour.mp4'
             movie.current.currentTime = 0
             void movie.current.play().catch(() => setFailed(true))

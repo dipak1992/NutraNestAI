@@ -20,7 +20,7 @@ test('one family dinner illustrates four plates without submitting data', async 
 test('support uses email without a database submission', async ({ page }) => {
   await page.goto('/contact')
   await expect(page.locator('main form')).toHaveCount(0)
-  await expect(page.locator('main a[href="mailto:hello@mealeaseai.com"]')).toBeVisible()
+  await expect(page.locator('main a[href="mailto:hello@mealeaseai.com?subject=MealEase%20support%20question"]')).toBeVisible()
 })
 
 test('narrow layout keeps the meal and controls within the screen', async ({ page }) => {

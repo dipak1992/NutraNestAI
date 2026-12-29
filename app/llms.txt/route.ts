@@ -1,3 +1,4 @@
+import { availability } from '../ios-link'
 import { absoluteUrl } from '@/lib/seo'
 
 export const dynamic = 'force-static'
@@ -19,7 +20,7 @@ export function GET() {
   const lines = [
     '# MealEase AI',
     '',
-    '> MealEase is an iPhone meal planner for families. The website provides examples and cooking guides. Meal planning and grocery lists are in the app.',
+    `> MealEase helps families plan one dinner with different portions, check ingredients and plan leftovers. ${availability}. The website provides examples and cooking guides. Meal planning and grocery lists are in the app.`,
     '',
     '## Guides and support',
     '',

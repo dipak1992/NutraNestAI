@@ -71,6 +71,17 @@ const nextConfig: NextConfig = {
         headers: securityHeaders,
       },
       {
+        source: '/:collection(w1|w2|tour)/:file([\\w-]+\\.webp)',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: privatePreview
+              ? 'private, no-store'
+              : 'public, max-age=86400, stale-while-revalidate=604800',
+          },
+        ],
+      },
+      {
         source: '/sw.js',
         headers: [
           { key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' },

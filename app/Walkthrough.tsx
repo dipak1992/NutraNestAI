@@ -2,8 +2,34 @@
 import Image from 'next/image'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Expand, X } from 'lucide-react'
-import { Kitchen } from './Kitchen'
-import { WeekPreview } from './WeekPreview'
+import dynamic from 'next/dynamic'
+import { Nearby } from './Nearby'
+
+const loading = () => <p role="status">Loading example…</p>
+const Kitchen = dynamic(() => import('./Kitchen').then((m) => m.Kitchen), { loading })
+const WeekPreview = dynamic(() => import('./WeekPreview').then((m) => m.WeekPreview), { loading })
+
+function Lesson({ kitchen }: { kitchen: boolean }) {
+  const [opened, setOpened] = useState(false)
+  return (
+    <details
+      onToggle={(e) => {
+        if (e.currentTarget.open) setOpened(true)
+      }}
+    >
+      <summary>
+        {kitchen ? 'Try a sample ingredient pair' : 'See how a swap changes the list'}
+      </summary>
+      <noscript>
+        {kitchen
+          ? 'Try spinach with tomatoes for penne.'
+          : 'A different dinner changes the ingredients on your shopping list.'}{' '}
+        Enable JavaScript to try this example.
+      </noscript>
+      {opened && (kitchen ? <Kitchen /> : <WeekPreview />)}
+    </details>
+  )
+}
 
 type Screen = [string, number, string, string, string]
 const chapters: { id: string; label: string; screens: Screen[] }[] = [
@@ -15,7 +41,7 @@ const chapters: { id: string; label: string; screens: Screen[] }[] = [
         'w1/kitchen',
         844,
         'Kitchen',
-        'Start with spinach and tomatoes. Check how much you have before reaching for the shopping list.',
+        'Check how much spinach and tomato you have. Skip ahead two screens to see what needs a closer look today.',
         'My Kitchen lists spinach, tomatoes and eggs.',
       ],
       [
@@ -148,6 +174,7 @@ const slides = chapters.flatMap(({ screens }, step) =>
 const first = (step: number) => slides.findIndex((s) => s.step === step)
 export function Walkthrough() {
   const [index, set] = useState(0)
+  const [zoomed, setZoomed] = useState(false)
   const [missing, fail] = useState('')
   const { path, height, title, caption, alt, step } = slides[index]
   const start = useRef<[number, number] | null>(null)
@@ -179,12 +206,13 @@ export function Walkthrough() {
   function advance(change: number) {
     set((i) => (i + change + slides.length) % slides.length)
   }
-  const screenshot = (
+  const [failedZoom, setFailedZoom] = useState('')
+  const screenshot = (large: boolean) => (
     <Image
       key={path}
       unoptimized
       src={'/' + path + '.webp'}
-      onError={() => fail(path)}
+      onError={() => (large ? setFailedZoom(path) : fail(path))}
       alt={alt}
       width={path.startsWith('w1') ? 390 : 512}
       height={height}
@@ -296,9 +324,24 @@ export function Walkthrough() {
               className="device"
               aria-label={'Enlarge screen · ' + title}
               aria-haspopup="dialog"
-              onClick={() => dialog.current?.showModal()}
+              onClick={() => {
+                setFailedZoom('')
+                setZoomed(true)
+                dialog.current?.showModal()
+              }}
             >
-              {screenshot}
+              <Nearby>
+                <picture key={path}>
+                  {index === 0 && (
+                    <source
+                      media="(max-resolution: 2dppx)"
+                      srcSet="/w1/kitchen-240.webp 240w, /w1/kitchen-480.webp 480w"
+                      sizes="(max-width: 767px) 194px, 232px"
+                    />
+                  )}
+                  {screenshot(false)}
+                </picture>
+              </Nearby>
               <span>
                 <Expand size={16} /> Enlarge screen
               </span>
@@ -307,21 +350,15 @@ export function Walkthrough() {
           <figcaption>Separate demo examples · Meal images are generated illustrations.</figcaption>
         </figure>
         <div className="lesson" key={step}>
-          {step === 0 && (
-            <details>
-              <summary>Try a sample ingredient pair</summary>
-              <Kitchen />
-            </details>
-          )}
-          {step === 3 && (
-            <details>
-              <summary>See how a swap changes the list</summary>
-              <WeekPreview />
-            </details>
-          )}
+          {(step === 0 || step === 3) && <Lesson kitchen={step === 0} />}
         </div>
       </div>
-      <dialog ref={dialog} className="zoom" aria-label="Enlarged app screen">
+      <dialog
+        onClose={() => setZoomed(false)}
+        ref={dialog}
+        className="zoom"
+        aria-label="Enlarged app screen"
+      >
         <button
           type="button"
           onClick={() => dialog.current?.close()}
@@ -329,7 +366,12 @@ export function Walkthrough() {
         >
           <X />
         </button>
-        {screenshot}
+        {zoomed &&
+          (failedZoom === path ? (
+            <p role="status">Larger image unavailable. {alt}</p>
+          ) : (
+            screenshot(true)
+          ))}
         {controls}
       </dialog>
     </section>

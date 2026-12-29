@@ -74,7 +74,7 @@ export function LegalShell({ title, intro, updatedAt, sections, contactId }: Pro
               </Link>{' '}
               or email{' '}
               <a
-                href="mailto:hello@mealeaseai.com"
+                href={`mailto:hello@mealeaseai.com?subject=${encodeURIComponent('MealEase ' + title + ' question')}`}
                 className="font-medium"
               >
                 hello@mealeaseai.com

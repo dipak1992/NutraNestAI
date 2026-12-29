@@ -40,7 +40,7 @@ test('no initial video or QR, then pause, seek, captions, mute and fullscreen', 
 }) => {
   const files: string[] = []
   page.on('request', (r) => {
-    if (/tour\.mp4|poster\.webp|iphone\.png/.test(r.url())) files.push(r.url())
+    if (/tour\.mp4|poster(?:-720)?\.webp|iphone\.png/.test(r.url())) files.push(r.url())
   })
   await page.goto('/', { waitUntil: 'networkidle' })
   expect(files).toEqual([])
@@ -91,7 +91,60 @@ test('public build allows indexing and excludes prelaunch download assets', asyn
   }
   for (const path of ['/w1/iphone.png', '/w1/app-store.svg']) {
     expect((await request.get(path)).status()).toBe(404)
-    const optimized = await request.get('/_next/image?url=' + encodeURIComponent(path) + '&w=128&q=75')
+    const optimized = await request.get(
+      '/_next/image?url=' + encodeURIComponent(path) + '&w=128&q=75',
+    )
     expect(optimized.status()).toBeGreaterThanOrEqual(400)
+  }
+})
+
+test('one responsive dinner preview, then full detail and offscreen photos on demand', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const files: string[] = []
+  page.on('request', (request) => {
+    if (request.resourceType() === 'image') files.push(new URL(request.url()).pathname)
+  })
+  await page.goto('/', { waitUntil: 'networkidle' })
+  expect(files.filter((f) => f.startsWith('/w2/tonight'))).toHaveLength(1)
+  expect(files.some((f) => /kitchen|founders/.test(f))).toBe(false)
+  await expect(page.locator('.detail img')).toHaveJSProperty(
+    'currentSrc',
+    new URL('/w2/tonight-256.webp', page.url()).href,
+  )
+  await page.locator('.detail').click()
+  await page
+    .getByRole('dialog')
+    .locator('img')
+    .evaluate((el: HTMLImageElement) => el.decode())
+  expect(files).toContain('/w2/tonight.webp')
+  await page.keyboard.press('Escape')
+  for (const selector of ['.device', '#story']) {
+    await page.locator(selector).scrollIntoViewIfNeeded()
+    await page.locator(selector + ' img').evaluate((el: HTMLImageElement) => el.decode())
+  }
+})
+
+test('failure of a full-size image keeps the working thumbnail and focus', async ({ page }) => {
+  await page.route(/\/(w2\/tonight|w1\/kitchen)\.webp$/, (route) => route.abort())
+  await page.goto('/')
+  for (const [selector, file] of [
+    ['.detail', '/w2/tonight-256.webp'],
+    ['.device', '/w1/kitchen-240.webp'],
+  ]) {
+    const opener = page.locator(selector)
+    await opener.scrollIntoViewIfNeeded()
+    await expect(opener.locator('img')).toHaveJSProperty(
+      'currentSrc',
+      new URL(file, page.url()).href,
+    )
+    await opener.click()
+    await expect(page.getByRole('dialog').getByRole('status')).toContainText(
+      'Larger image unavailable',
+    )
+    await page.keyboard.press('Escape')
+    await expect(opener).toBeFocused()
+    await opener.locator('img').evaluate((el: HTMLImageElement) => el.decode())
   }
 })

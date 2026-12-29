@@ -5,7 +5,7 @@ export function ContactInfo() {
     <>
       <section className="space-y-3 rounded-2xl bg-[#edf3e7] p-5 sm:p-7">
         <h2 className="font-serif text-2xl font-semibold">Email MealEase support</h2>
-        <a className="inline-flex min-h-11 items-center break-all font-semibold underline underline-offset-4" href="mailto:hello@mealeaseai.com">
+        <a className="inline-flex min-h-11 items-center break-all font-semibold underline underline-offset-4" href="mailto:hello@mealeaseai.com?subject=MealEase%20support%20question">
           hello@mealeaseai.com
         </a>
         <p>

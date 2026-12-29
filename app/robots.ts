@@ -1,8 +1,8 @@
 import type { MetadataRoute } from 'next'
-import { getSiteUrl } from '@/lib/seo'
+import { CANONICAL_ORIGIN } from '@/lib/seo'
 
 export default function robots(): MetadataRoute.Robots {
-  const siteUrl = getSiteUrl()
+  const siteUrl = CANONICAL_ORIGIN
   const privateRoutes = [
     '/admin',
     '/api/',

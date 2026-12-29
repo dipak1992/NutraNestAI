@@ -12,12 +12,12 @@ import { download, storeLink } from './ios-link'
 import Image from 'next/image'
 import { Nav } from '@/components/landing/Nav'
 import { Footer } from '@/components/landing/Footer'
-import { getSiteUrl } from '@/lib/seo'
+import { CANONICAL_ORIGIN } from '@/lib/seo'
 
-const title = 'MealEase | Family Meal Planning from Ingredients You Have'
+const title = 'Family Meal Planner for iPhone | MealEase'
 const description =
-  'Explore MealEase for iPhone. See family dinners made from what you have, personalized portions, leftover lunches and a preview of weekly grocery planning.'
-const url = new URL('/', getSiteUrl()).href
+  'Find dinner ideas from ingredients you already have. See how MealEase turns one recipe into different family plates, a grocery list and lunch for tomorrow.'
+const url = new URL('/', CANONICAL_ORIGIN).href
 const images = [new URL('/tour/lemon-chicken.webp', url).href]
 export const metadata = {
   title: { absolute: title },

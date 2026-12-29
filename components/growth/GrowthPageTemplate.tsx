@@ -5,7 +5,17 @@ import { Footer } from '@/components/landing/Footer'
 import { CATEGORY_LABELS } from '@/lib/blog/types'
 import { growthPages, type GrowthPage } from '@/lib/growth/content'
 import { guideNote } from '@/lib/growth/editorial'
+import { buildBreadcrumbSchema } from '@/lib/schema'
 import { marketingDestination } from '@/lib/site-routes'
+
+const guideActions = {
+  tonight: ['try', 'See a dinner from ingredients on hand'],
+  pantry: ['try', 'See how MealEase uses what you have'],
+  weekly: ['week', 'See a week of dinners and groceries'],
+  leftovers: ['household', 'See dinner become tomorrow’s lunch'],
+  commercial: ['household', 'See one dinner served two ways'],
+  budget: ['savings', 'Compare cooking with takeout'],
+} as const
 
 export function GrowthPageTemplate({ page }: { page: GrowthPage }) {
   const note = guideNote(page.slug)
@@ -13,20 +23,26 @@ export function GrowthPageTemplate({ page }: { page: GrowthPage }) {
     (item) =>
       item.cluster === page.cluster && item.slug !== page.slug && !marketingDestination('/' + item.slug),
   )
-  const target =
-    page.cluster === 'budget' || page.slug.includes('budget')
-      ? ['savings', 'Estimate your savings']
-      : page.cluster === 'commercial' || page.cluster === 'weekly' || page.cluster === 'leftovers'
-        ? ['household', 'Try the three-day family demo']
-        : ['try', 'Try your ingredients']
+  const categoryPath = '/blog/category/' + page.cluster
+  const breadcrumbs = buildBreadcrumbSchema([
+    { name: 'The kitchen', path: '/blog' },
+    { name: CATEGORY_LABELS[page.cluster], path: categoryPath },
+    { name: page.h1, path: '/' + page.slug },
+  ])
+  const target = guideActions[page.cluster]
   const offset = related.length ? growthPages.indexOf(page) % related.length : 0
   return (
     <div data-dinner-guide className="bg-[#faf9f3] text-emerald-950">
       <Nav />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbs).replace(/</g, '\\u003c') }}
+      />
       <main id="main-content" className="mx-auto max-w-5xl px-5 py-12 sm:py-16">
         <nav className="mb-7 flex flex-wrap gap-3 text-sm font-semibold" aria-label="Breadcrumb">
           <Link href="/blog">The kitchen</Link> /{' '}
-          <Link href={'/blog/category/' + page.cluster}>{CATEGORY_LABELS[page.cluster]}</Link>
+          <Link href={categoryPath}>{CATEGORY_LABELS[page.cluster]}</Link> /{' '}
+          <span aria-current="page">{page.h1}</span>
         </nav>
         <article>
           <header className="grid items-center gap-7 rounded-[2rem] bg-[#e8efdf] p-6 md:grid-cols-[1fr_270px] md:p-10">
@@ -54,9 +70,10 @@ export function GrowthPageTemplate({ page }: { page: GrowthPage }) {
                 {step}
               </p>
             ))}
+            <p className="mt-7 text-sm font-semibold text-emerald-800">MealEase for iPhone</p>
             <a
               href={'/#' + target[0]}
-              className="mt-7 inline-flex rounded-full bg-emerald-950 px-6 py-4 font-semibold text-white"
+              className="mt-2 inline-flex rounded-full bg-emerald-950 px-6 py-4 font-semibold text-white hover:bg-emerald-800"
             >
               {target[1]} →
             </a>

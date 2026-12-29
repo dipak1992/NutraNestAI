@@ -13,6 +13,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...dinners.map(({ slug }) => '/dinner-ideas/' + slug),
     ...growthPages.map((page) => '/' + page.slug).filter((path) => !marketingDestination(path)),
     '/contact',
+    '/account-deletion',
     '/privacy',
     '/terms',
     '/cookie-policy',

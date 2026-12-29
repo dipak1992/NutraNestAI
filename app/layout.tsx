@@ -4,7 +4,7 @@ import { MarketingEvents } from './MarketingEvents'
 import './globals.css'
 import { LazyToaster } from '@/components/providers/LazyToaster'
 
-import { getSiteUrl } from '@/lib/seo'
+import { CANONICAL_ORIGIN } from '@/lib/seo'
 import { organizationSchema } from '@/lib/schema'
 const productStory = 'Find a family dinner from ingredients you have, personalize portions and plan leftovers with MealEase for iPhone.'
 
@@ -22,7 +22,7 @@ const fraunces = Fraunces({
 })
 
 export const metadata: Metadata = {
-  metadataBase: new URL(getSiteUrl()),
+  metadataBase: new URL(CANONICAL_ORIGIN),
   title: {
     default: 'MealEase | Family dinner ideas for iPhone',
     template: '%s | MealEase',

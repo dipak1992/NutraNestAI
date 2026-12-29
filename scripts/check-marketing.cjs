@@ -18,7 +18,20 @@ async function run(){
   for(const path of ['/pricing','/checkout','/upgrade'])assert.equal(to(path),'/#plans')
   for(const path of ['/','/blog','/dinner-ideas/eggs-and-spinach','/api/stripe/webhook','/auth/callback','/reset-password','/invite/abc','/share/meal/test','/admin','/iphone','/privacy','/meal-plan-for-family-of-4'])assert.equal(to(path),null)
   for(const path of ['stripe/checkout','paywall/start-trial'])assert.equal(load('app/api/'+path+'/route.ts').POST().status,410)
-  const apple='https://apps.apple.com/us/app/example/id123456'
+  const apple='https://apps.apple.com/us/app/mealease/id6849592940'
+  for(const [status,url] of [
+    ['',apple],
+    ['testing',apple],
+    ['live','https://apps.apple.com/us/app/example/id123456'],
+    ['live','https://apps.apple.com.example.com/us/app/mealease/id6849592940'],
+    ['live',apple+'1'],
+  ]){
+    Object.assign(process.env,{NEXT_PUBLIC_APP_RELEASE_STATUS:status,NEXT_PUBLIC_IOS_APP_STORE_URL:url})
+    const links=load('app/ios-link.ts')
+    assert.equal(links.download,undefined)
+    assert.equal(links.storeLink('qr'),undefined)
+  }
+  process.env.NEXT_PUBLIC_APP_RELEASE_STATUS='live'
   for(const [url,verified,trial] of [['',true,true],['https://apps.apple.com.example.com/app/id12',true,true],[apple,false,false],[apple,true,false],[apple,true,true]]){
     Object.assign(process.env,{NEXT_PUBLIC_IOS_APP_STORE_URL:url,NEXT_PUBLIC_APPLE_PROVIDER_TOKEN:'123',NEXT_PUBLIC_US_PRICES_VERIFIED:String(verified),NEXT_PUBLIC_TRIAL_VERIFIED:String(trial)})
     const links=load('app/ios-link.ts')

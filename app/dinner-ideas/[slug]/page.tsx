@@ -3,7 +3,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { Nav } from '@/components/landing/Nav'
 import { Footer } from '@/components/landing/Footer'
-import { getSiteUrl } from '@/lib/seo'
+import { CANONICAL_ORIGIN } from '@/lib/seo'
 import { dinners } from '../../dinners'
 import { download, storeLink } from '../../ios-link'
 
@@ -18,8 +18,8 @@ async function lookup({ params }: Props) {
 }
 export async function generateMetadata(props: Props) {
   const { title, slug, intro, image } = await lookup(props)
-  const url = new URL('/dinner-ideas/' + slug, getSiteUrl()).href
-  const images = [new URL('/tour/' + image + '.webp', getSiteUrl()).href]
+  const url = new URL('/dinner-ideas/' + slug, CANONICAL_ORIGIN).href
+  const images = [new URL('/tour/' + image + '.webp', CANONICAL_ORIGIN).href]
   return {
     title,
     description: intro,

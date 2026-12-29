@@ -8,7 +8,7 @@ import { Footer } from '@/components/landing/Footer'
 import { blogMDXComponents } from '@/lib/blog/mdx-components'
 import { getAllPosts, getPostBySlug, getRelatedPosts } from '@/lib/blog/mdx'
 import { CATEGORY_LABELS } from '@/lib/blog/types'
-import { absoluteUrl, getSiteUrl } from '@/lib/seo'
+import { absoluteUrl, CANONICAL_ORIGIN } from '@/lib/seo'
 
 export const dynamicParams = false
 
@@ -64,7 +64,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   if (!post) notFound()
 
   const related = getRelatedPosts(slug)
-  const siteUrl = getSiteUrl()
+  const siteUrl = CANONICAL_ORIGIN
   const postUrl = absoluteUrl(`/blog/${slug}`)
   const coverUrl = post.coverImage ? absoluteUrl(post.coverImage) : absoluteUrl('/opengraph-image')
   const jsonLd = {

@@ -1,4 +1,4 @@
-import { getSiteUrl } from '@/lib/seo'
+import { CANONICAL_ORIGIN } from '@/lib/seo'
 import type { GrowthPage, GrowthTool } from '@/lib/growth/content'
 
 type JsonLdProps =
@@ -12,7 +12,7 @@ type JsonLdProps =
     }
 
 export function StructuredData(props: JsonLdProps) {
-  const siteUrl = getSiteUrl()
+  const siteUrl = CANONICAL_ORIGIN
   const json =
     props.type === 'page'
       ? {

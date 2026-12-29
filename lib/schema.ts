@@ -1,5 +1,5 @@
 import { faqs } from '@/config/faqs'
-import { absoluteUrl, getSiteUrl } from '@/lib/seo'
+import { absoluteUrl, CANONICAL_ORIGIN } from '@/lib/seo'
 
 export function buildBreadcrumbSchema(
   items: Array<{ name: string; path: string }>
@@ -20,8 +20,8 @@ export const organizationSchema = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
   name: 'MealEase',
-  url: getSiteUrl(),
-  logo: `${getSiteUrl()}/icons/logo-generated.png`,
+  url: CANONICAL_ORIGIN,
+  logo: `${CANONICAL_ORIGIN}/icons/logo-generated.png`,
   description:
     'MealEase learns your household, plans dinner, builds the grocery list, and includes Copilot for meal planning help.',
 }

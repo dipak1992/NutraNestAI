@@ -1,9 +1,3 @@
-export async function register() {
-  if (process.env.NEXT_RUNTIME === 'nodejs') {
-    await import('./sentry.server.config')
-  }
-
-  if (process.env.NEXT_RUNTIME === 'edge') {
-    await import('./sentry.edge.config')
-  }
-}
+// The marketing site has no application telemetry. Keep legacy Sentry
+// configuration isolated even if previous deployment variables still exist.
+export function register() {}

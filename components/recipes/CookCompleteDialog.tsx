@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { ArrowRight, Refrigerator, Star, CheckCircle2, Minus, Plus, Wallet, X } from 'lucide-react'
-import type { LoadedRecipe } from '@/app/recipes/[id]/loader'
+import type { LoadedRecipe } from '@/legacy-web/recipes/[id]/loader'
 
 type Props = {
   recipe: LoadedRecipe

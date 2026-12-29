@@ -30,12 +30,12 @@ export function Savings() {
             What could you <em>save?</em>
           </h2>
           <p className="me-copy">
-            Use the open tortillas and beans for quesadillas instead of ordering in. Check your kitchen
-            list before buying more cheese, then use the extra beans in tomorrow’s rice bowls.
+            Compare your usual takeout order with a dinner at home. Include delivery fees in takeout
+            and all ingredients in groceries.
           </p>
           <p className="mt-4 max-w-md leading-6 text-[#deece1]">
-            The estimate counts only the takeout you replace. Any groceries you avoid buying twice or
-            leftovers you use are extra.
+            This personal estimate counts only the dinners you replace. For an annual subscription,
+            enter one twelfth of the price.
           </p>
           <div className="me-total" aria-live="polite" aria-atomic="true">
             <strong>{usd.format(Math.abs(net))}</strong>
@@ -48,8 +48,8 @@ export function Savings() {
             </p>
             <p>
               {usd.format(Math.abs(net) * 12)}{' '}
-              {net < 0 ? 'extra per year' : net === 0 ? 'difference per year' : 'saved per year'} at the
-              same pace
+              {net < 0 ? 'extra per year' : net === 0 ? 'difference per year' : 'saved per year'} at
+              the same pace
             </p>
           </div>
         </div>
@@ -80,19 +80,6 @@ export function Savings() {
               />
             </label>
           ))}
-          <div className="cost-presets" role="group" aria-label="Example monthly costs">
-            {[0, 7.99].map((c) => (
-              <button
-                type="button"
-                key={c}
-                className="me-chip"
-                aria-pressed={c === cost}
-                onClick={() => set([takeout, groceries, times, c])}
-              >
-                {c === 0 ? 'No app cost' : 'Try a $7.99 example'}
-              </button>
-            ))}
-          </div>
           <div className="me-difference">
             {perMeal <= 0 ? (
               'At these prices, cooking at home doesn’t cut your food bill.'

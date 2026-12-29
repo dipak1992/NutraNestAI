@@ -5,7 +5,7 @@ import {
   ChevronLeft, ChevronRight, X, Timer, Play, Pause, RotateCcw, CheckCircle2, Check,
   ShieldCheck,
 } from 'lucide-react'
-import type { LoadedRecipe } from '@/app/recipes/[id]/loader'
+import type { LoadedRecipe } from '@/legacy-web/recipes/[id]/loader'
 import { CookCompleteDialog } from './CookCompleteDialog'
 import { recipeSignature } from '@/lib/recipes/canonical'
 import { extractTimerSeconds } from '@/lib/recipes/timer-extractor'

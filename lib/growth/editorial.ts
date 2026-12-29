@@ -448,7 +448,7 @@ const notes: Record<string, GuideNote> = {
     title: 'Try the same dinner in both tools',
     steps: [
       'Ask for chicken and rice for two, sauce on the side for one, with an extra serving of rice for lunch. A chat is useful for exploring variations.',
-      'In the MealEase example, change the sauce preference and save the rice. Then see how Tuesday’s lunch and Wednesday’s tacos change.',
+      'In MealEase, review the dinner and its ingredients. Try swapping a meal in your plan. Which ingredients do you still need?',
       'If you only need occasional ideas, a recipe chat may be enough. For repeated decisions, compare the effort of keeping ingredients, servings and feedback together.',
     ],
   },

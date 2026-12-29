@@ -40,7 +40,7 @@ export function buildMetadata({
   description,
   path,
   keywords,
-  image = '/tour/lemon-chicken.webp',
+  image = '/opengraph-image',
   type = 'website',
 }: MetadataInput): Metadata {
   return {

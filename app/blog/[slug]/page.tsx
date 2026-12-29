@@ -1,14 +1,14 @@
 import Image from 'next/image'
+import { Breadcrumbs } from '@/components/blog/Breadcrumbs'
 import { Stories, JournalCTA } from '@/components/blog/Journal'
 import { notFound } from 'next/navigation'
-import Link from 'next/link'
 import type { Metadata } from 'next'
 import { Nav } from '@/components/landing/Nav'
 import { Footer } from '@/components/landing/Footer'
 import { blogMDXComponents } from '@/lib/blog/mdx-components'
 import { getAllPosts, getPostBySlug, getRelatedPosts } from '@/lib/blog/mdx'
 import { CATEGORY_LABELS } from '@/lib/blog/types'
-import { absoluteUrl, CANONICAL_ORIGIN } from '@/lib/seo'
+import { absoluteUrl } from '@/lib/seo'
 
 export const dynamicParams = false
 
@@ -25,7 +25,7 @@ export async function generateMetadata({
   const post = getPostBySlug(slug)
   if (!post) return { title: 'Not found' }
   const url = absoluteUrl(`/blog/${slug}`)
-  const image = post.coverImage ? absoluteUrl(post.coverImage) : absoluteUrl('/opengraph-image')
+  const image = absoluteUrl(post.recipe?.image ?? '/opengraph-image')
 
   return {
     title: post.title,
@@ -47,7 +47,7 @@ export async function generateMetadata({
       authors: [post.author],
       section: CATEGORY_LABELS[post.category],
       tags: post.tags,
-      images: [{ url: image, alt: post.title }],
+      images: [{ url: image, alt: post.recipe?.alt ?? 'MealEase for iPhone' }],
     },
     twitter: {
       card: 'summary_large_image',
@@ -64,106 +64,95 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   if (!post) notFound()
 
   const related = getRelatedPosts(slug)
-  const siteUrl = CANONICAL_ORIGIN
-  const postUrl = absoluteUrl(`/blog/${slug}`)
-  const coverUrl = post.coverImage ? absoluteUrl(post.coverImage) : absoluteUrl('/opengraph-image')
+  const postUrl = absoluteUrl('/blog/' + slug)
+  const { recipe } = post
   const jsonLd = {
     '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'BlogPosting',
-        '@id': `${postUrl}#article`,
-        headline: post.title,
-        description: post.description,
-        image: coverUrl,
-        datePublished: post.publishedAt,
-        dateModified: post.updatedAt ?? post.publishedAt,
-        author: {
-          '@type': post.author === 'MealEase Editorial' ? 'Organization' : 'Person',
-          name: post.author,
-        },
-        publisher: {
-          '@type': 'Organization',
-          name: 'MealEase',
-          logo: {
-            '@type': 'ImageObject',
-            url: `${siteUrl}/icons/logo-generated.png`,
-          },
-        },
-        mainEntityOfPage: postUrl,
-        articleSection: CATEGORY_LABELS[post.category],
-        keywords: post.tags?.join(', '),
-        wordCount: post.wordCount,
-      },
-      {
-        '@type': 'BreadcrumbList',
-        '@id': `${postUrl}#breadcrumb`,
-        itemListElement: [
-          {
-            '@type': 'ListItem',
-            position: 1,
-            name: 'Blog',
-            item: absoluteUrl('/blog'),
-          },
-          {
-            '@type': 'ListItem',
-            position: 2,
-            name: CATEGORY_LABELS[post.category],
-            item: absoluteUrl(`/blog/category/${post.category}`),
-          },
-          {
-            '@type': 'ListItem',
-            position: 3,
-            name: post.title,
-            item: postUrl,
-          },
-        ],
-      },
-    ],
+    '@type': recipe ? 'Recipe' : 'BlogPosting',
+    ...(recipe && {
+      name: post.title,
+      image: absoluteUrl(recipe.image),
+      recipeYield: String(recipe.servings),
+      recipeIngredient: recipe.ingredients,
+      recipeInstructions: recipe.steps.map((text) => ({ '@type': 'HowToStep', text })),
+    }),
+    '@id': postUrl + '#article',
+    headline: post.title,
+    description: post.description,
+    datePublished: post.publishedAt,
+    dateModified: post.updatedAt ?? post.publishedAt,
+    author: post.author.split(' & ').map((name) => ({
+      '@type': name === 'MealEase Editorial' ? 'Organization' : 'Person',
+      name,
+    })),
+    publisher: {
+      '@type': 'Organization',
+      name: 'MealEase AI',
+      logo: { '@type': 'ImageObject', url: absoluteUrl('/icons/icon-512.png') },
+    },
+    mainEntityOfPage: postUrl,
+    articleSection: recipe ? undefined : CATEGORY_LABELS[post.category],
   }
 
   const { default: Content } = await import(`@/content/blog/${slug}.mdx`)
   return (
     <div className="bg-[#faf8ef] text-emerald-950">
       <Nav />
-      <main id="main-content" className="mx-auto max-w-6xl px-5 py-12">
+      <main id="main-content" className="mx-auto max-w-6xl px-5 pt-5 pb-12 sm:pt-12">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
         />
-        <article className="mx-auto max-w-3xl">
-          <nav className="flex gap-3 text-sm font-semibold" aria-label="Breadcrumb">
-            <Link href="/blog">Blog</Link> /{' '}
-            <Link href={'/blog/category/' + post.category}>{CATEGORY_LABELS[post.category]}</Link>
-          </nav>
+        <article className="reading mx-auto max-w-3xl [overflow-wrap:anywhere]">
+          <Breadcrumbs
+            trail={[
+              { name: 'Blog', path: '/blog' },
+              { name: CATEGORY_LABELS[post.category], path: '/blog/category/' + post.category },
+              { name: post.title, path: '/blog/' + slug },
+            ]}
+          />
           <header className="my-8">
             <h1 className="font-serif text-4xl leading-tight sm:text-5xl">{post.title}</h1>
-            <p className="mt-6 text-sm">
+            <p className="mt-4 text-sm text-balance">
               {post.author} · {post.updatedAt ? 'Updated ' : ''}
               <time dateTime={post.updatedAt || post.publishedAt}>
                 {post.updatedAt || post.publishedAt}
               </time>{' '}
-              · {post.readingTimeMinutes} min read
+              · <span className="whitespace-nowrap">{post.readingTimeMinutes} min read</span>
             </p>
           </header>
-          {post.coverImage && (
-            <Image
-              src={post.coverImage}
-              width={310}
-              height={310}
-              unoptimized
-              priority
-              alt=""
-              className="mb-6 aspect-square w-full rounded-3xl object-cover sm:float-right sm:mb-4 sm:ml-8 sm:w-64"
-            />
+          {recipe && (
+            <>
+              <Image
+                src={recipe.image}
+                alt={recipe.alt}
+                width={1150}
+                height={1150}
+                loading="eager"
+                unoptimized
+                className="mb-6 w-full rounded-3xl sm:float-right sm:ml-8 sm:w-2/5"
+              />
+              <p className="text-lg">{post.description}</p>
+              <h2 className="my-5 font-serif text-3xl">Ingredients for {recipe.servings}</h2>
+              <ul className="list-disc space-y-2 pl-6 text-lg">
+                {recipe.ingredients.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+              <h2 className="clear-both pt-8 pb-5 font-serif text-3xl">How to cook it</h2>
+              <ol className="list-decimal space-y-4 pl-6 text-lg leading-relaxed">
+                {recipe.steps.map((step) => (
+                  <li key={step}>{step}</li>
+                ))}
+              </ol>
+            </>
           )}
           <Content components={blogMDXComponents} />
-          <div className="clear-both" />
         </article>
-        <JournalCTA />
+        <JournalCTA category={post.category} />
         {related.length > 0 && (
-          <section>
-            <h2 className="mb-6 font-serif text-3xl">Keep reading</h2>
+          <section aria-labelledby="further-reading">
+            <h2 id="further-reading" className="mb-6 font-serif text-3xl">More dinner ideas</h2>
             <Stories posts={related} />
           </section>
         )}

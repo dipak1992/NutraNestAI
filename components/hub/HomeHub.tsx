@@ -314,7 +314,7 @@ export function HomeHub({ userName }: Props) {
 
   // ── Skeleton ──────────────────────────────────────────────
 
-  const Skeleton = () => (
+  const skeleton = (
     <div className="rounded-3xl border border-border/60 bg-white p-6 h-40 animate-pulse" />
   )
 
@@ -597,7 +597,7 @@ export function HomeHub({ userName }: Props) {
               )}
 
               {/* Loading skeleton */}
-              {loading && <Skeleton />}
+              {loading && skeleton}
 
               {/* Single meal card (quick / surprise) */}
               {!loading && meal && activeTile !== 'pantry' && (

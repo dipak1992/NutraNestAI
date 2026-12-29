@@ -1,44 +1,45 @@
 'use client'
+import { StoreAction } from './StoreAction'
 import Link from 'next/link'
-import { MealEaseLogo } from '@/components/ui/MealEaseLogo'
-import { ArrowUpRight, Menu } from 'lucide-react'
+import { Brand } from './Brand'
+import { download } from '@/app/ios-link'
+import { Menu } from 'lucide-react'
 
 const links = [
   ['How it works', '/#how-it-works'],
-  ['Family demo', '/#household'],
-  ['Why MealEase', '/#why'],
-  ['Savings', '/#savings'],
+  ['Family plates', '/#household'],
   ['Plans', '/#plans'],
-  ['Our story', '/#story'],
   ['Blog', '/blog'],
 ]
 export function Nav() {
   return (
     <nav
       aria-label="Main"
-      className="relative z-20 border-b border-emerald-950/10 bg-[#faf9f3] text-[#123f33]"
+      data-download={download ? 'live' : undefined}
+      className="site-nav relative z-20 border-b border-emerald-950/10 bg-[#faf9f3] text-[#123f33]"
     >
       <a href="#main-content" className="sr-only focus:not-sr-only focus:inline-block focus:p-4">
         Skip to content
       </a>
-      <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-2 px-4 py-4 md:px-9">
+      <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-2 px-4 py-3 md:px-9">
         <Link href="/" className="inline-flex">
-          <MealEaseLogo size="md" />
+          <Brand />
         </Link>
         <div className="hidden items-center gap-4 text-sm font-semibold lg:flex xl:gap-6">
           {links.map(([label, href]) => (
-            <Link className="py-3 hover:underline" key={href} href={href}>
+            <a className="py-3 hover:underline" key={href} href={href}>
               {label}
-            </Link>
+            </a>
           ))}
         </div>
-        <div className="flex items-center gap-3">
-          <Link
-            href="/#try"
-            className="inline-flex min-h-11 items-center gap-1 rounded-full bg-[#114f3c] px-3 text-xs font-semibold text-white hover:bg-emerald-900 sm:px-5 sm:text-sm"
-          >
-            See demo <ArrowUpRight size={16} />
-          </Link>
+        <div className="flex items-center gap-2">
+          {download ? (
+            <StoreAction placement="header" />
+          ) : (
+            <Link prefetch={false} className="nav-help" href="/contact">
+              Support
+            </Link>
+          )}
           <details
             onKeyDown={(event) => {
               if (event.key === 'Escape') {
@@ -48,9 +49,12 @@ export function Nav() {
             }}
             name="menu"
             className="group lg:hidden"
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.open = false
+            }}
           >
             <summary
-              className="flex min-h-11 cursor-pointer list-none items-center [&::-webkit-details-marker]:hidden"
+              className="flex min-h-11 w-11 justify-center cursor-pointer list-none items-center [&::-webkit-details-marker]:hidden"
               aria-label="Navigation menu"
             >
               <Menu />

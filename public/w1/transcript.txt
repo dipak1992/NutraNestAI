@@ -1,0 +1,19 @@
+MealEase in 18 seconds
+A tour of the app’s demo screens
+
+Soft instrumental music plays throughout. There is no speech.
+
+0:00  Start with what you have.
+My Kitchen lists cucumber, spinach and tomatoes.
+
+0:03  Penne in 23 minutes.
+Today suggests tomato and spinach penne for two. A generated serving suggestion shows a bowl of pasta.
+
+0:07  One dinner, two portions.
+On Family plates, one diner gets a full serving and the other gets three quarters. A quarter serving is left to share.
+
+0:11  Check what you need.
+In a sample weekly plan, the three-night option is selected. The grocery summary lists four whole wheat pitas and two lemons.
+
+0:15  Save a little for later.
+Two servings of penne are complete. Kitchen is updated and MealEase offers to manage leftovers. The music fades.

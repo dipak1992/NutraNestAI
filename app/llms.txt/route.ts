@@ -1,5 +1,7 @@
 import { absoluteUrl } from '@/lib/seo'
 
+export const dynamic = 'force-static'
+
 export function GET() {
   const pages = [
     ['MealEase for iPhone', '/'],
@@ -10,10 +12,12 @@ export function GET() {
     ['Leftover vegetable ideas', '/dinner-ideas/leftover-vegetables'],
     ['Support', '/contact'],
     ['Privacy', '/privacy'],
+    ['Terms', '/terms'],
+    ['Privacy choices', '/cookie-policy'],
     ['Account deletion', '/account-deletion'],
   ]
   const lines = [
-    '# MealEase',
+    '# MealEase AI',
     '',
     '> MealEase is an iPhone meal planner for families. The website provides examples and cooking guides. Meal planning and grocery lists are in the app.',
     '',

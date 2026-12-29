@@ -1,292 +1,100 @@
-import { marketingDestination } from '@/lib/site-routes'
-import { updateSession, requiresAccount } from '@/lib/supabase/middleware'
 import { NextResponse, type NextRequest } from 'next/server'
-import { isSuspiciousPath, isTrustedOrigin, logSecurityEvent, requestIp } from '@/lib/security'
-import { rateLimit } from '@/lib/rate-limit'
+import { download } from './app/ios-link'
+import { marketingDestination } from '@/lib/site-routes'
+import { getGrowthPage } from '@/lib/growth/content'
 
-const AI_ENDPOINTS = [
-  '/api/analyze-image',
-  '/api/generate-plan',
-  '/api/regenerate-meal',
-  '/api/smart-meal',
-  '/api/weekly-plan',
-  '/api/plan/autopilot',
-  '/api/dashboard/tonight/regenerate',
-  '/api/scan/',
-  '/api/pantry/vision',
-  '/api/pantry/vision-v2',
-]
+const publicPage =
+  /^\/(?:blog(?:\/(?:category\/)?[a-z0-9-]+)?|dinner-ideas\/[a-z0-9-]+|iphone|privacy|terms|cookie-policy|contact|account-deletion|robots\.txt|sitemap\.xml|llms\.txt|manifest\.webmanifest|(?:opengraph|twitter)-image|(?:apple-)?icon\.png|sw\.js|icons\/[\w-]+\.png|press\/mealease\.png|tour\/founders\.webp|w[12]\/[\w.-]+)?$/
 
-const PAYMENT_ENDPOINTS = [
-  '/api/stripe/',
-  '/api/webhook/stripe',
-  '/api/paywall/start-trial',
-]
-
-const AUTH_ENDPOINTS = [
-  '/api/auth/',
-  '/auth/callback',
-]
-
-const PUBLIC_READ_ENDPOINTS = [
-  '/api/recipes/',
-  '/api/content/',
-]
-
-function buildCsp({ upgradeInsecureRequests = true }: { upgradeInsecureRequests?: boolean } = {}) {
-  return [
-    `default-src 'self'`,
-    `base-uri 'self'`,
-    `form-action 'self'`,
-    `object-src 'none'`,
-    // 'unsafe-inline' is required by Next.js 15 for its own injected scripts.
-    // 'unsafe-eval' has been removed — it is not required and enables code injection attacks.
-    `script-src 'self' 'unsafe-inline' https://*.posthog.com https://*.sentry.io`,
-    `style-src 'self' 'unsafe-inline'`,
-    `img-src 'self' data: blob: https:`,
-    `font-src 'self' data:`,
-    `connect-src 'self' https://*.supabase.co https://*.posthog.com https://*.sentry.io https://api.resend.com https://api.openai.com https://api.anthropic.com`,
-    `frame-ancestors 'none'`,
-    upgradeInsecureRequests ? `upgrade-insecure-requests` : null,
-  ].filter(Boolean).join('; ')
-}
-
-function isLocalHost(request: NextRequest) {
-  const hostname = request.nextUrl.hostname
-  const host = request.headers.get('host') ?? ''
-  return (
-    hostname === 'localhost' ||
-    hostname === '127.0.0.1' ||
-    hostname === '::1' ||
-    host.startsWith('localhost:') ||
-    host.startsWith('127.0.0.1:')
-  )
-}
-
-function shouldForceHttps(request: NextRequest) {
-  if (process.env.NODE_ENV !== 'production' || isLocalHost(request)) {
-    return false
-  }
-
-  const forwardedProto = request.headers.get('x-forwarded-proto')
-  return request.nextUrl.protocol === 'http:' || forwardedProto === 'http'
-}
-
-export async function proxy(request: NextRequest) {
-  const requestId = request.headers.get('x-request-id') ?? crypto.randomUUID()
-  const pathname = request.nextUrl.pathname
+// Historical handlers remain in source for recovery and unit testing. No session
+// lookup, cookies, cron, or application write is needed by the public website.
+export function proxy(request: NextRequest) {
+  const { pathname: path, hostname } = request.nextUrl
+  const local = ['localhost', '127.0.0.1', '[::1]'].includes(hostname)
+  const read = request.method === 'GET' || request.method === 'HEAD'
+  const redirect = marketingDestination(path)
   const origin = request.headers.get('origin')
-  const isApi = pathname.startsWith('/api/')
-  const method = request.method.toUpperCase()
-
-  if (shouldForceHttps(request)) {
-    const url = request.nextUrl.clone()
-    url.protocol = 'https:'
-    logSecurityEvent('http_redirect', {
-      requestId,
-      path: pathname,
-      ip: requestIp(request.headers),
-    }, 'info')
-    return NextResponse.redirect(url, 308)
-  }
-
-  const destination = marketingDestination(pathname)
-  if ((method === 'GET' || method === 'HEAD') && destination) {
-    const response = NextResponse.redirect(new URL(destination, request.url), 307)
-    setCommonHeaders(response, requestId, request)
-    return response
-  }
-
-  if (isSuspiciousPath(pathname)) {
-    logSecurityEvent('suspicious_path', {
-      requestId,
-      path: pathname,
-      method,
-      ip: requestIp(request.headers),
-      userAgent: request.headers.get('user-agent') ?? 'unknown',
+  let response: NextResponse
+  if (
+    !local &&
+    process.env.NODE_ENV === 'production' &&
+    (request.nextUrl.protocol === 'http:' || request.headers.get('x-forwarded-proto') === 'http')
+  ) {
+    response = NextResponse.redirect(
+      new URL('https://www.mealeaseai.com' + path + request.nextUrl.search),
+      308,
+    )
+  } else if (
+    !read &&
+    origin &&
+    origin !== request.nextUrl.origin &&
+    origin !== 'https://www.mealeaseai.com'
+  ) {
+    response = new NextResponse(null, { status: 403 })
+  } else if (
+    path === '/ingest/capture/' &&
+    request.method === 'POST' &&
+    process.env.NEXT_PUBLIC_PRIVATE_PREVIEW !== '1' &&
+    process.env.NEXT_PUBLIC_WEBSITE_ANALYTICS === 'enabled' &&
+    process.env.NEXT_PUBLIC_POSTHOG_KEY
+  ) {
+    response = NextResponse.next()
+  } else if (
+    !read ||
+    /^\/(?:api|auth|admin|settings|reset-password|forgot-password|verify-email|invite|share|r)(?:\/|$)/.test(
+      path,
+    )
+  ) {
+    response = new NextResponse('Website account services have closed. For help visit /contact.', {
+      status: 410,
     })
-  }
-
-  if (isApi && origin && !isTrustedOrigin(origin)) {
-    logSecurityEvent('blocked_origin', {
-      requestId,
-      path: pathname,
-      method,
-      origin,
-      ip: requestIp(request.headers),
-    })
-    return new NextResponse(null, { status: 403, headers: { 'x-request-id': requestId } })
-  }
-
-  if (isApi && method === 'OPTIONS') {
-    const response = new NextResponse(null, { status: 204 })
-    setCommonHeaders(response, requestId, request)
-    setCorsHeaders(response, origin)
-    return response
-  }
-
-  if (isApi) {
-    const abuseResponse = await enforceAbuseLimits(request, requestId)
-    if (abuseResponse) return abuseResponse
-  }
-
-  if ((requiresAccount(pathname) || pathname === '/upgrade') && (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)) {
-    console.error('[account] Supabase configuration unavailable', {pathname,requestId})
-    const response=new NextResponse(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Account unavailable · MealEase</title></head><body style="margin:0;background:#faf8f1;color:#153f33;font:18px/1.6 system-ui"><main style="max-width:32rem;margin:10vh auto;padding:2rem"><strong>MealEase</strong><h1>Account services are unavailable</h1><p>We can’t load your saved information right now. Please try again later.</p><a style="color:inherit" href="/start">Find dinner as a guest</a></main></body></html>`,{
-      status:503,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Retry-After':'60'}
-    })
-    setCommonHeaders(response,requestId,request)
-    return response
-  }
-
-  try {
-    const marketing = /^\/(?:blog(?:\/.*)?|dinner-ideas\/.*|tour\/.*|journal\/.*|iphone|privacy|terms|cookie-policy|contact|account-deletion|support|robots\.txt|sitemap\.xml)?$/.test(pathname)
-    const response = marketing ? NextResponse.next() : await updateSession(request)
-    setCommonHeaders(response, requestId, request)
-    if (isApi) setCorsHeaders(response, origin)
-    return response
-  } catch {
-    // Supabase unavailable (e.g. missing env vars) — pass through
-    const response = NextResponse.next()
-    setCommonHeaders(response, requestId, request)
-    if (isApi) setCorsHeaders(response, origin)
-    return response
-  }
-}
-
-async function enforceAbuseLimits(request: NextRequest, requestId: string): Promise<NextResponse | null> {
-  const pathname = request.nextUrl.pathname
-  const ip = requestIp(request.headers)
-  const method = request.method.toUpperCase()
-  const userAgent = request.headers.get('user-agent') ?? ''
-
-  const automationUserAgent = isAutomationUserAgent(userAgent)
-  if (automationUserAgent) {
-    logSecurityEvent('automation_user_agent', {
-      requestId,
-      path: pathname,
-      method,
-      ip,
-      userAgent: userAgent || 'missing',
-    }, 'info')
-  }
-
-  const sensitiveEndpoint =
-    matchesEndpoint(pathname, AI_ENDPOINTS) ||
-    matchesEndpoint(pathname, PAYMENT_ENDPOINTS) ||
-    matchesEndpoint(pathname, AUTH_ENDPOINTS)
-
-  if (sensitiveEndpoint && automationUserAgent) {
-    logSecurityEvent('blocked_automation_user_agent', {
-      requestId,
-      path: pathname,
-      method,
-      ip,
-      userAgent: userAgent || 'missing',
-    })
-    return NextResponse.json(
-      { success: false, error: 'Forbidden' },
-      { status: 403, headers: { 'x-request-id': requestId } },
+  } else if (!download && /^\/w1\/(?:iphone\.png|app-store\.svg)$/i.test(path)) {
+    response = new NextResponse(null, { status: 404 })
+  } else if (redirect) {
+    response = NextResponse.redirect(new URL(redirect, request.url), 307)
+  } else if (path.startsWith('/press/') && path.endsWith('.svg')) {
+    response = NextResponse.redirect(new URL('/press/mealease.png', request.url), 307)
+  } else if (path === '/favicon.ico') {
+    response = NextResponse.redirect(new URL('/icons/favicon-48.png', request.url), 307)
+  } else if (publicPage.test(path) || getGrowthPage(path.slice(1))) {
+    response = NextResponse.next()
+  } else {
+    // End unknown requests here. Rewriting to a non-existent dynamic slug
+    // can leave asset requests hanging rather than completing the response.
+    response = new NextResponse(
+      `<!doctype html><html lang="en"><head>
+      <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="robots" content="noindex"><title>Page not found | MealEase AI</title>
+      <link rel="icon" href="/icons/favicon-48.png">
+      <style>body{margin:0;background:#fcfbf6;color:#103b30;font:18px/1.6 system-ui}
+      main{max-width:32rem;margin:12vh auto;padding:24px}h1{font:500 clamp(36px,6vw,56px)/1.1 Georgia,serif}
+      img{border-radius:15px}a{display:inline-block;color:#075740;padding:12px 14px 12px 0}
+      a:focus-visible{outline:3px solid #9a4114}</style></head>
+      <body><main><img src="/icons/icon-192.png" width="62" height="62" alt="MealEase AI">
+      <h1>Page not found</h1><p>This link may be out of date. Start with a dinner idea or get help with your account.</p>
+      <nav aria-label="Next steps"><a href="/">Go home</a><a href="/blog">Dinner ideas</a><a href="/contact">Contact support</a></nav>
+      </main></body></html>`,
+      { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8' } },
     )
   }
-
-  const limits = [
-    { name: 'api-global-minute', limit: 120, windowMs: 60_000 },
-    { name: 'api-global-hour', limit: 1_500, windowMs: 60 * 60_000 },
-  ]
-
-  if (matchesEndpoint(pathname, AUTH_ENDPOINTS)) {
-    limits.push(
-      { name: 'auth-minute', limit: 15, windowMs: 60_000 },
-      { name: 'auth-hour', limit: 80, windowMs: 60 * 60_000 },
-    )
-  }
-
-  if (matchesEndpoint(pathname, PAYMENT_ENDPOINTS)) {
-    limits.push(
-      { name: 'payment-minute', limit: 10, windowMs: 60_000 },
-      { name: 'payment-hour', limit: 60, windowMs: 60 * 60_000 },
-    )
-  }
-
-  if (matchesEndpoint(pathname, AI_ENDPOINTS)) {
-    limits.push(
-      { name: 'ai-minute', limit: 5, windowMs: 60_000 },
-      { name: 'ai-hour', limit: 40, windowMs: 60 * 60_000 },
-    )
-  }
-
-  if (matchesEndpoint(pathname, PUBLIC_READ_ENDPOINTS)) {
-    limits.push(
-      { name: 'public-read-minute', limit: 60, windowMs: 60_000 },
-      { name: 'public-read-hour', limit: 600, windowMs: 60 * 60_000 },
-    )
-  }
-
-  for (const limit of limits) {
-    const result = await rateLimit({
-      key: `${limit.name}:${ip}`,
-      limit: limit.limit,
-      windowMs: limit.windowMs,
-    })
-
-    if (!result.success) {
-      logSecurityEvent('rate_limited', {
-        requestId,
-        bucket: limit.name,
-        path: pathname,
-        method,
-        ip,
-        reset: result.reset,
-      })
-
-      return NextResponse.json(
-        { success: false, error: 'Too many requests. Please slow down.' },
-        {
-          status: 429,
-          headers: {
-            'Retry-After': '60',
-            'X-RateLimit-Reset': String(Math.ceil(result.reset / 1000)),
-            'x-request-id': requestId,
-          },
-        },
-      )
-    }
-  }
-
-  return null
-}
-
-function matchesEndpoint(pathname: string, prefixes: string[]) {
-  return prefixes.some((prefix) => pathname === prefix || pathname.startsWith(prefix))
-}
-
-function isAutomationUserAgent(userAgent: string) {
-  return !userAgent || /\b(curl|wget|python-requests|httpclient|scrapy|aiohttp|libwww-perl)\b/i.test(userAgent)
-}
-
-function setCommonHeaders(response: NextResponse, requestId: string, request?: NextRequest) {
+  if (response.status >= 400) response.headers.set('Cache-Control', 'no-store')
   response.headers.set(
     'Content-Security-Policy',
-    buildCsp({ upgradeInsecureRequests: request ? !isLocalHost(request) : true })
+    [
+      "default-src 'self'",
+      "base-uri 'self'",
+      "form-action 'self'",
+      "object-src 'none'",
+      "script-src 'self' 'unsafe-inline'" +
+        (process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''),
+      "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' data: blob:",
+      "font-src 'self'",
+      "connect-src 'self'",
+      "frame-ancestors 'none'",
+      ...(local ? [] : ['upgrade-insecure-requests']),
+    ].join('; '),
   )
-  response.headers.set('x-request-id', requestId)
+  return response
 }
-
-function setCorsHeaders(response: NextResponse, origin: string | null) {
-  if (origin && isTrustedOrigin(origin)) {
-    response.headers.set('Access-Control-Allow-Origin', origin)
-    response.headers.set('Access-Control-Allow-Credentials', 'true')
-  }
-  response.headers.set('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS')
-  response.headers.set('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With, X-Request-ID')
-  response.headers.set('Access-Control-Max-Age', '600')
-  response.headers.append('Vary', 'Origin')
-}
-
-export const config = {
-  matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
-  ],
-}
-
+export const config = { matcher: ['/((?!_next/static/|_next/image$|_next/webpack-hmr).*)'] }

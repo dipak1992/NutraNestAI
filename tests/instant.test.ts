@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { parseEntry, parseItem, sameFood } from '@/lib/instant/ingredients'
 import { recommend, type Options } from '@/lib/instant/recommend'
 import { generateSmartMeal, NoMatchingMeal } from '@/lib/engine/engine'
-import { POST } from '@/app/api/start-plan/route'
+import { POST } from '@/legacy-web/api/start-plan/route'
 import { NextRequest } from 'next/server'
 const sample = ['eggs', 'spinach', 'cheddar cheese', 'rice', 'chicken breast', 'bell pepper']
 const opts: Options = {

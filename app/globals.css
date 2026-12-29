@@ -1,6 +1,21 @@
-@import "tailwindcss";
+@import "tailwindcss" source(none);
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+
+/* Exclude retired account screens, audit documents and QA artifacts. */
+@source "./";
+@source "../content/blog";
+@source "../lib/blog";
+@source "../components/landing";
+@source "../components/blog";
+@source "../components/legal";
+@source "../components/contact";
+@source "../components/growth";
+@source "../components/seo";
+@source "../components/features";
+@source "../components/motion";
+@source "../components/pricing";
+@source "../components/ui";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -229,12 +244,12 @@
     max-width: calc(100vw - 2.5rem) !important;
   }
 
-  h1 {
+  h1:not(.lead h1) {
     font-size: clamp(2.1rem, 8.8vw, 2.55rem) !important;
     line-height: 1.06 !important;
   }
 
-  h2 {
+  h2:not(.me-home h2) {
     font-size: clamp(1.85rem, 7.8vw, 2.25rem) !important;
     line-height: 1.08 !important;
   }
@@ -463,4 +478,52 @@
   outline: 3px solid #064e3b;
   outline-offset: 3px;
   box-shadow: 0 0 0 6px white;
+}
+
+/* Shared website chrome */
+.site-nav {background:#fcfbf6;color:#103b30}
+.brand-mark {white-space:nowrap;letter-spacing:-.045em; font-size:21px}
+.demo-link,.store-link {display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px}
+.demo-link {padding:14px 22px;border-radius:999px;color:white;background:#075740;font-size:15px;font-weight:650;line-height:1.35;text-align:center}
+.demo-link:hover {background:#103b30}
+.site-nav .demo-link {min-height:44px;padding:10px 18px;font-size:14px}
+.store-link {padding:12px}
+.site-nav .store-link {padding:10px}
+.site-nav .store-link img {width:121px;height:auto}
+footer .demo-link,.closing .demo-link {background:#ffdc98;color:#103b30}
+footer .demo-link:hover,.closing .demo-link:hover {background:#ffeac1}
+html:has(.site-nav),body:has(.site-nav) {overflow-x:clip;background:#fcfbf6}
+@media(min-height:520px){
+ .site-nav {position:sticky;top:0;z-index:30}
+ html:has(.site-nav) {scroll-padding-top:82px}
+}
+@media(max-width:440px) {
+ .site-nav>div {padding-inline:12px 6px;gap:4px}
+ .site-nav>div>div:last-child {gap:2px}
+ .site-nav .demo-link {font-size:13px;padding:9px 12px}
+ .site-nav .demo-link svg {display:none}
+ .site-nav .brand-mark {font-size:17px;gap:6px}
+ .brand-mark img {width:33px}
+ .site-nav[data-download] .brand-mark {font-size:0;gap:0}
+}
+.site-nav details:not([open])>div{display:none}
+.site-nav details>div {max-height:75dvh;overflow-y:auto}
+.site-nav details>div a{font-size:16px}
+.nav-help{display:flex;align-items:center;min-height:44px;padding:8px 19px;border:1px solid #94b0a3;border-radius:28px;font-size:14px;font-weight:600}
+.nav-help:hover{background:#e8f1e5}
+footer:has(.brand-mark){background:#092f26;color:#fff;color-scheme:light}
+.reading{font-size:1.125rem;line-height:1.72}
+.reading p,.reading li{line-height:1.72}
+.reading a{text-underline-offset:4px}
+.reading h2,.reading h3{scroll-margin-top:90px}
+@media(max-width:767px){
+ .nav-help{font-size:13px;padding-inline:13px}
+ .reading p,.reading li{font-size:1.0625rem}
+ .reading header>p{font-size:.875rem}
+ .site-nav{padding-top:env(safe-area-inset-top)}
+ .site-nav[data-download]{position:static}
+ .site-nav[data-download] .store-link{position:fixed;z-index:32;bottom:0;inset-inline:0;background:#fcfbf6;border-top:1px solid #bfd5ca;padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+ body:has(.site-nav[data-download]){padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+ html:has(.site-nav[data-download]){scroll-padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+ .site-nav[data-download] .brand-mark{font-size:17px;gap:6px}
 }

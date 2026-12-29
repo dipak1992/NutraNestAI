@@ -25,30 +25,28 @@ test('HTTP public pages deny framing and MIME sniffing', async ({ request }) => 
   }
 })
 
-test('HTTP retired billing endpoints reject purchases and cross-origin calls', async ({ request }) => {
+test('HTTP retired billing endpoints reject purchases and cross-origin calls', async ({
+  request,
+}) => {
   for (const path of ['/api/stripe/checkout', '/api/paywall/start-trial']) {
     const closed = await request.post(path)
-    // next start fails closed before dispatch in CI without Redis.
-    // scripts/check-marketing.cjs also checks both handlers directly.
-    if (process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN) {
-      expect(closed.status()).toBe(410)
-      expect(closed.headers()['cache-control']).toContain('no-store')
-    } else {
-      expect(closed.status()).toBe(429)
-      expect(closed.headers()['retry-after']).toBe('60')
-    }
+    expect(closed.status()).toBe(410)
+    expect(closed.headers()['cache-control']).toContain('no-store')
     const blocked = await request.post(path, { headers: { Origin: 'https://example.org' } })
     expect(blocked.status()).toBe(403)
   }
 })
 
-test('HTTP tour supports seeking, captions and audio fallback', async ({ request }) => {
-  for (const path of ['/tour/quick.mp4', '/tour/tonight.mp4', '/tour/voice.m4a']) {
+test('HTTP tour supports seeking, captions and a timed transcript', async ({ request }) => {
+  for (const path of ['/w1/tour.mp4']) {
     const response = await request.get(path, { headers: { Range: 'bytes=0-1023' } })
     expect(response.status()).toBe(206)
     expect((await response.body()).length).toBe(1024)
   }
-  expect(await (await request.get('/tour/guide.vtt')).text()).toMatch(/^WEBVTT/)
+  expect(await (await request.get('/w1/tour.vtt')).text()).toMatch(/^WEBVTT/)
+  expect(await (await request.get('/w1/transcript.txt')).text()).toContain('0:15')
+  for (const old of ['/tour/quick.mp4', '/tour/tonight.mp4', '/tour/voice.m4a'])
+    expect((await request.get(old)).status()).toBe(404)
 })
 
 test('keyboard skip link and reduced motion', async ({ page }) => {

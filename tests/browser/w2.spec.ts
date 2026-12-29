@@ -23,7 +23,9 @@ test('keyboard tabs, hash links and enlarged views restore focus', async ({ page
   await expect(selected).toHaveText('Week')
   await page.locator('#household a').click()
   await expect(selected).toHaveText('Plates')
+  await expect(page).toHaveURL(/#portions$/)
   await page.locator('.device').press('Enter')
+  await expect(page.getByRole('button', { name: 'Close enlarged screen' })).toBeFocused()
   await page.keyboard.press('ArrowRight')
   await expect(page.getByRole('dialog').locator('img')).toHaveJSProperty(
     'src',

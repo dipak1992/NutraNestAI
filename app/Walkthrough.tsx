@@ -161,7 +161,10 @@ export function Walkthrough() {
         (!link || link.pathname !== '/' || link.origin !== location.origin)
       )
         return
-      const id = (link?.hash ?? location.hash).slice(1)
+      // A changed fragment fires hashchange after the click. Handling both can
+      // rewind a slide the visitor has already advanced with the keyboard.
+      if (link && (link.hash !== location.hash || event?.defaultPrevented)) return
+      const id = location.hash.slice(1)
       const n = chapters.findIndex((c) => c.id === id)
       if (n >= 0 || ['features', 'how-it-works'].includes(id)) set(first(Math.max(n, 0)))
     }

@@ -1,5 +1,9 @@
 import type { Metadata } from 'next'
 
+// Search and share URLs should never depend on a Vercel deployment hostname.
+// Keep getSiteUrl() environment-aware for auth callbacks and billing returns.
+export const CANONICAL_ORIGIN = 'https://www.mealeaseai.com'
+
 const LOCAL_SITE_URL = 'http://localhost:3000'
 
 export function getSiteUrl() {
@@ -19,7 +23,7 @@ export function getSiteUrl() {
 }
 
 export function absoluteUrl(path = '/') {
-  return new URL(path, getSiteUrl()).toString()
+  return new URL(path, CANONICAL_ORIGIN).toString()
 }
 
 type MetadataInput = {
@@ -36,7 +40,7 @@ export function buildMetadata({
   description,
   path,
   keywords,
-  image = '/tour/lemon-chicken.webp',
+  image = '/opengraph-image',
   type = 'website',
 }: MetadataInput): Metadata {
   return {
@@ -44,7 +48,7 @@ export function buildMetadata({
     description,
     keywords,
     alternates: {
-      canonical: path,
+      canonical: absoluteUrl(path),
     },
     openGraph: {
       images: [absoluteUrl(image)],

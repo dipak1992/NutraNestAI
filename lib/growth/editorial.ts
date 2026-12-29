@@ -49,18 +49,20 @@ const notes: Record<string, GuideNote> = {
     image: '/tour/ingredients.webp',
     title: 'Test a planner on a real evening',
     steps: [
-      'Give a planner three ingredients, a time limit and one preference. Try eggs, spinach and garlic with fifteen minutes and one plain plate.',
-      'Check whether it tells you what is missing, how to divide the meal and what to do after cooking.',
-      'Repeat with a changed ingredient. A useful suggestion should change when the kitchen does.',
+      'You have eggs, spinach and garlic, fifteen minutes to cook, and one person who wants plain eggs. Here’s how to get two plates from one pan.',
+      'Start with the spinach and garlic. Set them aside, cook the eggs, then fold the greens into just one portion. The second plate stays plain.',
+      'Now change one detail. If you have only two eggs for two people, try egg toast instead. Check for bread before you put anything on the shopping list.',
+      'When you try a meal planner, look beyond the recipe. Can you see what’s missing, adjust a single plate and keep that preference for the next dinner?',
     ],
   },
   'meal-plan-for-family-of-4': {
     image: '/journal/corn-salsa.webp',
     title: 'Set out a taco bar for four',
     steps: [
-      'Choose tortillas, beans, corn and a topping everyone likes. Put the beans and corn in separate bowls so people can build their own plates.',
-      'Try taco bowls on Monday, egg tacos on Tuesday and a corn salad with toast on Wednesday.',
-      'Before buying more tortillas, count what is left and ask who would prefer a bowl.',
+      'Plan three dinners for four around beans, corn and tortillas. Start with tacos, turn the fillings into breakfast tacos the next evening, then finish with a corn salad.',
+      'On Monday, set out one pan of warm beans and corn. Make two tacos with salsa, one mild taco with cheese and a bowl with the toppings on the side.',
+      'On Tuesday, scramble eggs for four and offer the same toppings. If everyone wants a tortilla tonight, you’ll need seven tortillas across both nights, plus any extras.',
+      'On Wednesday, toss corn and beans with lime and serve with toast. Before you shop, count the tortillas. If you have five, you need two more for the plan or you can serve two more bowls.',
     ],
   },
   'cheap-meal-plan-under-100': {
@@ -446,7 +448,7 @@ const notes: Record<string, GuideNote> = {
     title: 'Try the same dinner in both tools',
     steps: [
       'Ask for chicken and rice for two, sauce on the side for one, with an extra serving of rice for lunch. A chat is useful for exploring variations.',
-      'In the MealEase example, change the sauce preference and save the rice. Then see how Tuesday’s lunch and Wednesday’s tacos change.',
+      'In MealEase, review the dinner and its ingredients. Try swapping a meal in your plan. Which ingredients do you still need?',
       'If you only need occasional ideas, a recipe chat may be enough. For repeated decisions, compare the effort of keeping ingredients, servings and feedback together.',
     ],
   },

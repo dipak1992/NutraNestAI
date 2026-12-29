@@ -1,4 +1,4 @@
-// Public browser routes only. Do not intercept invitations, shared links or auth callbacks.
+// Browser redirects only. The website proxy retires historical services separately.
 const destinations: Record<string, string> = {
   pricing: '/#plans',
   upgrade: '/#plans',
@@ -26,9 +26,20 @@ const destinations: Record<string, string> = {
   'for-ai-assistants': '/',
   meals: '/#ideas',
   offline: '/',
-  link: '/', status: '/contact', recipes: '/#how-it-works',
+  link: '/',
+  status: '/contact',
+  recipes: '/#how-it-works',
 }
 export function marketingDestination(path: string) {
+  if (path.startsWith('/press/')) return null
+  if (path.startsWith('/tools/')) {
+    const tool = path.split('/')[2]
+    if (tool === 'macro-target-meal-planner') return '/#household'
+    if (['grocery-budget-calculator', 'dinner-cost-estimator'].includes(tool)) return '/#savings'
+    if (['pantry-recipe-finder', 'tonight-dinner-generator'].includes(tool)) return '/#kitchen'
+    if (tool === 'leftovers-converter') return '/leftover-recipe-ideas'
+    if (tool === 'family-meal-plan-generator') return '/#week'
+  }
   const root = path.split('/')[1]
   if (Object.hasOwn(destinations, root)) return destinations[root]
   if (

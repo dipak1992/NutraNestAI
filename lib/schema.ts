@@ -1,5 +1,5 @@
 import { faqs } from '@/config/faqs'
-import { absoluteUrl, getSiteUrl } from '@/lib/seo'
+import { absoluteUrl, CANONICAL_ORIGIN } from '@/lib/seo'
 
 export function buildBreadcrumbSchema(
   items: Array<{ name: string; path: string }>
@@ -19,11 +19,12 @@ export function buildBreadcrumbSchema(
 export const organizationSchema = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
-  name: 'MealEase',
-  url: getSiteUrl(),
-  logo: `${getSiteUrl()}/icons/logo-generated.png`,
+  name: 'MealEase AI',
+  legalName: 'DDS Supply LLC',
+  url: CANONICAL_ORIGIN,
+  logo: `${CANONICAL_ORIGIN}/icons/icon-512.png`,
   description:
-    'MealEase learns your household, plans dinner, builds the grocery list, and includes Copilot for meal planning help.',
+    'Family meal planning for iPhone.',
 }
 
 export const softwareAppSchema = {

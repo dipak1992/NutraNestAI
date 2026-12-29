@@ -1,15 +1,18 @@
 import path from 'node:path'
 import type { NextConfig } from 'next'
-import { withSentryConfig } from '@sentry/nextjs'
 import createMDX from '@next/mdx'
 
+const privatePreview =
+  process.env.VERCEL_ENV === 'preview' ||
+  (process.env.VERCEL_ENV !== 'production' && process.env.NEXT_PUBLIC_PRIVATE_PREVIEW === '1')
 const securityHeaders = [
+  ...(privatePreview ? [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] : []),
   { key: 'X-Frame-Options', value: 'DENY' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   {
     key: 'Permissions-Policy',
-    value: 'camera=(self), microphone=(), geolocation=(), interest-cohort=()',
+    value: 'camera=(), microphone=(), geolocation=(), interest-cohort=()',
   },
   {
     key: 'Strict-Transport-Security',
@@ -23,7 +26,7 @@ const securityHeaders = [
     key: 'Cross-Origin-Resource-Policy',
     value: 'same-origin',
   },
-  // CSP is handled by middleware.ts.
+  // CSP is handled by proxy.ts.
 ]
 
 const withMDX = createMDX({
@@ -34,6 +37,7 @@ const withMDX = createMDX({
 })
 
 const nextConfig: NextConfig = {
+  env: { NEXT_PUBLIC_PRIVATE_PREVIEW: privatePreview ? '1' : '0' },
   pageExtensions: ['js', 'jsx', 'ts', 'tsx', 'md', 'mdx'],
   // Disable source maps in production to prevent exposing application logic
   productionBrowserSourceMaps: false,
@@ -42,17 +46,20 @@ const nextConfig: NextConfig = {
     optimizePackageImports: ['lucide-react'],
   },
   images: {
+    unoptimized: true,
     formats: ['image/avif', 'image/webp'],
     qualities: [75, 100],
     minimumCacheTTL: 60 * 60 * 24 * 30,
     deviceSizes: [360, 414, 640, 768, 1024, 1280, 1440],
     imageSizes: [32, 44, 64, 96, 128, 256, 384, 512],
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'images.unsplash.com',
-      },
-    ],
+    remotePatterns: [],
+    localPatterns: [
+      '/icons/**',
+      '/w1/*.webp',
+      '/w2/**',
+      '/tour/founders.webp',
+      '/press/mealease.png',
+    ].map((pathname) => ({ pathname, search: '' })),
   },
   turbopack: {
     root: process.cwd(),
@@ -72,37 +79,14 @@ const nextConfig: NextConfig = {
       },
       {
         source: '/manifest.webmanifest',
-        headers: [
-          { key: 'Cache-Control', value: 'public, max-age=86400' },
-        ],
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=86400' }],
       },
     ]
   },
   async rewrites() {
-    return [
-      {
-        source: '/ingest/static/:path*',
-        destination: 'https://us-assets.i.posthog.com/static/:path*',
-      },
-      {
-        source: '/ingest/:path*',
-        destination: 'https://us.i.posthog.com/:path*',
-      },
-    ]
+    if (privatePreview || process.env.NEXT_PUBLIC_WEBSITE_ANALYTICS !== 'enabled') return []
+    return [{ source: '/ingest/capture/', destination: 'https://us.i.posthog.com/i/v0/e/' }]
   },
-  // Required to support PostHog trailing slash API requests
   skipTrailingSlashRedirect: true,
 }
-
-// Only wrap with Sentry when all required vars are present (skips source map upload otherwise)
-const configWithMDX = withMDX(nextConfig)
-
-export default process.env.SENTRY_AUTH_TOKEN && process.env.SENTRY_ORG && process.env.SENTRY_PROJECT
-  ? withSentryConfig(configWithMDX, {
-      org: process.env.SENTRY_ORG,
-      project: process.env.SENTRY_PROJECT,
-      silent: !process.env.CI,
-      authToken: process.env.SENTRY_AUTH_TOKEN,
-    })
-  : configWithMDX
-
+export default withMDX(nextConfig)

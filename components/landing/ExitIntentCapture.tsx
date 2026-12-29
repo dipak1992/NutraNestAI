@@ -30,8 +30,6 @@ export function ExitIntentCapture() {
     const wasDismissed = localStorage.getItem(STORAGE_KEY_DISMISSED) === 'true'
     const wasCaptured = localStorage.getItem(STORAGE_KEY_CAPTURED) === 'true'
     if (wasDismissed || wasCaptured) {
-      setDismissed(wasDismissed)
-      setCaptured(wasCaptured)
       return
     }
 

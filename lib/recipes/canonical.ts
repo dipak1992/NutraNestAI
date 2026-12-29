@@ -1,4 +1,4 @@
-import type { LoadedRecipe } from '@/app/recipes/[id]/loader'
+import type { LoadedRecipe } from '@/legacy-web/recipes/[id]/loader'
 import type { SmartMealResult } from '@/lib/engine/types'
 import { detectAllergens, buildSafetyNotes } from '@/lib/safety/allergen-detector'
 import { findRelevantCulinaryRules } from '@/lib/safety/culinary-rules'

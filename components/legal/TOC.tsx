@@ -38,11 +38,12 @@ export function TOC({ sections }: Props) {
           <li key={s.id}>
             <a
               href={`#${s.id}`}
+              aria-current={active === s.id ? 'location' : undefined}
               className={cn(
-                'block text-sm py-1 px-2 rounded-md transition-colors',
+                'flex min-h-11 items-center rounded-lg px-3 py-1 text-sm',
                 active === s.id
-                  ? 'text-emerald-900 dark:text-emerald-200 bg-[#D97757]/8 font-medium'
-                  : 'text-neutral-700 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-neutral-100'
+                  ? 'bg-[#e8efdf] font-semibold text-[#123f33]'
+                  : 'text-[#35554a] hover:underline'
               )}
             >
               {s.title}

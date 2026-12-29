@@ -14,25 +14,26 @@ type Props = {
   intro: string
   updatedAt: string
   sections: Section[]
+  contactId: string
 }
 
-export function LegalShell({ title, intro, updatedAt, sections }: Props) {
+export function LegalShell({ title, intro, updatedAt, sections, contactId }: Props) {
   const tocItems = sections.map(({ id, title: t }) => ({ id, title: t }))
 
   return (
     <>
       {/* Hero */}
-      <div className="bg-neutral-50 dark:bg-neutral-900 border-b border-neutral-200 dark:border-neutral-800 py-14">
+      <div className="border-b border-[#123f33]/10 bg-[#f9f7ee] py-12 sm:py-16">
         <Container>
           <div className="max-w-2xl">
-            <h1 className="font-serif text-4xl font-bold text-neutral-900 dark:text-neutral-50 mb-4">
+            <h1 className="mb-4 font-serif text-4xl font-semibold tracking-tight text-[#123f33] sm:text-5xl">
               {title}
             </h1>
-            <p className="text-neutral-600 dark:text-neutral-400 leading-relaxed mb-3">
+            <p className="mb-3 text-lg leading-relaxed text-[#35554a]">
               {intro}
             </p>
-            <p className="text-xs text-neutral-700 dark:text-neutral-300">
-              Last updated: {formatDate(updatedAt)}
+            <p className="text-sm text-[#35554a]">
+              Last updated <time dateTime={updatedAt}>{formatDate(updatedAt)}</time>
             </p>
           </div>
         </Container>
@@ -43,38 +44,38 @@ export function LegalShell({ title, intro, updatedAt, sections }: Props) {
         <div className="lg:grid lg:grid-cols-[220px_1fr] lg:gap-12 xl:gap-16 py-12 lg:py-16">
           {/* Sticky TOC — desktop only */}
           <aside className="hidden lg:block">
-            <div className="sticky top-24">
+            <div className="sticky top-24 max-h-[calc(100dvh-7rem)] overflow-y-auto">
               <TOC sections={tocItems} />
             </div>
           </aside>
 
           {/* Sections */}
-          <div className="min-w-0 space-y-10">
+          <div className="min-w-0 max-w-[72ch] space-y-10 text-[#123f33] [overflow-wrap:anywhere] [&_a]:underline [&_a]:underline-offset-4">
             {sections.map((section) => (
               <section
                 key={section.id}
                 id={section.id}
                 className="scroll-mt-28"
               >
-                <h2 className="font-serif text-xl font-bold text-neutral-900 dark:text-neutral-50 mb-4">
+                <h2 className="mb-3 font-serif text-2xl font-semibold">
                   {section.title}
                 </h2>
-                <div className="space-y-3 text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed">
+                <div className="space-y-3 text-base leading-7 text-[#28483c]">
                   {section.content}
                 </div>
               </section>
             ))}
 
             {/* Footer CTA */}
-            <div className="pt-6 border-t border-neutral-200 dark:border-neutral-800 text-sm text-neutral-700 dark:text-neutral-300">
+            <div id={contactId} className="scroll-mt-28 border-t border-[#123f33]/20 pt-6 text-base">
               Questions?{' '}
-              <Link href="/contact" className="text-emerald-900 dark:text-emerald-200 hover:underline">
+              <Link href="/contact" className="font-medium">
                 Get in touch
               </Link>{' '}
               or email{' '}
               <a
                 href="mailto:hello@mealeaseai.com"
-                className="text-emerald-900 dark:text-emerald-200 hover:underline"
+                className="font-medium"
               >
                 hello@mealeaseai.com
               </a>

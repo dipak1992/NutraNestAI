@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import { Clock, Users, DollarSign, ChefHat, ShieldCheck } from 'lucide-react'
-import type { LoadedRecipe } from '@/app/recipes/[id]/loader'
+import type { LoadedRecipe } from '@/legacy-web/recipes/[id]/loader'
 
 type Props = {
   recipe: LoadedRecipe

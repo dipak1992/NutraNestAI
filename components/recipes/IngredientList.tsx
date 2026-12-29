@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { ShoppingCart, Minus, Plus } from 'lucide-react'
-import type { LoadedRecipe } from '@/app/recipes/[id]/loader'
+import type { LoadedRecipe } from '@/legacy-web/recipes/[id]/loader'
 
 type Ingredient = LoadedRecipe['ingredients'][number]
 

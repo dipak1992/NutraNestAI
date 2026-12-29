@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next'
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'MealEase – Make family meals easy',
+    name: 'MealEase AI – Family meal planning for iPhone',
     short_name: 'MealEase',
     id: '/',
     description:
@@ -11,11 +11,11 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: '/',
     display: 'browser',
 
-    orientation: 'portrait',
+
     lang: 'en-US',
     dir: 'ltr',
-    background_color: '#ffffff',
-    theme_color: '#064E3B',
+    background_color: '#faf9f3',
+    theme_color: '#0A5C44',
     categories: ['food', 'lifestyle', 'productivity'],
     icons: [
       { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },

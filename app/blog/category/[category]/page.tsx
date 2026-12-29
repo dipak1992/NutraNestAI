@@ -5,7 +5,8 @@ import { Footer } from '@/components/landing/Footer'
 import { JournalCTA, Stories, Topics } from '@/components/blog/Journal'
 import { getPostsByCategory } from '@/lib/blog/mdx'
 import { CATEGORY_LABELS, type BlogCategory } from '@/lib/blog/types'
-import { absoluteUrl } from '@/lib/seo'
+import { buildMetadata } from '@/lib/seo'
+import { Breadcrumbs } from '@/components/blog/Breadcrumbs'
 
 const descriptions: Record<BlogCategory, string> = {
   tonight:
@@ -35,15 +36,7 @@ async function topic({ params }: Props) {
 export async function generateMetadata(props: Props) {
   const key = await topic(props)
   const title = CATEGORY_LABELS[key] + ' recipes and guides'
-  const images = [absoluteUrl(getPostsByCategory(key)[0]?.coverImage ?? '/tour/ingredients.webp')]
-  const url = absoluteUrl('/blog/category/' + key)
-  return {
-    title,
-    description: descriptions[key],
-    alternates: { canonical: url },
-    twitter: { card: 'summary_large_image' as const, title, description: descriptions[key], images },
-    openGraph: { images, title, url, description: descriptions[key] },
-  }
+  return buildMetadata({ title, description: descriptions[key], path: '/blog/category/' + key })
 }
 export default async function Category(props: Props) {
   const key = await topic(props)
@@ -51,13 +44,24 @@ export default async function Category(props: Props) {
   return (
     <div className="bg-[#faf8ef] text-emerald-950">
       <Nav />
-      <main id="main-content" className="mx-auto max-w-6xl px-5 py-12">
-        <h1 className="font-serif text-5xl">{CATEGORY_LABELS[key]}</h1>
+      <main id="main-content" className="mx-auto max-w-6xl px-5 pt-5 pb-12 sm:pt-12">
+        <Breadcrumbs
+          trail={[
+            { name: 'Blog', path: '/blog' },
+            { name: CATEGORY_LABELS[key], path: '/blog/category/' + key },
+          ]}
+        />
+        <h1 className="font-serif text-4xl sm:text-5xl">{CATEGORY_LABELS[key]}</h1>
         <p className="mt-5 max-w-2xl text-lg">{descriptions[key]}</p>
-        <Topics active={key} />
+        <details className="mt-4">
+          <summary className="w-fit cursor-pointer py-3 font-semibold underline underline-offset-4">
+            Browse other topics
+          </summary>
+          <Topics active={key} />
+        </details>
         <h2 className="my-7 font-serif text-3xl">From the kitchen</h2>
         <Stories posts={posts} />
-        <JournalCTA />
+        <JournalCTA category={key} />
         <GuideIndex category={key} />
       </main>
       <Footer />

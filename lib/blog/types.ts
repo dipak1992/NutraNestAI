@@ -16,9 +16,9 @@ export const CATEGORY_LABELS: Record<BlogCategory, string> = {
   weekly: 'Weekly Planning',
   pantry: 'Pantry & Fridge',
   commercial: 'Meal Planning Apps',
-  autopilot: 'Autopilot',
-  snap: 'Snap & Cook',
-  household: 'Household',
+  autopilot: 'Planning routines',
+  snap: 'Photos & ingredients',
+  household: 'Family meals',
 }
 
 export type BlogFrontmatter = {
@@ -30,6 +30,13 @@ export type BlogFrontmatter = {
   category: BlogCategory
   tags?: string[]
   coverImage?: string
+  recipe?: {
+    image: string
+    alt: string
+    servings: number
+    ingredients: string[]
+    steps: string[]
+  }
   draft?: boolean
 }
 

@@ -1,5 +1,5 @@
 import { Activity } from 'lucide-react'
-import type { LoadedRecipe } from '@/app/recipes/[id]/loader'
+import type { LoadedRecipe } from '@/legacy-web/recipes/[id]/loader'
 
 type NutritionData = NonNullable<LoadedRecipe['nutrition']>
 

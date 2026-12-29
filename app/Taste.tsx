@@ -198,11 +198,11 @@ export function Taste() {
               <em>Less waste.</em>
             </h1>
             <p className="me-intro">
-              Start with what’s in your fridge. Share one dinner, adjust each plate and turn leftovers into tomorrow’s lunch.
+              Sauce on the side for one. Extra for another. Turn what’s in your fridge into a dinner everyone can share, with lunch left for tomorrow.
             </p>
             <div className="me-actions">
-              <a className="me-action" href={storeLink('hero') || '#try'}>
-                {download ? 'Download for iPhone' : 'See a sample dinner'} <ArrowRight size={18} />
+              <a className="me-action" href={storeLink('hero') || '#household'}>
+                {download ? 'Download for iPhone' : 'See one dinner two ways'} <ArrowRight size={18} />
               </a>
               <button className="me-film" type="button" aria-haspopup="dialog" onClick={() => {
                 clip.current?.showModal()

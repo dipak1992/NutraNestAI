@@ -5,6 +5,8 @@ import { GrowthPageTemplate } from '@/components/growth/GrowthPageTemplate'
 import { getGrowthPage, growthPages } from '@/lib/growth/content'
 import { buildMetadata } from '@/lib/seo'
 
+export const dynamicParams = false
+
 export function generateStaticParams() {
   return growthPages.map((page) => ({
     slug: page.slug,
@@ -28,7 +30,6 @@ export async function generateMetadata({
   return buildMetadata({
     title: page.h1,
     description: guideNote(page.slug).steps[0],
-    image: guideNote(page.slug).image,
     path: `/${page.slug}`,
     keywords: page.keywords,
   })

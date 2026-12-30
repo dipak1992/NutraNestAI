@@ -92,26 +92,32 @@ test('ingredient pairs, walkthrough keyboard and estimated costs', async ({ page
   await expect(page.locator('.me-total')).toContainText('$54')
 })
 test('the product film decodes, advances and ends with captions', async ({ page }) => {
-  test.setTimeout(45000)
+  test.setTimeout(60000)
   await page.goto('/')
   await page.locator('#watch button').first().click()
   const movie = page.locator('#watch video')
   await expect
     .poll(() => movie.evaluate((el: HTMLVideoElement) => el.currentTime))
     .toBeGreaterThan(0.2)
-  expect(await movie.evaluate((el: HTMLVideoElement) => el.videoWidth)).toBe(1080)
+  const portrait = await page.evaluate(() => innerHeight >= innerWidth)
+  expect(await movie.evaluate((el: HTMLVideoElement) => [el.videoWidth, el.videoHeight]))
+    .toEqual(portrait ? [1080, 1920] : [1280, 720])
+  expect(await movie.evaluate((el: HTMLVideoElement) => el.textTracks[0].mode)).toBe('disabled')
+  await movie.evaluate((el: HTMLVideoElement) => {
+    el.textTracks[0].mode = 'showing'
+  })
   await expect
     .poll(() => movie.evaluate((el: HTMLVideoElement) => el.textTracks[0]?.cues?.length))
-    .toBe(5)
+    .toBe(1)
   // Let the whole film play. A seek near the end can skip most of the frames.
   await expect
     .poll(() => movie.evaluate((el: HTMLVideoElement) => el.ended), {
-      timeout: 26000,
+      timeout: 42000,
     })
     .toBe(true)
-  expect(await movie.evaluate((el: HTMLVideoElement) => el.currentTime)).toBeCloseTo(18, 1)
+  expect(await movie.evaluate((el: HTMLVideoElement) => el.currentTime)).toBeCloseTo(28, 1)
   await movie.evaluate((el: HTMLVideoElement) => {
-    el.currentTime = 8
+    el.currentTime = 1
   })
   await expect
     .poll(() => movie.evaluate((el: HTMLVideoElement) => el.textTracks[0].activeCues?.length))

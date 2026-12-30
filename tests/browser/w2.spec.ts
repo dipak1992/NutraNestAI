@@ -40,7 +40,7 @@ test('no initial video or QR, then pause, seek, captions, mute and fullscreen', 
 }) => {
   const files: string[] = []
   page.on('request', (r) => {
-    if (/tour\.mp4|poster(?:-720)?\.webp|iphone\.png/.test(r.url())) files.push(r.url())
+    if (/(?:tour|dinner(?:-mobile)?)\.mp4|poster(?:-720)?\.webp|iphone\.png/.test(r.url())) files.push(r.url())
   })
   await page.goto('/', { waitUntil: 'networkidle' })
   expect(files).toEqual([])
@@ -52,7 +52,7 @@ test('no initial video or QR, then pause, seek, captions, mute and fullscreen', 
   await v.evaluate((el: HTMLVideoElement) => {
     el.pause()
     el.muted = true
-    el.currentTime = 8
+    el.currentTime = 1
     el.textTracks[0].mode = 'showing'
   })
   await expect
@@ -64,7 +64,7 @@ test('no initial video or QR, then pause, seek, captions, mute and fullscreen', 
         el.textTracks[0].activeCues?.length,
       ]),
     )
-    .toEqual([true, true, 8, 1])
+    .toEqual([true, true, 1, 1])
   await v.evaluate((el) => el.requestFullscreen())
   expect(await page.evaluate(() => document.fullscreenElement?.tagName)).toBe('VIDEO')
   await page.evaluate(() => document.exitFullscreen())

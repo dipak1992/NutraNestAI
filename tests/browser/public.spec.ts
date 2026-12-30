@@ -38,13 +38,13 @@ test('HTTP retired billing endpoints reject purchases and cross-origin calls', a
 })
 
 test('HTTP tour supports seeking, captions and a timed transcript', async ({ request }) => {
-  for (const path of ['/w1/tour.mp4']) {
+  for (const path of ['/w1/dinner.mp4', '/w1/dinner-mobile.mp4']) {
     const response = await request.get(path, { headers: { Range: 'bytes=0-1023' } })
     expect(response.status()).toBe(206)
     expect((await response.body()).length).toBe(1024)
   }
-  expect(await (await request.get('/w1/tour.vtt')).text()).toMatch(/^WEBVTT/)
-  expect(await (await request.get('/w1/transcript.txt')).text()).toContain('0:15')
+  expect(await (await request.get('/w1/dinner.vtt')).text()).toMatch(/^WEBVTT/)
+  expect(await (await request.get('/w1/dinner.txt')).text()).toContain('00:28')
   for (const old of ['/tour/quick.mp4', '/tour/tonight.mp4', '/tour/voice.m4a'])
     expect((await request.get(old)).status()).toBe(404)
 })

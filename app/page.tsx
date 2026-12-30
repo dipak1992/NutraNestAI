@@ -167,17 +167,16 @@ export default function LandingPage() {
         <FamilyVoices />
         <section id="household" className="table-story">
           <div id="try" className="me-wrap">
-            <p className="me-kicker">Family plates · Serving example</p>
+            <p className="me-kicker">Family plates</p>
             <h2 className="me-title">
-              One pot of penne. <em>Four different plates.</em>
+              One dinner. <em>Four different plates.</em>
             </h2>
             <p className="me-copy">
-              Cook four servings. Give a quarter of one portion to the person who wants a little
-              more. The recipe stays the same.
+              One pot of tomato and spinach penne, served four ways. Tap a plate to see how.
             </p>
             <FamilyDinner />
             <a className="me-link" href="#portions">
-              See portion controls in the app <ArrowRight size={17} />
+              See how portions work <ArrowRight size={17} />
             </a>
           </div>
         </section>
